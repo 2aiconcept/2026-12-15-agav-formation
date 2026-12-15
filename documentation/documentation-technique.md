@@ -68,12 +68,17 @@ src/
     ├── app-component.ts, .html, .css   composant racine
     ├── app.config.ts                   configuration de l'application (routeur…)
     ├── app.routes.ts                   routes de l'application
+    ├── features/       une fonctionnalité par dossier
+    │   └── auth/
+    │       ├── auth.routes.ts                              routes de la feature
+    │       ├── page-login-component.ts, .html, .css        page de connexion
+    │       └── page-register-component.ts, .html, .css     page d'inscription
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
         └── icons-names.ts
 ```
 
-Le code de l'application est réparti en quatre zones, avec des imports qui ne vont que dans un sens. Pour l'instant, seule la zone `shared/` existe.
+Le code de l'application est réparti en quatre zones, avec des imports qui ne vont que dans un sens. Pour l'instant, seules les zones `shared/` et `features/` existent.
 
 | Zone | Contenu | Peut importer |
 | --- | --- | --- |
@@ -115,7 +120,18 @@ readonly id = input.required<number>({ transform: numberAttribute });
 
 ### Routes (`app.routes.ts`)
 
-Le tableau `routes` est encore vide : l'application affiche une page blanche. Les routes de l'authentification et des opportunités y seront ajoutées, chargées à la demande (lazy loading).
+| URL | Page affichée | Déclarée dans |
+| --- | --- | --- |
+| `/login` | `PageLoginComponent` | `features/auth/auth.routes.ts` |
+| `/register` | `PageRegisterComponent` | `features/auth/auth.routes.ts` |
+
+Chaque feature déclare ses propres routes dans un fichier `<feature>.routes.ts`. `app.routes.ts` ne connaît pas les pages : il charge seulement le tableau de routes de la feature, avec `loadChildren` et un `import()` dynamique. Le code de la feature est ainsi placé dans un fichier JavaScript séparé (`auth-routes` dans la sortie de `ng build`), téléchargé quand le routeur en a besoin.
+
+La route parente de la feature Auth a un `path` vide : elle regroupe ses deux pages sans ajouter de segment à l'URL. Comme un `path` vide correspond au début de toutes les URL, le routeur charge aussi cette feature quand il cherche une autre adresse, `/` par exemple.
+
+Les deux pages n'affichent pour l'instant que leur titre. L'adresse `/` affiche une page vide et une URL inconnue provoque une erreur dans la console : les redirections ne sont pas encore en place. Aucun guard ne protège les routes.
+
+Pour ajouter une page à une feature, il suffit d'ajouter une route dans son fichier `<feature>.routes.ts`. Les fichiers de routes et les pages sans logique n'ont pas de test dédié (voir `docs/TESTING.md`).
 
 ## 5. Mise en forme : Bootstrap
 
@@ -284,3 +300,4 @@ Les dossiers `playwright-report/`, `test-results/` et `playwright/.auth/` sont i
 | 7 | `IconComponent` et table `ICONS` | `de180fc` |
 | 8 | Installation et configuration de Playwright 1.65.2 (`playwright.config.ts`, `e2e/tsconfig.json`, script `e2e`) | `be037e3` |
 | 9 | Racine de l'application : `AppComponent`, `<router-outlet />`, `withComponentInputBinding()`, `canceledNavigationResolution: 'computed'` | voir l'historique Git, messages `Step 9: …` |
+| 10 | Feature Auth : pages de connexion et d'inscription (titre seul), `AUTH_ROUTES` chargé en lazy | voir l'historique Git, messages `Step 10: …` |
