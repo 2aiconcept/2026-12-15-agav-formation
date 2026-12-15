@@ -232,7 +232,7 @@ export const routes: Routes = [
       { path: 'opportunities', loadChildren: () => import('./features/opportunities/opportunities.routes') },
     ],
   },
-  { path: '**', redirectTo: 'opportunities' },
+  { path: '**', component: PageNotFoundComponent },
 ];
 
 // features/opportunities/opportunities.routes.ts
@@ -311,7 +311,7 @@ export const OpportunitiesStore = signalStore(
 export class PageOpportunityEditComponent {
   private opportunityApi = inject(OpportunityApiService);
   store = inject(OpportunitiesStore);
-  id = input.required<number>({ transform: numberAttribute });
+  id = input.required({ transform: numberAttribute });
 
   opportunity = rxResource({
     params: () => this.id(),

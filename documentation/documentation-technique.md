@@ -68,17 +68,26 @@ src/
     ├── app-component.ts, .html, .css   composant racine
     ├── app.config.ts                   configuration de l'application (routeur…)
     ├── app.routes.ts                   routes de l'application
+    ├── core/           transverse à toute l'application
+    │   └── layout/
+    │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
+    │       └── page-not-found-component.ts, .html, .css    page des URL inconnues
     ├── features/       une fonctionnalité par dossier
-    │   └── auth/
-    │       ├── auth.routes.ts                              routes de la feature
-    │       ├── page-login-component.ts, .html, .css        page de connexion
-    │       └── page-register-component.ts, .html, .css     page d'inscription
+    │   ├── auth/
+    │   │   ├── auth.routes.ts                              routes de la feature
+    │   │   ├── page-login-component.ts, .html, .css        page de connexion
+    │   │   └── page-register-component.ts, .html, .css     page d'inscription
+    │   └── opportunities/
+    │       ├── opportunities.routes.ts                     routes de la feature
+    │       ├── page-opportunity-list-component.ts, .html, .css     liste
+    │       ├── page-opportunity-create-component.ts, .html, .css   création
+    │       └── page-opportunity-edit-component.ts, .html, .css     modification
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
         └── icons-names.ts
 ```
 
-Le code de l'application est réparti en quatre zones, avec des imports qui ne vont que dans un sens. Pour l'instant, seules les zones `shared/` et `features/` existent.
+Le code de l'application est réparti en quatre zones, avec des imports qui ne vont que dans un sens. Pour l'instant, la zone `data-access/` n'existe pas encore.
 
 | Zone | Contenu | Peut importer |
 | --- | --- | --- |
@@ -99,7 +108,7 @@ Le détail de l'arborescence cible et des conventions de nommage est dans `docs/
 
 `AppComponent` (sélecteur `app-root`, attendu par `index.html`) n'a aucune logique. Son template ne contient que `<router-outlet />`, l'emplacement où le routeur affiche la page de la route active. Il importe donc seulement `RouterOutlet`.
 
-La mise en page (en-tête, menu) ne se trouve pas dans la racine : elle dépend de la route. Elle sera portée par un composant `ShellComponent`, parent des routes de la zone connectée.
+La mise en page (en-tête, menu) ne se trouve pas dans la racine : elle dépend de la route. Elle est portée par `ShellComponent`, parent des routes de la zone connectée (voir « Le shell » plus bas).
 
 Le composant racine suit la convention de nommage du projet (`app-component.ts`, classe `AppComponent`), et non celle du CLI (`app.ts`, classe `App`). Il n'a pas de test : un template sans logique ne se teste pas (voir `docs/TESTING.md`).
 
@@ -115,7 +124,7 @@ Le composant racine suit la convention de nommage du projet (`app-component.ts`,
 Exemple de paramètre de route reçu en input, pour une route `:id/edit` :
 
 ```ts
-readonly id = input.required<number>({ transform: numberAttribute });
+readonly id = input.required({ transform: numberAttribute });
 ```
 
 ### Routes (`app.routes.ts`)
@@ -125,14 +134,30 @@ readonly id = input.required<number>({ transform: numberAttribute });
 | `/` | redirection vers `/login` | `app.routes.ts` |
 | `/login` | `PageLoginComponent` | `features/auth/auth.routes.ts` |
 | `/register` | `PageRegisterComponent` | `features/auth/auth.routes.ts` |
+| `/opportunities` | `PageOpportunityListComponent`, dans le shell | `features/opportunities/opportunities.routes.ts` |
+| `/opportunities/new` | `PageOpportunityCreateComponent`, dans le shell | `features/opportunities/opportunities.routes.ts` |
+| `/opportunities/:id/edit` | `PageOpportunityEditComponent`, dans le shell | `features/opportunities/opportunities.routes.ts` |
+| toute autre URL (`**`) | `PageNotFoundComponent` | `app.routes.ts` |
 
-Chaque feature déclare ses propres routes dans un fichier `<feature>.routes.ts`. `app.routes.ts` ne connaît pas les pages : il charge seulement le tableau de routes de la feature, avec `loadChildren` et un `import()` dynamique. Le fichier de la feature exporte son tableau par défaut (`export default AUTH_ROUTES;`), ce qui permet d'écrire `loadChildren: () => import('./features/auth/auth.routes')` sans `.then()`. Toutes les features suivent cette forme. Le code de la feature est ainsi placé dans un fichier JavaScript séparé (`auth-routes` dans la sortie de `ng build`), téléchargé quand le routeur en a besoin.
+Chaque feature déclare ses propres routes dans un fichier `<feature>.routes.ts`. `app.routes.ts` ne connaît pas les pages des features : il charge seulement le tableau de routes de la feature, avec `loadChildren` et un `import()` dynamique. Le fichier de la feature exporte son tableau par défaut (`export default AUTH_ROUTES;`), ce qui permet d'écrire `loadChildren: () => import('./features/auth/auth.routes')` sans `.then()`. Toutes les features suivent cette forme. Le code de la feature est ainsi placé dans un fichier JavaScript séparé (`auth-routes` dans la sortie de `ng build`), téléchargé quand le routeur en a besoin.
 
 La route parente de la feature Auth a un `path` vide : elle regroupe ses deux pages sans ajouter de segment à l'URL. Comme un `path` vide correspond au début de toutes les URL, le routeur charge aussi cette feature quand il cherche une autre adresse.
 
-Les deux pages n'affichent pour l'instant que leur titre. Au démarrage, `/` redirige vers `/login`. Cette redirection est provisoire : elle visera `/opportunities` quand la liste et `authGuard` existeront. Une URL inconnue provoque encore une erreur dans la console. Aucun guard ne protège les routes.
+Les pages des features n'affichent pour l'instant que leur titre. Au démarrage, `/` redirige vers `/login`. Cette redirection est provisoire : elle visera `/opportunities` quand la liste et `authGuard` existeront. Aucun guard ne protège les routes : les pages Opportunités s'ouvrent sans connexion.
 
 Pour ajouter une page à une feature, il suffit d'ajouter une route dans son fichier `<feature>.routes.ts`. Les fichiers de routes et les pages sans logique n'ont pas de test dédié (voir `docs/TESTING.md`).
+
+### Le shell (`core/layout/shell-component.ts`)
+
+L'application contient deux `<router-outlet />` :
+- le premier, dans `AppComponent`, affiche une page Auth, la page introuvable ou le shell ;
+- le second, dans `ShellComponent`, affiche la page active de la zone connectée.
+
+Une route racine s'affiche dans le premier outlet, une route placée dans les `children` de la route du shell s'affiche dans le second. Le shell recevra l'en-tête, qui restera fixe au-dessus de la page. Les pages de connexion et d'inscription, en dehors du shell, n'en auront pas. Pour ajouter une feature à la zone connectée, il faut ajouter sa route dans ces `children`.
+
+### La page introuvable (`core/layout/page-not-found-component.ts`)
+
+La route `**` affiche `PageNotFoundComponent` pour toute URL inconnue. Elle utilise `component` et non `redirectTo`, ce qui garde l'adresse saisie dans le navigateur. Elle doit rester la dernière du tableau, car le routeur retient la première route qui correspond. Son lien « Retour à l'accueil » mène à `/`.
 
 ## 5. Mise en forme : Bootstrap
 
@@ -302,3 +327,4 @@ Les dossiers `playwright-report/`, `test-results/` et `playwright/.auth/` sont i
 | 8 | Installation et configuration de Playwright 1.65.2 (`playwright.config.ts`, `e2e/tsconfig.json`, script `e2e`) | `be037e3` |
 | 9 | Racine de l'application : `AppComponent`, `<router-outlet />`, `withComponentInputBinding()`, `canceledNavigationResolution: 'computed'` | voir l'historique Git, messages `Step 9: …` |
 | 10 | Feature Auth : pages de connexion et d'inscription (titre seul), `AUTH_ROUTES` chargé en lazy | voir l'historique Git, messages `Step 10: …` |
+| 11 | `ShellComponent` et ses routes enfants, pages Opportunités (titre seul), `id` de l'URL reçu en `input()`, page introuvable | voir l'historique Git, messages `Step 11: …` |

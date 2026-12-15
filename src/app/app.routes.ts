@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+// 3. Importer ShellComponent, le cadre de la zone connectée, et PageNotFoundComponent, la page des URL inconnues.
+import { PageNotFoundComponent } from './core/layout/page-not-found-component';
+import { ShellComponent } from './core/layout/shell-component';
 
 // routes : les routes racine, transmises à provideRouter dans app.config.ts.
 export const routes: Routes = [
@@ -13,4 +16,22 @@ export const routes: Routes = [
     path: '',
     loadChildren: () => import('./features/auth/auth.routes'),
   },
+
+  // 4. Route parente de la zone connectée : path vide, et ShellComponent affiché dans le router-outlet d'AppComponent.
+  // 5. children, dans cette même route : elles s'affichent dans le router-outlet du shell.
+  //    Y déclarer le segment opportunities, avec loadChildren pour charger la feature en lazy, comme pour Auth.
+  {
+    path: '',
+    component: ShellComponent,
+    children: [
+      {
+        path: 'opportunities',
+        loadChildren: () => import('./features/opportunities/opportunities.routes'),
+      },
+    ],
+  },
+
+  // 6. Route ** : affiche PageNotFoundComponent pour toute URL inconnue, avec component et non redirectTo, pour garder l'URL saisie.
+  //    Toujours en dernier, car le routeur retient la première route qui correspond.
+  { path: '**', component: PageNotFoundComponent },
 ];

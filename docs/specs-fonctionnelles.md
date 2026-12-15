@@ -37,6 +37,13 @@ Note d'implémentation : l'API envoie `Gagne` sans accent. L'accent est ajouté 
 
 Les pages de connexion et d'inscription n'ont pas d'en-tête.
 
+**COM-05 Page introuvable.** Une adresse inconnue affiche une page sans en-tête, que l'utilisateur soit connecté ou non :
+- titre : « Page introuvable » ;
+- message : « Cette page n'existe pas ou a été déplacée. » ;
+- lien : « Retour à l'accueil », qui mène à la racine du site.
+
+L'adresse saisie reste affichée dans le navigateur. Cette page n'a pas de maquette.
+
 ## Authentification
 
 Les pages de connexion et d'inscription affichent un panneau de présentation et deux onglets, « Connexion » et « Inscription », pour passer de l'une à l'autre.

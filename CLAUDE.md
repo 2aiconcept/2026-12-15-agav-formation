@@ -70,6 +70,8 @@ Chaque écran a une maquette HTML dans `design/maquettes/` et une capture PNG da
 | Boîte de dialogue de suppression | sur `/opportunities` | OPP-04 | [confirmer-la-suppression.html](design/maquettes/confirmer-la-suppression.html) | [confirmer-la-suppression.png](design/captures/confirmer-la-suppression.png) |
 | Boîte de dialogue « Quitter sans enregistrer ? » | sur la création et la modification | OPP-05 | [quitter-sans-enregistrer-guard-canDeactivate.html](design/maquettes/quitter-sans-enregistrer-guard-canDeactivate.html) | [quitter-sans-enregistrer-guard-canDeactivate.png](design/captures/quitter-sans-enregistrer-guard-canDeactivate.png) |
 
+La page introuvable (`**`, règle COM-05) n'a ni maquette ni capture : elle suit les specs fonctionnelles et les classes Bootstrap.
+
 Les maquettes servent de référence visuelle : n'en copie ni le CSS ni les polices (voir `docs/specs-techniques.md`, section 10).
 
 En cas de désaccord entre les sources :
