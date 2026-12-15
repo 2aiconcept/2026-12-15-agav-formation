@@ -122,14 +122,15 @@ readonly id = input.required<number>({ transform: numberAttribute });
 
 | URL | Page affichée | Déclarée dans |
 | --- | --- | --- |
+| `/` | redirection vers `/login` | `app.routes.ts` |
 | `/login` | `PageLoginComponent` | `features/auth/auth.routes.ts` |
 | `/register` | `PageRegisterComponent` | `features/auth/auth.routes.ts` |
 
-Chaque feature déclare ses propres routes dans un fichier `<feature>.routes.ts`. `app.routes.ts` ne connaît pas les pages : il charge seulement le tableau de routes de la feature, avec `loadChildren` et un `import()` dynamique. Le code de la feature est ainsi placé dans un fichier JavaScript séparé (`auth-routes` dans la sortie de `ng build`), téléchargé quand le routeur en a besoin.
+Chaque feature déclare ses propres routes dans un fichier `<feature>.routes.ts`. `app.routes.ts` ne connaît pas les pages : il charge seulement le tableau de routes de la feature, avec `loadChildren` et un `import()` dynamique. Le fichier de la feature exporte son tableau par défaut (`export default AUTH_ROUTES;`), ce qui permet d'écrire `loadChildren: () => import('./features/auth/auth.routes')` sans `.then()`. Toutes les features suivent cette forme. Le code de la feature est ainsi placé dans un fichier JavaScript séparé (`auth-routes` dans la sortie de `ng build`), téléchargé quand le routeur en a besoin.
 
-La route parente de la feature Auth a un `path` vide : elle regroupe ses deux pages sans ajouter de segment à l'URL. Comme un `path` vide correspond au début de toutes les URL, le routeur charge aussi cette feature quand il cherche une autre adresse, `/` par exemple.
+La route parente de la feature Auth a un `path` vide : elle regroupe ses deux pages sans ajouter de segment à l'URL. Comme un `path` vide correspond au début de toutes les URL, le routeur charge aussi cette feature quand il cherche une autre adresse.
 
-Les deux pages n'affichent pour l'instant que leur titre. L'adresse `/` affiche une page vide et une URL inconnue provoque une erreur dans la console : les redirections ne sont pas encore en place. Aucun guard ne protège les routes.
+Les deux pages n'affichent pour l'instant que leur titre. Au démarrage, `/` redirige vers `/login`. Cette redirection est provisoire : elle visera `/opportunities` quand la liste et `authGuard` existeront. Une URL inconnue provoque encore une erreur dans la console. Aucun guard ne protège les routes.
 
 Pour ajouter une page à une feature, il suffit d'ajouter une route dans son fichier `<feature>.routes.ts`. Les fichiers de routes et les pages sans logique n'ont pas de test dédié (voir `docs/TESTING.md`).
 

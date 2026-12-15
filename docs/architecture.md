@@ -211,6 +211,7 @@ export class Layout2Component {}
 - **Raison** : la mise en page dépend de la route, pas de la session.
 - **Piège** : n'écris pas de `@if (isLoggedIn())` autour du header. Il empêcherait d'avoir une page publique avec header, empilerait les conditions, et ferait disparaître le header avant la navigation à la déconnexion.
 - **Pour une nouvelle feature** (Contacts, en TP) : ajoute-la dans les `children` de la route du shell. Elle hérite du header et d'`authGuard`.
+- **Lazy loading** : chaque fichier de routes de feature se termine par `export default XXX_ROUTES;`, et `loadChildren` renvoie directement l'`import()`, sans `.then()`. Le document remis aux stagiaires peut montrer l'ancienne forme, avec un export nommé et `.then()` : ne la recopie pas.
 
 ## Modèles de code validés
 
@@ -221,21 +222,21 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [guestGuard],
-    loadChildren: () => import('./features/auth/auth.routes').then(m => m.AUTH_ROUTES),
+    loadChildren: () => import('./features/auth/auth.routes'),
   },
   {
     path: '',
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: 'opportunities', loadChildren: () => import('./features/opportunities/opportunities.routes').then(m => m.OPPORTUNITIES_ROUTES) },
+      { path: 'opportunities', loadChildren: () => import('./features/opportunities/opportunities.routes') },
     ],
   },
   { path: '**', redirectTo: 'opportunities' },
 ];
 
 // features/opportunities/opportunities.routes.ts
-export const OPPORTUNITIES_ROUTES: Routes = [{
+const OPPORTUNITIES_ROUTES: Routes = [{
   path: '',
   providers: [OpportunitiesStore],
   children: [
@@ -244,6 +245,8 @@ export const OPPORTUNITIES_ROUTES: Routes = [{
     { path: ':id/edit', component: PageOpportunityEditComponent, canDeactivate: [unsavedChangesGuard] },
   ],
 }];
+
+export default OPPORTUNITIES_ROUTES;
 
 // core/auth/guest-guard.ts
 export const guestGuard: CanActivateFn = () =>

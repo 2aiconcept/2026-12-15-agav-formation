@@ -190,7 +190,7 @@ Ces conventions s'ajoutent à celles du CLI Angular, qui restent valables.
 | État de feature | `signalStore` fourni dans les `providers` de la route de la feature, jamais `providedIn: 'root'`. |
 | Formulaires | Signal Forms, champs liés avec `[formField]`. |
 | RxJS | Seulement pour les appels HTTP et les `rxMethod` : `forkJoin`, `switchMap`, `concatMap`, `catchError`. |
-| Routage | `provideRouter(routes, withComponentInputBinding(), withRouterConfig({ canceledNavigationResolution: 'computed' }))`. Les paramètres de route arrivent en `input()`. Les guards sont fonctionnels et renvoient un `UrlTree` pour rediriger. Les features se chargent avec `loadChildren`. |
+| Routage | `provideRouter(routes, withComponentInputBinding(), withRouterConfig({ canceledNavigationResolution: 'computed' }))`. Les paramètres de route arrivent en `input()`. Les guards sont fonctionnels et renvoient un `UrlTree` pour rediriger. Les features se chargent avec `loadChildren` et un export par défaut : `loadChildren: () => import('./features/auth/auth.routes')`, sans `.then()`. |
 | Statuts | Objet `as const` et type union, pas d'`enum`. |
 | Logique | Fonctions pures dans les fichiers `-util.ts`, appelées par des `computed`. Un pipe sert seulement à mettre en forme une valeur pour l'affichage. |
 | `ng-content` | Le contenu projeté est toujours instancié. Pour un contenu conditionnel, utilise `ng-template` et `ngTemplateOutlet`. |
@@ -209,6 +209,7 @@ Ces conventions s'ajoutent à celles du CLI Angular, qui restent valables.
 | `/opportunities/:id/edit` | `PageOpportunityEditComponent` | `authGuard` (hérité du shell), `canDeactivate: [unsavedChangesGuard]` | `layout-2` |
 | `**` | redirection vers `/opportunities` | — | — |
 
+- Toute feature chargée en lazy suit la même forme. Son fichier `<feature>.routes.ts` déclare une constante typée, `const XXX_ROUTES: Routes = [...]`, sans `export`, et se termine par `export default XXX_ROUTES;`. `loadChildren` renvoie directement l'`import()`, sans `.then()`. `export default const` n'existe pas en TypeScript : la déclaration et l'export sont deux instructions.
 - `AUTH_ROUTES` est déclaré dans `features/auth/auth.routes.ts`.
 - `OPPORTUNITIES_ROUTES` est déclaré dans `features/opportunities/opportunities.routes.ts`. Sa route parente fournit `OpportunitiesStore`.
 - Une nouvelle feature s'ajoute dans les `children` de la route du shell.
