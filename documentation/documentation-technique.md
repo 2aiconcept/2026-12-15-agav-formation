@@ -63,7 +63,7 @@ e2e/                    tests end-to-end Playwright
 playwright.config.ts    configuration de Playwright
 public/                 fichiers servis tels quels (favicon)
 src/
-├── index.html, main.ts, styles.css
+├── index.html, main.ts, styles.css, theme.css
 └── app/
     ├── app-component.ts, .html, .css   composant racine
     ├── app.config.ts                   configuration de l'application (routeur…)
@@ -131,7 +131,8 @@ Leurs feuilles de style sont déclarées dans `angular.json`, tableau `projects.
 "styles": [
   "node_modules/bootstrap/dist/css/bootstrap.min.css",
   "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
-  "src/styles.css"
+  "src/styles.css",
+  "src/theme.css"
 ]
 ```
 
@@ -141,7 +142,7 @@ Leurs feuilles de style sont déclarées dans `angular.json`, tableau `projects.
 
 Règles de mise en forme du projet :
 - on utilise les classes de Bootstrap (`btn`, `card`, `row`, `col-lg-6`…) plutôt que du CSS écrit à la main ;
-- les couleurs se règlent par les variables CSS de Bootstrap (`--bs-*`), dans un fichier `src/theme.css` qui sera créé lors d'une prochaine étape ;
+- les couleurs se règlent par les variables CSS de Bootstrap (`--bs-*`), dans `src/theme.css`, chargé en dernier pour passer après Bootstrap. Ce fichier redéfinit aussi les variables propres aux boutons (`--bs-btn-*`), que `--bs-primary` ne suffit pas à recolorer ;
 - les fichiers `.css` des composants restent vides, sauf besoin précis.
 
 ## 6. Icônes : `IconComponent`

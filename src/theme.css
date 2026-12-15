@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Mini CRM : thème Bootstrap 5.3 aux couleurs de la maquette
+   --------------------------------------------------------------------------
+   Installation
+   1. npm install bootstrap bootstrap-icons
+   2. angular.json > projects > <app> > architect > build > options > styles :
+        "node_modules/bootstrap/dist/css/bootstrap.min.css",
+        "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
+        "src/styles.css",
+        "src/theme.css"
+      (theme.css doit venir APRÈS Bootstrap)
+   Polices : polices système par défaut de Bootstrap, aucune police chargée.
+
+   Règle : on change l'apparence par les variables ci-dessous, pas par du CSS
+   dans les composants. Les composants utilisent les classes Bootstrap.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. Variables globales de Bootstrap
+   -------------------------------------------------------------------------- */
+:root {
+  /* Couleur principale (boutons, liens, focus) */
+  --bs-primary: #2952cc;
+  --bs-primary-rgb: 41, 82, 204;
+  --bs-primary-text-emphasis: #1e3d99;
+  --bs-primary-bg-subtle: #e6ecfb;
+  --bs-primary-border-subtle: #b8c8f3;
+
+  /* Couleur foncée (header, textes forts) */
+  --bs-dark: #0f172a;
+  --bs-dark-rgb: 15, 23, 42;
+
+  /* Danger (suppression) */
+  --bs-danger: #b3262b;
+  --bs-danger-rgb: 179, 38, 43;
+
+  /* Fond, texte, bordures */
+  --bs-body-bg: #f4f5f9;
+  --bs-body-color: #0f172a;
+  --bs-secondary-color: #5b6476;
+  --bs-border-color: #e3e6ee;
+  --bs-tertiary-bg: #f8f9fc;
+  --bs-secondary-bg-subtle: #eef1f6; /* fond des onglets Connexion / Inscription (bg-secondary-subtle) */
+
+  /* Liens */
+  --bs-link-color: #2952cc;
+  --bs-link-color-rgb: 41, 82, 204;
+  --bs-link-hover-color: #1e3d99;
+  --bs-link-hover-color-rgb: 30, 61, 153;
+
+  /* Typographie (police système par défaut de Bootstrap, non modifiée) */
+  --bs-body-font-size: 0.9375rem;   /* 15px */
+  --bs-body-line-height: 1.45;
+  --bs-heading-color: #0f172a;
+
+  /* Arrondis */
+  --bs-border-radius: 0.625rem;     /* 10px : champs, boutons */
+  --bs-border-radius-lg: 0.875rem;  /* 14px : cartes */
+  --bs-border-radius-pill: 50rem;
+
+  /* Focus */
+  --bs-focus-ring-color: rgba(41, 82, 204, 0.3);
+
+}
+
+
+/* --------------------------------------------------------------------------
+   2. Composants dont les couleurs sont figées à la compilation de Bootstrap
+      (changer --bs-primary ne suffit pas pour eux)
+   -------------------------------------------------------------------------- */
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: #1e3d99;
+  --bs-btn-hover-border-color: #1e3d99;
+  --bs-btn-active-bg: #1a3585;
+  --bs-btn-active-border-color: #1a3585;
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--bs-danger);
+  --bs-btn-border-color: var(--bs-danger);
+  --bs-btn-hover-bg: var(--bs-danger);
+  --bs-btn-hover-border-color: var(--bs-danger);
+  --bs-btn-active-bg: #8f1f23;
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--bs-danger);
+  --bs-btn-border-color: var(--bs-danger);
+  --bs-btn-hover-bg: #8f1f23;
+  --bs-btn-hover-border-color: #8f1f23;
+}
+
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-padding-y: 0.625rem;     /* boutons de 44px de haut au moins */
+  --bs-btn-padding-x: 1.125rem;
+}
+
+.form-control,
+.form-select {
+  min-height: 2.875rem;             /* 46px */
+  font-size: 1rem;                  /* 16px : évite le zoom auto sur iOS */
+}
+
+.card {
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-border-radius: var(--bs-border-radius-lg);
+}
+
+.table {
+  --bs-table-bg: #ffffff;
+  --bs-table-hover-bg: #f8f9fc;
+  --bs-table-border-color: #edf0f5;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. Seules classes ajoutées
+   -------------------------------------------------------------------------- */
+/* Boîte de dialogue native <dialog> (shared/confirm-dialog-component) */
+dialog.crm-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgba(15, 23, 42, 0.35);
+  color: var(--bs-body-color);
+}
+dialog.crm-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+
+/* --------------------------------------------------------------------------
+   4. Correspondance maquette → classes Bootstrap
+   --------------------------------------------------------------------------
+   Header                 <nav class="navbar navbar-expand bg-dark" data-bs-theme="dark">
+   Titre de page          <h1 class="h2 mb-1">  +  <p class="text-secondary">
+   Bouton principal       <button class="btn btn-primary">
+   Cartes de stats        <div class="row g-3"> <div class="col-12 col-sm-6 col-lg-3">
+                          <div class="card card-body">
+                          <div class="progress"><div class="progress-bar bg-warning"> (couleur selon le statut)
+   Tableau                <div class="card"> <div class="table-responsive">
+                          <table class="table table-hover align-middle mb-0">
+   Montant                <td class="text-end fw-semibold text-nowrap">
+   Statut                 <span class="badge rounded-pill" [class]="STATUS_CLASSES[row.status]">
+                          Prospect bg-secondary-subtle text-secondary-emphasis
+                          En cours bg-warning-subtle text-warning-emphasis
+                          Gagné    bg-success-subtle text-success-emphasis
+                          Perdu    bg-danger-subtle text-danger-emphasis
+   Boutons d'action       <button class="btn btn-sm btn-link" aria-label="Modifier …"><app-icon name="edit" />
+   Fil d'Ariane           <nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
+   Formulaire             <label class="form-label"> + <input class="form-control">
+                          champ en erreur : class="form-control is-invalid"
+                          + <div class="invalid-feedback">
+   Montant en €           <div class="input-group"> … <span class="input-group-text">€</span>
+   Choix du statut        <input type="radio" class="btn-check"> + <label class="btn btn-outline-secondary">
+   Onglets connexion      <ul class="nav nav-pills nav-fill"> + routerLink / routerLinkActive="active"
+   Alerte d'erreur        <div class="alert alert-danger">
+   Confirmation           <dialog class="crm-dialog"> (shared/confirm-dialog-component)
+                          contenu : <div class="p-4"> + <h2 class="h5"> + <p class="text-secondary">
+                          boutons : <div class="d-flex justify-content-end gap-2">
+                          <button class="btn btn-outline-secondary"> / <button class="btn btn-danger">
+   ========================================================================== */
