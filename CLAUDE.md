@@ -19,13 +19,14 @@ Le projet se construit pendant la formation, étape par étape, avec le formateu
 - **Chaque phase** suit le même déroulé :
   1. plan affiché dans la conversation, avec ses liens vers la documentation officielle (STOP) ;
   2. création des fichiers, commandes CLI affichées ;
-  3. logique écrite d'abord en commentaires numérotés, dans un squelette qui compile toujours (STOP) ;
-  4. code écrit sous les commentaires, bloc par bloc (STOP entre les blocs, sauf pour les tests Vitest, écrits d'un coup après accord) ;
-  5. vérifications ;
-  6. documentation technique complétée ;
-  7. commit automatique, sans push ;
-  8. récap dans la conversation.
-- **Les livrables** (plan, commentaires, récap) sont collés tels quels dans Claude Design pour produire les slides : ils doivent se suffire à eux-mêmes.
+  3. pour les composants uniquement, en phase code : template HTML complet et statique, conforme au design et aux specs, sans aucune syntaxe Angular, à donner aux stagiaires (STOP) ;
+  4. logique écrite d'abord en commentaires numérotés, dans un squelette qui compile toujours ; pour un composant, ils expliquent aussi le code Angular à ajouter dans le template (STOP) ;
+  5. code écrit sous les commentaires, bloc par bloc (STOP entre les blocs, sauf pour les tests Vitest, écrits d'un coup après accord) ;
+  6. vérifications ;
+  7. documentation technique complétée ;
+  8. commit automatique, sans push ;
+  9. récap dans la conversation.
+- **Les livrables** (plan, template HTML statique des composants, commentaires, récap) sont collés tels quels dans Claude Design pour produire les slides : ils doivent se suffire à eux-mêmes.
 - **Nouvelle conversation** : avant toute chose, situe l'étape et la phase en cours (section « Reprendre dans une nouvelle conversation » de la méthode), dis-le au formateur et attends sa consigne.
 
 Le détail de chaque point, les modèles des livrables et la liste des liens de documentation vérifiés sont dans la méthode :
@@ -122,7 +123,7 @@ Le MCP Playwright sert à explorer l'application. Les tests E2E restent écrits 
 
 ## Méthode pour chaque étape
 
-L'ordre du travail (plan, création, commentaires, code bloc par bloc, vérifications, documentation, commit, récap, puis la même chose pour les tests) est fixé par `docs/methode-pedagogique.md`. Pour préparer le plan d'une étape :
+L'ordre du travail (plan, création, template HTML statique pour les composants, commentaires, code bloc par bloc, vérifications, documentation, commit, récap, puis la même chose pour les tests) est fixé par `docs/methode-pedagogique.md`. Pour préparer le plan d'une étape :
 
 1. **Lis les règles concernées** dans `docs/specs-fonctionnelles.md` et note leurs identifiants.
 2. **Lis les sections concernées** de `docs/specs-techniques.md` (arborescence, nommage, contrat des composants), puis les décisions correspondantes de `docs/architecture.md`.

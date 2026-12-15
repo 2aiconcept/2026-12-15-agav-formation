@@ -9,11 +9,13 @@ Une étape a jusqu'à trois phases, toujours dans cet ordre :
 
 Chaque phase suit le même schéma : plan (STOP), création des fichiers, commentaires (STOP), code (STOP entre les blocs, sauf pour les tests Vitest), vérifications, documentation, commit, récap.
 
+Pour les composants, et seulement pour eux, la phase 1 ajoute un point entre la création des fichiers et les commentaires : le template HTML statique complet (STOP), que le formateur donne aux stagiaires.
+
 ## Qui fait quoi
 
 - **Le formateur** pilote. Il valide chaque plan avec les stagiaires avant que tu continues.
 - **Les stagiaires** écrivent le code eux-mêmes, petit bloc par petit bloc. Le formateur peut leur demander d'essayer avant de montrer ta correction.
-- **Claude Design** reçoit trois livrables de chaque phase (code, tests Vitest, tests E2E) : le plan, les commentaires des fichiers et le récap. Il en tire des slides pour le support de cours.
+- **Claude Design** reçoit trois livrables de chaque phase (code, tests Vitest, tests E2E) : le plan, les commentaires des fichiers et le récap, plus le template HTML statique quand l'étape crée ou modifie un composant. Il en tire des slides pour le support de cours.
 - **Toi**, tu prépares ces livrables, tu crées les fichiers, tu écris le code après validation, tu vérifies, tu documentes et tu commites.
 
 ## Règles générales
@@ -21,7 +23,7 @@ Chaque phase suit le même schéma : plan (STOP), création des fichiers, commen
 - **Une étape à la fois.** Ne commence jamais l'étape suivante de `docs/plan.md` sans que le formateur le demande.
 - **Arrête-toi à chaque point « STOP ».** Attends l'accord explicite du formateur (« ok », « validé », « suite »…) avant de continuer.
 - **La version la plus simple d'abord.** Écris la solution la plus simple qui respecte les specs, les nouveautés d'Angular 22 (signals, `input()`, `inject()`, control flow, Signal Forms…) et les bonnes pratiques. Pas d'abstraction anticipée : un raffinement prévu plus tard fera l'objet de sa propre étape.
-- **Livrables copiables.** Le plan, les commentaires et le récap s'affichent dans la conversation en Markdown autonome, compréhensible sans le reste de la conversation, puisqu'ils seront collés tels quels dans Claude Design. Dans ces livrables, écris les chemins de fichiers en texte (`src/app/shared/icon-component.ts`), pas en liens.
+- **Livrables copiables.** Le plan, le template HTML statique, les commentaires et le récap s'affichent dans la conversation en Markdown autonome, compréhensible sans le reste de la conversation, puisqu'ils seront collés tels quels dans Claude Design. Dans ces livrables, écris les chemins de fichiers en texte (`src/app/shared/icon-component.ts`), pas en liens.
 - **Liens vers la documentation officielle.** Chaque plan (phase 1, 2 ou 3) se termine par une section « Documentation officielle » : voir la section du même nom à la fin de ce fichier.
 - **Langue.** Les livrables et les commentaires du code sont en français. Le code reste en anglais (voir `CLAUDE.md`).
 - Les règles de `CLAUDE.md`, des specs, de `docs/TESTING.md` et de `docs/E2E-TESTING.md` restent toutes valables. Cette méthode fixe seulement l'ordre et la forme du travail.
@@ -61,7 +63,26 @@ STOP : attends la validation du plan. Si le formateur le modifie, réaffiche le 
 - Affiche chaque commande dans la conversation avant de la lancer, puis la liste des fichiers créés.
 - Pour un fichier sans schematic (`-util.ts`, `-model.ts`, `*.routes.ts`, `theme.css`…), indique son chemin et crée-le vide ou avec son squelette minimal.
 
-### 1.3 Commentaires (STOP)
+### 1.3 Template HTML statique, composants uniquement (STOP)
+
+Ce point concerne seulement les composants qui ont un template à écrire ou à modifier. Pour les autres fichiers (service, store, guard, pipe, fonction utilitaire…), passe directement au point 1.4.
+
+Écris l'intégralité du HTML du composant, sans la partie Angular. Le formateur le donne aux stagiaires, qui se concentrent ensuite sur Angular.
+
+- **Conforme au design et aux specs.** Respecte la structure et le rendu de la maquette et de la capture, et reprends mot pour mot les textes des specs fonctionnelles. Le HTML est complet : balises sémantiques, `<label>` reliés aux champs, attributs d'accessibilité.
+- **Aucune syntaxe Angular** : pas d'interpolation, de liaison de propriété ou d'événement, de `@if`, `@for` ou `@switch`, de pipe, de `routerLink`, de `[formField]`, de `<ng-content>` ni de balise de composant (`<app-…>`). À la place :
+  - une valeur dynamique est remplacée par un exemple réaliste écrit en dur ;
+  - une liste montre un seul élément d'exemple, celui qui sera répété ;
+  - les états conditionnels (chargement, vide, erreur, bandeau) sont tous écrits, chacun sous un commentaire HTML qui dit quand il s'affiche ;
+  - un lien interne a un `href="#"` provisoire ;
+  - l'emplacement d'un composant enfant, d'une icône (`<app-icon>`) ou d'un contenu projeté est marqué par un commentaire HTML. Le HTML d'un composant enfant va dans son propre template, jamais dans celui du parent.
+- **Classes Bootstrap et thème d'abord.** Utilise les classes Bootstrap et les variables de `src/theme.css`. Le `.css` du composant reste vide, sauf si ni Bootstrap ni le thème ne permettent d'obtenir le rendu : écris alors le minimum et explique pourquoi. Ne copie jamais le CSS des maquettes.
+- **Composant existant** : garde le code Angular qui fonctionne et ajoute seulement le nouveau HTML statique.
+- Vérifie avec `ng build`, puis affiche dans la conversation le `.html` complet de chaque composant, sous un titre par fichier, et le `.css` ou les ajouts à `theme.css` s'il y en a. Le bloc doit pouvoir être copié tel quel.
+
+STOP : attends la validation du template.
+
+### 1.4 Commentaires (STOP)
 
 Écris dans chaque fichier la logique uniquement en commentaires, sans code de logique :
 
@@ -74,32 +95,37 @@ STOP : attends la validation du plan. Si le formateur le modifie, réaffiche le 
 - numérote seulement les commentaires des blocs à écrire, dans l'ordre d'écriture, fichier par fichier : `// 1.`, `// 2.`… (`<!-- 1. -->` en HTML). Le numéro sert de repère pour écrire bloc par bloc. Une ligne déjà présente peut avoir un commentaire d'explication, sans numéro ;
 - chaque commentaire fait une ou deux lignes au plus. Il dit ce que fait l'élément et pourquoi, et nomme la notion Angular utilisée (« `input.required()` : le parent doit fournir le nom ») ;
 - n'écris pas de code dans les commentaires : un stagiaire doit pouvoir l'écrire à partir de la phrase.
+- **pour un composant, explique aussi le code Angular à ajouter dans le template.** Le HTML statique du point 1.3 est déjà en place : les commentaires du `.ts` décrivent la logique, et des commentaires `<!-- N. -->` placés dans le `.html`, à l'endroit concerné, décrivent ce qui le rendra dynamique.
+  - Nomme la notion à utiliser et ce qu'elle remplace : interpolation, liaison de propriété ou d'événement, `@if`, `@for` avec `track`, pipe, `routerLink`, `[formField]`, `<ng-content>`, composant enfant avec ses inputs et outputs, import à ajouter dans `imports`.
+  - Numérote en une seule suite les commentaires du `.ts` et du `.html` d'un même composant, dans l'ordre d'écriture : d'abord un élément du `.ts`, puis son utilisation dans le template.
+  - Dans le commentaire du `.ts`, dis où l'élément servira dans le template (« affiché dans le titre de la page, bloc 4 »).
 
 Affiche ensuite les commentaires de chaque fichier dans la conversation, sous un titre par fichier.
 
 STOP : attends la validation des commentaires.
 
-### 1.4 Code, bloc par bloc (STOP entre chaque bloc)
+### 1.5 Code, bloc par bloc (STOP entre chaque bloc)
 
 - Un bloc correspond au code d'un commentaire numéroté, parfois de deux commentaires très courts.
 - Écris le code sous son commentaire, dans l'ordre des numéros, fichier par fichier dans l'ordre du plan. Le commentaire reste au-dessus du code : il fait partie de l'exemple.
+- Pour un composant, un bloc du `.html` transforme le HTML statique : remplace la valeur d'exemple, le `href="#"` ou le commentaire d'emplacement par le code Angular. À la fin de l'étape, il ne reste aucune donnée d'exemple ni aucun élément provisoire dans le template.
 - Choisis l'ordre des blocs pour que l'application compile après chacun d'eux. Si deux blocs ne compilent qu'ensemble (un import et son utilisation), écris-les dans le même bloc.
 - Après chaque bloc, affiche dans la conversation le numéro du bloc, le commentaire et le code écrit.
 - STOP : attends « suite » avant le bloc suivant. Si le formateur demande d'enchaîner (« tout le fichier », « enchaîne »), écris les blocs suivants sans t'arrêter, jusqu'à la fin de ce qu'il a demandé.
 
-### 1.5 Vérifications
+### 1.6 Vérifications
 
 Lance les commandes de vérification de `CLAUDE.md` qui existent à ce stade du projet : `ng build`, `tsc --noEmit -p tsconfig.app.json`, `ng lint` dès qu'ESLint est installé, `ng test --watch=false` dès qu'un spec existe. Si une commande échoue, corrige avant de continuer et explique la correction dans la conversation. Si l'étape est visible à l'écran, compare le rendu à la capture avec le MCP Playwright.
 
-### 1.6 Documentation technique
+### 1.7 Documentation technique
 
 Complète `documentation/documentation-technique.md` (voir la dernière section de ce fichier) avec ce que l'étape a ajouté.
 
-### 1.7 Plan
+### 1.8 Plan
 
 Coche l'étape dans `docs/plan.md`.
 
-### 1.8 Commit automatique
+### 1.9 Commit automatique
 
 Le formateur a validé une fois pour toutes ce commit automatique en fin de phase 1 et de phase 2.
 
@@ -107,7 +133,7 @@ Le formateur a validé une fois pour toutes ce commit automatique en fin de phas
 - Message en anglais, à l'impératif, préfixé par le numéro d'étape : `Step 9: add SessionService`. Le corps liste les fichiers. Termine par la ligne `Co-Authored-By` prévue par le harness.
 - Ne pousse pas (`git push`) sans que le formateur le demande.
 
-### 1.9 Récap du code
+### 1.10 Récap du code
 
 Affiche le récap dans la conversation :
 
@@ -179,7 +205,7 @@ STOP : attends l'accord du formateur.
 ### 2.5 Fin de la phase 2
 
 1. Complète la documentation technique (section « Tests » de l'étape).
-2. Commit automatique, comme en 1.8 : `Step 9: add SessionService tests`.
+2. Commit automatique, comme en 1.9 : `Step 9: add SessionService tests`.
 3. Affiche le récap des tests :
 
 ```markdown
@@ -261,7 +287,7 @@ STOP : attends l'accord du formateur.
 
 ### 3.4 Code, bloc par bloc (STOP entre chaque bloc)
 
-Applique la règle de la phase 1.4 : un bloc par commentaire numéroté, dans l'ordre du plan des fichiers. Affiche après chaque bloc son numéro, son commentaire et son code, pour que les stagiaires le recopient, puis attends « suite », sauf si le formateur demande d'enchaîner.
+Applique la règle de la phase 1.5 : un bloc par commentaire numéroté, dans l'ordre du plan des fichiers. Affiche après chaque bloc son numéro, son commentaire et son code, pour que les stagiaires le recopient, puis attends « suite », sauf si le formateur demande d'enchaîner.
 
 ### 3.5 Vérifications
 
@@ -272,7 +298,7 @@ Applique la règle de la phase 1.4 : un bloc par commentaire numéroté, dans l'
 ### 3.6 Fin de la phase 3
 
 1. Complète la documentation technique (tests E2E : comment les lancer, parcours couverts, page objects et fixtures disponibles).
-2. Commit automatique, comme en 1.8 : `Step 12: add login E2E tests`.
+2. Commit automatique, comme en 1.9 : `Step 12: add login E2E tests`.
 3. Affiche le récap des tests E2E :
 
 ```markdown
