@@ -83,7 +83,8 @@ src/
     │   ├── auth/
     │   │   ├── auth-model.ts           types échangés avec l'API d'authentification
     │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
-    │   │   └── auth-api-service.spec.ts     ses tests
+    │   │   ├── auth-api-service.spec.ts     ses tests
+    │   │   └── session-service.ts      session en mémoire : token et utilisateur connecté
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
     │       └── page-not-found-component.ts, .html, .css    page des URL inconnues
@@ -404,6 +405,24 @@ Ce fichier décrit ce que l'application envoie à l'API (`RegisterInput`, `Login
 
 Ce service n'est pas encore utilisé par les pages de connexion et d'inscription.
 
+### La session (`session-service.ts`)
+
+`SessionService` retient qui est connecté. Il n'appelle jamais l'API : c'est le rôle d'`AuthApiService`.
+
+| Membre | Rôle |
+| --- | --- |
+| `token()` | le token JWT, ou `null` sans session |
+| `user()` | l'utilisateur connecté (`UserProfile`), ou `null` sans session |
+| `isLoggedIn()` | vrai dès qu'un token existe |
+| `start(token, user)` | ouvre la session, avec la réponse de l'API |
+| `logout()` | ferme la session |
+
+`token` et `user` sont exposés avec `asReadonly()` : seuls `start()` et `logout()` peuvent changer la session. `isLoggedIn` est un `computed()` du token, il n'y a donc rien à tenir à jour. Il ne dit pas si le token a expiré.
+
+`logout()` ne change pas de page : la navigation revient au composant qui l'appelle.
+
+La session est gardée en mémoire seulement : recharger la page la perd. Aucune page n'utilise encore ce service.
+
 ## 11. Journal des étapes
 
 | Étape | Contenu | Commit |
@@ -421,3 +440,4 @@ Ce service n'est pas encore utilisé par les pages de connexion et d'inscription
 | 13 | Contrôle des imports entre les zones avec `eslint-plugin-boundaries` | voir l'historique Git, messages `Step 13: …` |
 | 15 | Environnements (`apiUrl`) et `provideHttpClient()` | voir l'historique Git, messages `Step 15: …` |
 | 16 | Types de l'authentification, `AuthApiService` et ses tests, premiers tests Vitest du projet | voir l'historique Git, messages `Step 16: …` |
+| 17 | `SessionService` : session en mémoire avec des signals | voir l'historique Git, messages `Step 17: …` |
