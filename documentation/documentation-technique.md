@@ -33,7 +33,7 @@ Prérequis : Node.js et npm (le projet déclare `npm@11.21.3`).
 
 L'application appelle une API REST déjà déployée : `https://mini-crm-api-jwt-production.up.railway.app/api`. Sa documentation Swagger est disponible sur `/api-docs`, à la racine du serveur.
 
-> Remarque : `ng build` affiche aujourd'hui un avertissement de budget (bundle initial d'environ 510 kB, pour un seuil d'avertissement de 500 kB fixé dans `angular.json`). Il vient de la feuille de style complète de Bootstrap. Ce n'est pas une erreur : le seuil d'erreur est à 1 MB.
+> Remarque : `ng build` affiche aujourd'hui un avertissement de budget (bundle initial d'environ 550 kB, pour un seuil d'avertissement de 550 kB fixé dans `angular.json`). Il vient de la feuille de style complète de Bootstrap. Ce n'est pas une erreur : le seuil d'erreur est à 700 kB.
 
 ## 2. Stack technique
 
@@ -68,6 +68,9 @@ eslint.config.js        règles d'ESLint
 public/                 fichiers servis tels quels (favicon)
 src/
 ├── index.html, main.ts, styles.css, theme.css
+├── environments/       adresse de l'API, un fichier par environnement
+│   ├── environment.development.ts      importé par le code, utilisé par ng serve
+│   └── environment.prod.ts             remplace le précédent en production
 └── app/
     ├── app-component.ts, .html, .css   composant racine
     ├── app.config.ts                   configuration de l'application (routeur…)
@@ -124,12 +127,25 @@ Le composant racine suit la convention de nommage du projet (`app-component.ts`,
 | `provideRouter(routes, …)` | déclare le routeur et les routes de `app.routes.ts` |
 | `withComponentInputBinding()` | les paramètres de route, les query params et les `data` d'une route arrivent directement dans les `input()` du composant routé, sans injecter `ActivatedRoute` |
 | `withRouterConfig({ canceledNavigationResolution: 'computed' })` | quand une navigation est annulée (par un guard, après un « retour » du navigateur), Angular ramène l'historique du navigateur exactement à sa position précédente, au lieu de remplacer l'entrée courante |
+| `provideHttpClient()` | configure `HttpClient`, qui envoie les requêtes à l'API avec `fetch`. Angular le fournit par défaut depuis la version 21, mais cette ligne accueillera l'intercepteur qui ajoute le token aux requêtes |
 
 Exemple de paramètre de route reçu en input, pour une route `:id/edit` :
 
 ```ts
 readonly id = input.required({ transform: numberAttribute });
 ```
+
+### Environnements (`src/environments/`)
+
+L'adresse de l'API est écrite une seule fois par environnement, dans la propriété `apiUrl`. Le code importe toujours `environment.development.ts` :
+
+```ts
+import { environment } from '../../../environments/environment.development';
+```
+
+`ng serve` utilise ce fichier tel quel. Pour `ng build`, l'option `fileReplacements` de la configuration `production`, dans `angular.json`, met `environment.prod.ts` à sa place. Les deux fichiers doivent donc avoir les mêmes propriétés. Aujourd'hui, ils contiennent la même adresse, celle de l'API Railway.
+
+Le contenu de ces fichiers est envoyé au navigateur : n'y écrivez jamais de mot de passe ni de clé privée.
 
 ### Routes (`app.routes.ts`)
 
@@ -356,3 +372,4 @@ Le message « There is no policy allowing dependencies from elements of type "fe
 | 11 | `ShellComponent` et ses routes enfants, pages Opportunités (titre seul), `id` de l'URL reçu en `input()`, page introuvable | voir l'historique Git, messages `Step 11: …` |
 | 12 | ESLint avec `ng add angular-eslint`, règle `no-floating-promises` | voir l'historique Git, messages `Step 12: …` |
 | 13 | Contrôle des imports entre les zones avec `eslint-plugin-boundaries` | voir l'historique Git, messages `Step 13: …` |
+| 15 | Environnements (`apiUrl`) et `provideHttpClient()` | voir l'historique Git, messages `Step 15: …` |

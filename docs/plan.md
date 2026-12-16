@@ -17,11 +17,11 @@ La mention `E2E : <règle>` signale une étape qui a une phase 3 (tests E2E) : s
 11. [x] Shell et feature Opportunités : `ShellComponent` minimal (`<router-outlet />`), pages liste, création et modification (titre seul, `id` reçu en `input()`), `OPPORTUNITIES_ROUTES` en lazy dans les `children` du shell, page `page-not-found` affichée par la route `**`, hors du shell (COM-05). La redirection `''` reste vers `/login` jusqu'à l'étape qui ajoutera `authGuard`, où elle passera vers `/opportunities`. Sans guard.
 12. [x] ESLint : `ng add angular-eslint`, règle `no-floating-promises`. `ng lint` passe sur tout le code existant.
 13. [x] `eslint-plugin-boundaries` et `eslint-import-resolver-typescript` : les 4 zones et leurs règles d'import, syntaxe v7.
-14. [ ] Compodoc : installer `@compodoc/compodoc`, script npm `compodoc` qui génère la documentation du code dans `compodoc/` (ignoré par Git), et non dans `documentation/`, le dossier par défaut de l'outil, qui contient la documentation technique. Commentaires JSDoc (`/** */`) sur les éléments publics existants.
+14. [x] Compodoc : installer `@compodoc/compodoc`, script npm `compodoc` qui génère la documentation du code dans `compodoc/` (ignoré par Git), et non dans `documentation/`, le dossier par défaut de l'outil, qui contient la documentation technique. Commentaires JSDoc (`/** */`) sur les éléments publics existants.
 
 ### Authentification
 
-15. [ ] Environnements et client HTTP : `environment.ts` et `environment.development.ts` avec `apiUrl`, `provideHttpClient()` dans `app.config.ts`. Sans intercepteur.
+15. [x] Environnements et client HTTP : `environment.development.ts` (importé par le code) et `environment.prod.ts` (qui le remplace en production) avec `apiUrl`, `provideHttpClient()` dans `app.config.ts`. Sans intercepteur.
 16. [ ] `auth-model.ts`, puis `AuthApiService` : `register()`, `login()`, `getProfile()`.
 17. [ ] `SessionService` en mémoire : signals `token` et `user`, `computed` `isLoggedIn`, `start()` et `logout()`. Sans `localStorage`, ajouté à l'étape 22.
 18. [ ] Mise en page de l'authentification : `layout-1` dans `core/layout/`, `auth-presentation` et `auth-tabs` dans `features/auth/`, utilisés par les pages de connexion et d'inscription (COM-03).

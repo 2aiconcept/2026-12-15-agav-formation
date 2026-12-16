@@ -38,7 +38,7 @@ design/maquettes/     maquettes HTML (référence visuelle, ne pas copier leur C
 design/captures/      captures d'écran des maquettes
 e2e/                  tests Playwright (voir docs/E2E-TESTING.md)
 src/
-├── environments/environment.ts, environment.development.ts
+├── environments/environment.development.ts (importé par le code), environment.prod.ts (le remplace en production)
 ├── theme.css
 ├── testing/          fabriques *-factory.ts, faux services, normalizeSpaces()
 └── app/
