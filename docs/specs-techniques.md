@@ -117,8 +117,10 @@ Les imports ne vont que vers le bas. Une zone peut toujours importer ses propres
 | --- | --- | --- |
 | `core/` | `shared/` | `data-access/`, `features/` |
 | `shared/` | rien de l'application | `core/`, `data-access/`, `features/` |
-| `data-access/` | `core/` | `shared/`, `features/` |
+| `data-access/` | rien des autres zones | `core/`, `shared/`, `features/` |
 | `features/<x>/` | `core/`, `shared/`, `data-access/` | une autre feature |
+
+`data-access/` n'a pas besoin de `core/` : `authInterceptor` ajoute le token aux requêtes, et l'adresse de l'API vient de `src/environments/`, qui n'est dans aucune zone. Les fichiers à la racine de `src/app/` (`app.routes.ts`, `app.config.ts`…) assemblent l'application : ils ne sont dans aucune zone et peuvent tout importer.
 
 Ces règles sont vérifiées par `eslint-plugin-boundaries` (section 11).
 

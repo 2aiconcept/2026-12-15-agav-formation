@@ -141,7 +141,7 @@ Ensuite :
 - Tout le code est en anglais, y compris les routes. Les textes affichés et les champs de l'API restent en français.
 - Pour l'état, utilise des signals partout. RxJS sert seulement aux appels HTTP et aux `rxMethod`.
 - Mise en forme : uniquement des classes Bootstrap et des variables de `theme.css`. Pas de CSS maison quand une classe Bootstrap existe, et les icônes passent uniquement par `<app-icon>`.
-- Une feature n'importe jamais une autre feature. `shared/` n'importe rien de l'application, `data-access/` n'importe que `core/`, `core/` n'importe que `shared/`.
+- Une feature n'importe jamais une autre feature. `shared/` et `data-access/` n'importent rien des autres zones, `core/` n'importe que `shared/`.
 - Les textes affichés viennent des specs fonctionnelles, mot pour mot.
 - Si une règle est ambiguë ou manque, n'invente pas le comportement : pose la question.
 - Ne modifie, ne supprime ni ne désactive jamais un test existant pour le faire passer sans le signaler. Il en va de même pour les seuils de couverture, les `retries` et les timeouts.

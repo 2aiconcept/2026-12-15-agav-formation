@@ -97,7 +97,7 @@ Le code de l'application est réparti en quatre zones, avec des imports qui ne v
 | --- | --- | --- |
 | `core/` | authentification, cadre de l'application (en-tête, layouts) | `shared/` |
 | `shared/` | composants, services et pipes génériques | rien de l'application |
-| `data-access/` | modèles et services d'appel à l'API | `core/` |
+| `data-access/` | modèles et services d'appel à l'API | rien des autres zones |
 | `features/` | une fonctionnalité par dossier, chargée à la demande | `core/`, `shared/`, `data-access/` |
 
 Le détail de l'arborescence cible et des conventions de nommage est dans `docs/specs-techniques.md`, sections 2 et 3.
@@ -327,10 +327,19 @@ Les dossiers `playwright-report/`, `test-results/` et `playwright/.auth/` sont i
 | --- | --- |
 | `**/*.ts` | règles recommandées d'ESLint, de typescript-eslint et d'angular-eslint, préfixe `app` obligatoire dans les sélecteurs, et `no-floating-promises` |
 | `**/*.html` | règles recommandées des templates Angular et règles d'accessibilité |
+| `src/**/*.ts` | règles d'import entre les zones de l'application |
 
 `@typescript-eslint/no-floating-promises` signale une promesse que personne n'attend, dont l'échec passerait inaperçu. Pour corriger l'erreur, il faut ajouter `await`, ou traiter l'échec avec `.catch()`. Cette règle a besoin des types : l'option `projectService` permet à ESLint de les lire dans les `tsconfig` du projet.
 
-Le dossier `e2e/` n'est pas encore vérifié par `ng lint`. Les règles d'import entre les zones `core/`, `shared/`, `data-access/` et `features/` ne sont pas encore contrôlées.
+Le dossier `e2e/` n'est pas encore vérifié par `ng lint`.
+
+### Imports entre les zones
+
+`eslint-plugin-boundaries` fait respecter le tableau de la section 3. `boundaries/elements` associe chaque dossier à une zone, et la règle `boundaries/dependencies` interdit tout import entre zones, sauf deux autorisations : `core/` vers `shared/`, et une feature vers `core/`, `shared/` et `data-access/`. Le second paquet, `eslint-import-resolver-typescript`, retrouve le fichier `.ts` visé par un import.
+
+Le motif `src/app/features/*` fait de chaque dossier une feature distincte : une nouvelle feature est contrôlée sans rien ajouter à la configuration. Les fichiers à la racine de `src/app/` et ceux de `src/environments/` ne sont dans aucune zone et ne sont pas limités.
+
+Le message « There is no policy allowing dependencies from elements of type "feature" to elements of type "feature" » signifie qu'une feature en importe une autre. Le code commun doit alors aller dans `shared/`, `core/` ou `data-access/`, selon son rôle.
 
 ## 10. Journal des étapes
 
@@ -346,3 +355,4 @@ Le dossier `e2e/` n'est pas encore vérifié par `ng lint`. Les règles d'import
 | 10 | Feature Auth : pages de connexion et d'inscription (titre seul), `AUTH_ROUTES` chargé en lazy | voir l'historique Git, messages `Step 10: …` |
 | 11 | `ShellComponent` et ses routes enfants, pages Opportunités (titre seul), `id` de l'URL reçu en `input()`, page introuvable | voir l'historique Git, messages `Step 11: …` |
 | 12 | ESLint avec `ng add angular-eslint`, règle `no-floating-promises` | voir l'historique Git, messages `Step 12: …` |
+| 13 | Contrôle des imports entre les zones avec `eslint-plugin-boundaries` | voir l'historique Git, messages `Step 13: …` |

@@ -16,5 +16,5 @@ La mention `E2E : <règle>` signale une étape qui termine un parcours de `docs/
 10. [x] Feature Auth : pages `page-login` et `page-register` (titre seul), `AUTH_ROUTES` chargé en lazy avec `loadChildren`. Sans guard.
 11. [x] Shell et feature Opportunités : `ShellComponent` minimal (`<router-outlet />`), pages liste, création et modification (titre seul, `id` reçu en `input()`), `OPPORTUNITIES_ROUTES` en lazy dans les `children` du shell, page `page-not-found` affichée par la route `**`, hors du shell (COM-05). La redirection `''` reste vers `/login` jusqu'à l'étape qui ajoutera `authGuard`, où elle passera vers `/opportunities`. Sans guard.
 12. [x] ESLint : `ng add angular-eslint`, règle `no-floating-promises`. `ng lint` passe sur tout le code existant.
-13. [ ] `eslint-plugin-boundaries` et `eslint-import-resolver-typescript` : les 4 zones et leurs règles d'import, syntaxe v7.
+13. [x] `eslint-plugin-boundaries` et `eslint-import-resolver-typescript` : les 4 zones et leurs règles d'import, syntaxe v7.
 14. À définir.
