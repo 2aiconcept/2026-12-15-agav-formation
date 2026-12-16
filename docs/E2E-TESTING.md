@@ -2,7 +2,7 @@
 
 Ce fichier dit quels tests E2E écrire dans ce projet, quand, et selon quelle méthode. Les tests unitaires et d'intégration relèvent de `docs/TESTING.md`.
 
-Pendant la formation, ces tests s'écrivent en phase 3 de l'étape qui termine leur parcours, selon `docs/methode-pedagogique.md` : ce fichier fixe le contenu des tests, la méthode fixe l'ordre du travail.
+Pendant la formation, ces tests s'écrivent en phase 3 des étapes de `docs/plan.md` qui portent la mention `E2E : <règle>` (l'étape qui termine le parcours, ou une étape qui regroupe les tests d'une partie), selon `docs/methode-pedagogique.md` : ce fichier fixe le contenu des tests, la méthode fixe l'ordre du travail.
 
 Les stagiaires relisent tes tests avec une grille tirée de leur guide (section « Grille de relecture »). Chaque règle ci-dessous doit donc se voir dans le code.
 

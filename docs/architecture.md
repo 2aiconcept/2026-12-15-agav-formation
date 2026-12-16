@@ -51,7 +51,7 @@ Les données descendent de l'API vers les composants. Les actions de l'utilisate
 
 ### 3. Connexion et inscription : deux routes, deux pages autonomes
 
-- **Décision** : `/login` et `/register` sont deux routes simples, sans composant de layout de route. Chaque page utilise directement `<app-layout-1>` et y projette `<app-auth-presentation main />` et son formulaire en `aside`.
+- **Décision** : `/login` et `/register` sont deux routes simples, sans composant de layout de route. Chaque page utilise directement `<app-layout-1>` et y projette `<app-auth-presentation main />` et, en `aside`, une `card` qui contient `<app-auth-tabs />` et son formulaire.
 - **Raison** : chaque formulaire a sa propre adresse, sans niveau de route inutile.
 - **Piège** : ne recrée pas un composant `auth-layout` partagé par les deux pages. Il a été supprimé (décision 19).
 
@@ -172,7 +172,9 @@ export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = component
 | `card-status-stats` | Composant dans la feature, pas dans `shared/` | Il connaît les statuts, `STATUS_CLASSES` et `statusLabel` : c'est du métier. Une carte générique `shared/card-stat-component.ts` ne sera extraite que si une autre feature en a besoin. |
 | Encadré « À savoir » | Pas de composant | Texte fixe : `card` Bootstrap dans le template de la page |
 | Pastilles et compteurs de statut | Pas de composant | Habillage : classes Bootstrap et `STATUS_CLASSES` |
-| Logo | Ni composant ni icône | `public/logo.svg` dans `<img alt="Mini CRM">` |
+| Nom de l'application | Ni composant ni icône | Texte « Mini CRM », à la place d'un logo |
+| `auth-tabs` | Composant dans `features/auth/` | Réutilisé par les pages de connexion et d'inscription |
+| Formulaires de connexion et d'inscription | Pas de composant : écrits dans leur page | Chacun ne sert qu'une fois, contrairement à `form-opportunity`, partagé par la création et la modification |
 | Mises en page | `layout-1` et `layout-2` dans `core/layout/` | Décision 18 |
 
 ### 18. Composants de layout

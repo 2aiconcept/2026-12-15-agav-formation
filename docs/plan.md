@@ -2,7 +2,7 @@
 
 Étapes dans l'ordre. Chaque étape se déroule selon `docs/methode-pedagogique.md`. Coche une étape à la fin de sa phase code, juste avant le commit, et termine sa phase tests avant de passer à la suivante. Ne commence une étape que lorsque le formateur la lance.
 
-La mention `E2E : <règle>` signale une étape qui termine un parcours de `docs/E2E-TESTING.md` : elle a une phase 3 (tests E2E). À la fin de sa phase 1 ou 2, annonce-le dans la conversation.
+La mention `E2E : <règle>` signale une étape qui a une phase 3 (tests E2E) : soit elle termine un parcours de `docs/E2E-TESTING.md`, soit elle regroupe les tests E2E de toute une partie, comme l'étape 25. Dans le premier cas, annonce-le dans la conversation à la fin de sa phase 1 ou 2.
 
 1. [x] Créer l'application avec `ng new`.
 2. [x] Ajouter `CLAUDE.md` et `docs/` pour l'IA.
@@ -17,4 +17,22 @@ La mention `E2E : <règle>` signale une étape qui termine un parcours de `docs/
 11. [x] Shell et feature Opportunités : `ShellComponent` minimal (`<router-outlet />`), pages liste, création et modification (titre seul, `id` reçu en `input()`), `OPPORTUNITIES_ROUTES` en lazy dans les `children` du shell, page `page-not-found` affichée par la route `**`, hors du shell (COM-05). La redirection `''` reste vers `/login` jusqu'à l'étape qui ajoutera `authGuard`, où elle passera vers `/opportunities`. Sans guard.
 12. [x] ESLint : `ng add angular-eslint`, règle `no-floating-promises`. `ng lint` passe sur tout le code existant.
 13. [x] `eslint-plugin-boundaries` et `eslint-import-resolver-typescript` : les 4 zones et leurs règles d'import, syntaxe v7.
-14. À définir.
+14. [ ] Compodoc : installer `@compodoc/compodoc`, script npm `compodoc` qui génère la documentation du code dans `compodoc/` (ignoré par Git), et non dans `documentation/`, le dossier par défaut de l'outil, qui contient la documentation technique. Commentaires JSDoc (`/** */`) sur les éléments publics existants.
+
+### Authentification
+
+15. [ ] Environnements et client HTTP : `environment.ts` et `environment.development.ts` avec `apiUrl`, `provideHttpClient()` dans `app.config.ts`. Sans intercepteur.
+16. [ ] `auth-model.ts`, puis `AuthApiService` : `register()`, `login()`, `getProfile()`.
+17. [ ] `SessionService` en mémoire : signals `token` et `user`, `computed` `isLoggedIn`, `start()` et `logout()`. Sans `localStorage`, ajouté à l'étape 22.
+18. [ ] Mise en page de l'authentification : `layout-1` dans `core/layout/`, `auth-presentation` et `auth-tabs` dans `features/auth/`, utilisés par les pages de connexion et d'inscription (COM-03).
+19. [ ] Page de connexion : formulaire Signal Forms écrit dans la page, appel de l'API, messages d'erreur, arrivée sur la liste (AUTH-02).
+20. [ ] Page d'inscription : formulaire Signal Forms écrit dans la page, validations, connexion directe après la création du compte (AUTH-01).
+21. [ ] `authGuard` sur la route du shell, `guestGuard` sur la route parente de l'authentification, redirection de `''` changée de `/login` vers `/opportunities` (AUTH-03). Un rechargement de la page perd encore la session : l'étape 22 le corrige.
+22. [ ] Session conservée : `SessionService` enregistre `token` et `user` dans le `localStorage`, les relit au démarrage et les efface à la déconnexion (AUTH-04).
+23. [ ] `header` (nom de l'application en texte) et `nav` dans le shell (COM-04).
+24. [ ] `user-connected` (initiales, nom, e-mail) dans l'en-tête, et déconnexion (COM-04, AUTH-05).
+25. [ ] Tests E2E de l'authentification : socle Playwright (projet `setup`, `storageState`, fixtures, page objects) et les cinq parcours. Cette étape n'a ni phase 1 ni phase 2. `E2E : AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05`.
+
+### Opportunités
+
+26. À définir. Cette partie commence par `authInterceptor`, avec le cas du token expiré (`401`), à préciser dans les specs.

@@ -133,7 +133,7 @@ L'ordre du travail (plan, création, template HTML statique pour les composants,
 
 Ensuite :
 - Code en respectant les contrats et les conventions. Génère les fichiers avec le CLI et les options de la section « Commandes ».
-- Écris les tests dans la même étape, en phase 2, à partir des specs et non du code, en suivant `docs/TESTING.md`. Si l'étape termine un parcours utilisateur, ajoute ou mets à jour les tests de `docs/E2E-TESTING.md`.
+- Écris les tests dans la même étape, en phase 2, à partir des specs et non du code, en suivant `docs/TESTING.md`. Si l'étape porte la mention `E2E : <règle>`, ajoute ou mets à jour les tests de `docs/E2E-TESTING.md`.
 - Vérifie avec les commandes de la section « Commandes » qui existent à ce stade du projet. Ne termine pas une phase si l'une d'elles échoue.
 
 ## Règles à ne jamais enfreindre

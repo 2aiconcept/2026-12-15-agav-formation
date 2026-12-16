@@ -5,7 +5,9 @@ Ce fichier fixe la façon de travailler pendant la formation. Il s'applique à c
 Une étape a jusqu'à trois phases, toujours dans cet ordre :
 1. le code ;
 2. les tests Vitest, si `docs/TESTING.md` en prévoit pour les fichiers de l'étape ;
-3. les tests E2E, si l'étape termine un parcours de `docs/E2E-TESTING.md`.
+3. les tests E2E, si l'étape porte la mention `E2E : <règle>` dans `docs/plan.md`.
+
+Une étape consacrée aux tests E2E d'une partie (l'étape 25, par exemple) n'a que la phase 3.
 
 Chaque phase suit le même schéma : plan (STOP), création des fichiers, commentaires (STOP), code (STOP entre les blocs, sauf pour les tests Vitest), vérifications, documentation, commit, récap.
 
@@ -152,7 +154,7 @@ Affiche le récap dans la conversation :
 
 **Commit** : hash court et message.
 
-**Suite** : les tests Vitest de la phase 2, ou « pas de test Vitest pour cette étape » avec la raison tirée de `docs/TESTING.md`. Puis, si l'étape termine un parcours, « test E2E à écrire : <parcours> (<règle>) » ; sinon, rien.
+**Suite** : les tests Vitest de la phase 2, ou « pas de test Vitest pour cette étape » avec la raison tirée de `docs/TESTING.md`. Puis, si l'étape porte la mention `E2E`, « test E2E à écrire : <parcours> (<règle>) » ; sinon, rien.
 ```
 
 ## Phase 2 : les tests Vitest de l'étape
@@ -232,9 +234,11 @@ S'il n'y a pas de test E2E à écrire, l'étape est alors terminée : attends qu
 
 Un test E2E s'écrit dans l'étape qui termine son parcours, c'est-à-dire dès que tous les écrans, routes et appels d'API du parcours existent. Les parcours sont listés dans `docs/E2E-TESTING.md`, section « Parcours attendus ». Dans `docs/plan.md`, ces étapes portent la mention `E2E : <règle>`.
 
+Le formateur peut aussi regrouper les tests E2E d'une partie dans une étape dédiée, placée à la fin de cette partie : c'est le cas de l'authentification (étape 25). La mention est alors sur cette étape, pas sur celles qui terminent les parcours.
+
 - **Annonce-le.** À la fin du récap de la phase 2 (ou du récap de la phase 1 s'il n'y a pas de test Vitest), écris dans la conversation : « Cette étape termine le parcours <parcours> (<règle>) : il y a un test E2E à écrire. On passe au plan des tests E2E ? »
 - STOP : attends l'accord du formateur.
-- Si un parcours devient complet dans une étape qui ne porte pas la mention, ou si une étape qui la porte ne le termine pas, signale-le et propose de corriger `docs/plan.md`.
+- Si un parcours devient complet dans une étape qui ne porte pas la mention, sans qu'une étape dédiée le prévoie, ou si une étape qui la porte ne le termine pas, signale-le et propose de corriger `docs/plan.md`.
 - La première phase 3 crée aussi le socle commun, s'il n'existe pas encore : `e2e/fixtures.ts`, `e2e/auth.setup.ts` et le premier page object. Il apparaît dans le plan des tests E2E, comme n'importe quel fichier. Les phases 3 suivantes réutilisent ce socle et ne l'étendent que pour leurs besoins.
 
 ### 3.1 Plan des tests E2E (STOP)
@@ -425,7 +429,7 @@ Le plan se complète avec le formateur, au fil de la formation.
 - Propose les étapes suivantes quand le formateur le demande. Ne les ajoute dans `docs/plan.md` qu'après sa validation.
 - Une étape est petite : une brique cohérente (un service, une page, un guard…), réalisable et compréhensible en une séance courte.
 - Ordonne les étapes selon les dépendances : on ne code pas un écran avant les services et les routes dont il a besoin.
-- Ajoute la mention `E2E : <règle>` aux étapes qui terminent un parcours de `docs/E2E-TESTING.md`. Chacun des 9 parcours doit apparaître sur une étape, et une seule.
+- Ajoute la mention `E2E : <règle>` aux étapes qui terminent un parcours de `docs/E2E-TESTING.md`, ou à l'étape dédiée qui regroupe les tests E2E d'une partie. Chacun des 9 parcours doit apparaître sur une étape, et une seule.
 
 ## Documentation technique (`documentation/`)
 

@@ -31,7 +31,7 @@ Note d'implémentation : l'API envoie `Gagne` sans accent. L'accent est ajouté 
 **COM-03 Mise en page.** Les pages à deux blocs (connexion, inscription, création, modification) affichent les blocs côte à côte sur grand écran, et l'un sous l'autre en dessous de 992 px de large.
 
 **COM-04 En-tête.** Une fois connecté, l'utilisateur voit en haut de chaque page :
-- le logo ;
+- le nom de l'application, « Mini CRM », en texte, à la place d'un logo ;
 - le menu (« Opportunités ») ;
 - son nom avec ses initiales.
 
@@ -46,7 +46,18 @@ L'adresse saisie reste affichée dans le navigateur. Cette page n'a pas de maque
 
 ## Authentification
 
-Les pages de connexion et d'inscription affichent un panneau de présentation et deux onglets, « Connexion » et « Inscription », pour passer de l'une à l'autre.
+Les pages de connexion et d'inscription affichent un panneau de présentation et deux onglets, « Connexion » et « Inscription », pour passer de l'une à l'autre. Les onglets sont au-dessus du formulaire, dans la même carte.
+
+Messages d'erreur communs aux deux formulaires :
+
+| Cas | Message |
+| --- | --- |
+| Champ obligatoire vide | « Ce champ est obligatoire. » |
+| E-mail mal formé | « L'e-mail n'est pas valide. » |
+| Mot de passe trop court (inscription seulement) | « Le mot de passe doit contenir au moins 6 caractères. » |
+| API injoignable, ou erreur qu'aucune règle ne prévoit | « Une erreur est survenue. Réessayez plus tard. » |
+
+Les trois premiers s'affichent sous le champ concerné, le dernier dans le formulaire, qui reste rempli.
 
 **AUTH-01 Inscription.**
 - Le formulaire demande le prénom, le nom, l'e-mail et le mot de passe. Tous sont obligatoires.
