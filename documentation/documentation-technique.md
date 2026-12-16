@@ -14,7 +14,8 @@ Les règles du projet (ce que l'application doit faire, comment nommer et ranger
 6. Icônes : `IconComponent`
 7. Outils pour l'IA
 8. Tests
-9. Journal des étapes
+9. Qualité du code : ESLint
+10. Journal des étapes
 
 ## 1. Démarrer le projet
 
@@ -25,6 +26,7 @@ Prérequis : Node.js et npm (le projet déclare `npm@11.21.3`).
 | Installer les dépendances | `npm install` |
 | Lancer l'application en local | `ng serve`, puis ouvrir `http://localhost:4200` |
 | Construire pour la production | `ng build` (résultat dans `dist/`) |
+| Vérifier la qualité du code | `ng lint` |
 | Lancer les tests unitaires | `ng test --watch=false` |
 | Installer le navigateur des tests E2E (une fois par machine) | `npx playwright install chromium` |
 | Lancer les tests end-to-end | `npm run e2e` |
@@ -45,6 +47,7 @@ L'application appelle une API REST déjà déployée : `https://mini-crm-api-jwt
 | Bootstrap | 5.3 | Mise en forme |
 | Bootstrap Icons | 1.13 | Icônes, utilisées uniquement via `IconComponent` |
 | Prettier | 3.8 | Formatage du code |
+| ESLint, avec angular-eslint et typescript-eslint | 10, 22.8 et 8.72 | Détection des erreurs probables et des mauvaises pratiques, lancée par `ng lint` |
 
 Les outils suivants sont prévus par les specs et seront ajoutés dans les prochaines étapes : NgRx Signals (état des features), ESLint avec `eslint-plugin-boundaries` (qualité et règles d'import).
 
@@ -61,6 +64,7 @@ design/captures/        captures PNG des mêmes écrans
 e2e/                    tests end-to-end Playwright
 └── tsconfig.json       vérification des types des fichiers E2E et de playwright.config.ts
 playwright.config.ts    configuration de Playwright
+eslint.config.js        règles d'ESLint
 public/                 fichiers servis tels quels (favicon)
 src/
 ├── index.html, main.ts, styles.css, theme.css
@@ -315,7 +319,20 @@ Les variables d'environnement sont lues avec `process.env['CI']`, et non `proces
 
 Les dossiers `playwright-report/`, `test-results/` et `playwright/.auth/` sont ignorés par Git.
 
-## 9. Journal des étapes
+## 9. Qualité du code : ESLint
+
+`ng lint` relit les fichiers `.ts` et `.html` de `src/`. ESLint a été installé avec `ng add angular-eslint`, qui a aussi créé `eslint.config.js`. Ce fichier contient un bloc par type de fichier :
+
+| Fichiers | Règles |
+| --- | --- |
+| `**/*.ts` | règles recommandées d'ESLint, de typescript-eslint et d'angular-eslint, préfixe `app` obligatoire dans les sélecteurs, et `no-floating-promises` |
+| `**/*.html` | règles recommandées des templates Angular et règles d'accessibilité |
+
+`@typescript-eslint/no-floating-promises` signale une promesse que personne n'attend, dont l'échec passerait inaperçu. Pour corriger l'erreur, il faut ajouter `await`, ou traiter l'échec avec `.catch()`. Cette règle a besoin des types : l'option `projectService` permet à ESLint de les lire dans les `tsconfig` du projet.
+
+Le dossier `e2e/` n'est pas encore vérifié par `ng lint`. Les règles d'import entre les zones `core/`, `shared/`, `data-access/` et `features/` ne sont pas encore contrôlées.
+
+## 10. Journal des étapes
 
 | Étape | Contenu | Commit |
 | --- | --- | --- |
@@ -328,3 +345,4 @@ Les dossiers `playwright-report/`, `test-results/` et `playwright/.auth/` sont i
 | 9 | Racine de l'application : `AppComponent`, `<router-outlet />`, `withComponentInputBinding()`, `canceledNavigationResolution: 'computed'` | voir l'historique Git, messages `Step 9: …` |
 | 10 | Feature Auth : pages de connexion et d'inscription (titre seul), `AUTH_ROUTES` chargé en lazy | voir l'historique Git, messages `Step 10: …` |
 | 11 | `ShellComponent` et ses routes enfants, pages Opportunités (titre seul), `id` de l'URL reçu en `input()`, page introuvable | voir l'historique Git, messages `Step 11: …` |
+| 12 | ESLint avec `ng add angular-eslint`, règle `no-floating-promises` | voir l'historique Git, messages `Step 12: …` |

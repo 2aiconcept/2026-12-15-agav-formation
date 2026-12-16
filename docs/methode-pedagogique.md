@@ -330,7 +330,7 @@ Le formateur ouvre ces liens en lisant le plan avec les stagiaires, et Claude De
 - **Où** : en fin de chaque plan de phase (code, tests Vitest, tests E2E), dans la section « Documentation officielle ».
 - **Combien** : 2 à 6 liens, un par notion importante de la phase. Chaque lien a un titre lisible et une ligne qui dit ce qu'on y lit.
 - **Forme** : un lien Markdown avec l'URL complète, `[Titre](https://angular.dev/guide/signals)`, puisque le plan sera collé ailleurs.
-- **Sources** : documentation officielle uniquement : `angular.dev`, `ngrx.io`, `rxjs.dev`, `vitest.dev`, `playwright.dev`, `getbootstrap.com`, `icons.getbootstrap.com`, `developer.mozilla.org`, `typescriptlang.org`. Pas de blog, de tutoriel ni d'article tiers.
+- **Sources** : documentation officielle uniquement : `angular.dev`, `ngrx.io`, `rxjs.dev`, `vitest.dev`, `playwright.dev`, `getbootstrap.com`, `icons.getbootstrap.com`, `developer.mozilla.org`, `typescriptlang.org`, `eslint.org`, `typescript-eslint.io`, dépôt GitHub d'`angular-eslint`. Pas de blog, de tutoriel ni d'article tiers.
 - **Vérification** : vérifie chaque lien avant de le mettre dans le plan.
   - Pour Angular, cherche d'abord avec `search_documentation` du MCP `angular-cli`, qui renvoie des pages de `angular.dev`.
   - Sinon, ouvre la page et contrôle son titre. Attention : `angular.dev` et `ngrx.io` répondent `200` même pour une page inexistante. Sur `angular.dev`, une page inexistante a le titre « Home • Angular ».
@@ -398,6 +398,12 @@ Le formateur ouvre ces liens en lisant le plan avec les stagiaires, et Claude De
 | Bootstrap | [Get started with Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/) |
 | Variables CSS Bootstrap | [CSS variables](https://getbootstrap.com/docs/5.3/customize/css-variables/) |
 | Bootstrap Icons | [Bootstrap Icons](https://icons.getbootstrap.com/) |
+| `ng add` | [ng add](https://angular.dev/cli/add) |
+| `ng lint` | [ng lint](https://angular.dev/cli/lint) |
+| angular-eslint | [angular-eslint](https://github.com/angular-eslint/angular-eslint) |
+| Configuration d'ESLint | [Configuration Files](https://eslint.org/docs/latest/use/configure/configuration-files) |
+| `no-floating-promises` | [no-floating-promises](https://typescript-eslint.io/rules/no-floating-promises/) |
+| Règles typées, `projectService` | [Linting with Type Information](https://typescript-eslint.io/getting-started/typed-linting/) |
 | `<dialog>` | [L'élément dialog](https://developer.mozilla.org/fr/docs/Web/HTML/Element/dialog) |
 
 ## Reprendre dans une nouvelle conversation
