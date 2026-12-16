@@ -2,7 +2,7 @@
   <!-- 3. routerLink vers /login, à la place du href provisoire : change de page sans recharger l'application.
        routerLinkActive ajoute la classe active quand /login est ouverte : retirer active de l'attribut class.
        ariaCurrentWhenActive fait de même pour aria-current : retirer l'attribut écrit en dur. -->
-  <a class="nav-link active" href="#" aria-current="page">Connexion</a>
+  <a class="nav-link" routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Connexion</a>
   <!-- 4. Même principe vers /register, avec les trois mêmes attributs. -->
-  <a class="nav-link" href="#">Inscription</a>
+  <a class="nav-link" routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Inscription</a>
 </nav>

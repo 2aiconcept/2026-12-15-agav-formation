@@ -2,10 +2,13 @@
 // 9. Importer AuthPresentationComponent, et le déclarer dans imports.
 // 10. Importer AuthTabsComponent, et le déclarer dans imports.
 import { Component } from '@angular/core';
+import { Layout1Component } from '../../core/layout/layout-1-component';
+import { AuthPresentationComponent } from './auth-presentation-component';
+import { AuthTabsComponent } from './auth-tabs-component';
 
 // Page d'inscription : un composant routé distinct de la connexion, avec sa propre URL.
 @Component({
-  imports: [],
+  imports: [AuthPresentationComponent, AuthTabsComponent, Layout1Component],
   selector: 'app-page-register',
   styleUrl: './page-register-component.css',
   templateUrl: './page-register-component.html',

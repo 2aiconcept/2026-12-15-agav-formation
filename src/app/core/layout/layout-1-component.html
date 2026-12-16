@@ -2,8 +2,10 @@
 <main class="row g-0 min-vh-100">
   <div class="col-12 col-lg-6">
     <!-- 1. ng-content, avec un attribut select qui vise l'attribut main : affiche ici l'élément que la page marque avec main. -->
+    <ng-content select="[main]" />
   </div>
   <div class="col-12 col-lg-6">
     <!-- 2. ng-content, avec un select qui vise l'attribut aside : même principe pour la seconde colonne. -->
+    <ng-content select="[aside]" />
   </div>
 </main>

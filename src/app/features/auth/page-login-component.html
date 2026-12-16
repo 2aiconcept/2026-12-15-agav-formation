@@ -1,19 +1,22 @@
 <!-- 5. app-layout-1 : entoure tout le contenu de la page, de la première à la dernière ligne. -->
+<app-layout-1>
+  <!-- 6. app-auth-presentation, avec l'attribut main : le layout le place dans sa première colonne. -->
+  <app-auth-presentation main />
 
-<!-- 6. app-auth-presentation, avec l'attribut main : le layout le place dans sa première colonne. -->
+  <!-- 5. Attribut aside sur le div ci-dessous : le layout place la carte dans sa seconde colonne. -->
+  <div aside class="row g-0 h-100 align-items-center justify-content-center px-3 py-5">
+    <div class="col-12 col-sm-10 col-xl-8">
+      <div class="card shadow">
+        <div class="card-body p-4">
+          <!-- 7. app-auth-tabs : les onglets, au-dessus du titre et du futur formulaire. -->
+          <app-auth-tabs />
 
-<!-- 5. Attribut aside sur le div ci-dessous : le layout place la carte dans sa seconde colonne. -->
-<div class="row g-0 h-100 align-items-center justify-content-center px-3 py-5">
-  <div class="col-12 col-sm-10 col-xl-8">
-    <div class="card shadow">
-      <div class="card-body p-4">
-        <!-- 7. app-auth-tabs : les onglets, au-dessus du titre et du futur formulaire. -->
+          <h1 class="h3 mt-4 mb-1">Bon retour</h1>
+          <p class="text-secondary mb-0">Connectez-vous pour accéder à vos opportunités.</p>
 
-        <h1 class="h3 mt-4 mb-1">Bon retour</h1>
-        <p class="text-secondary mb-0">Connectez-vous pour accéder à vos opportunités.</p>
-
-        <!-- Emplacement du formulaire, ajouté à l'étape 19 -->
+          <!-- Emplacement du formulaire, ajouté à l'étape 19 -->
+        </div>
       </div>
     </div>
   </div>
-</div>
+</app-layout-1>

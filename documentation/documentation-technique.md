@@ -88,10 +88,13 @@ src/
     │   │   └── session-service.spec.ts     ses tests
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
-    │       └── page-not-found-component.ts, .html, .css    page des URL inconnues
+    │       ├── page-not-found-component.ts, .html, .css    page des URL inconnues
+    │       └── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
     ├── features/       une fonctionnalité par dossier
     │   ├── auth/
     │   │   ├── auth.routes.ts                              routes de la feature
+    │   │   ├── auth-presentation-component.ts, .html, .css panneau de présentation
+    │   │   ├── auth-tabs-component.ts, .html, .css         onglets Connexion et Inscription
     │   │   ├── page-login-component.ts, .html, .css        page de connexion
     │   │   └── page-register-component.ts, .html, .css     page d'inscription
     │   └── opportunities/
@@ -173,7 +176,7 @@ Chaque feature déclare ses propres routes dans un fichier `<feature>.routes.ts`
 
 La route parente de la feature Auth a un `path` vide : elle regroupe ses deux pages sans ajouter de segment à l'URL. Comme un `path` vide correspond au début de toutes les URL, le routeur charge aussi cette feature quand il cherche une autre adresse.
 
-Les pages des features n'affichent pour l'instant que leur titre. Au démarrage, `/` redirige vers `/login`. Cette redirection est provisoire : elle visera `/opportunities` quand la liste et `authGuard` existeront. Aucun guard ne protège les routes : les pages Opportunités s'ouvrent sans connexion.
+Les pages Opportunités n'affichent pour l'instant que leur titre. Au démarrage, `/` redirige vers `/login`. Cette redirection est provisoire : elle visera `/opportunities` quand la liste et `authGuard` existeront. Aucun guard ne protège les routes : les pages Opportunités s'ouvrent sans connexion.
 
 Pour ajouter une page à une feature, il suffit d'ajouter une route dans son fichier `<feature>.routes.ts`. Les fichiers de routes et les pages sans logique n'ont pas de test dédié (voir `docs/TESTING.md`).
 
@@ -214,7 +217,7 @@ Leurs feuilles de style sont déclarées dans `angular.json`, tableau `projects.
 
 Règles de mise en forme du projet :
 - on utilise les classes de Bootstrap (`btn`, `card`, `row`, `col-lg-6`…) plutôt que du CSS écrit à la main ;
-- les couleurs se règlent par les variables CSS de Bootstrap (`--bs-*`), dans `src/theme.css`, chargé en dernier pour passer après Bootstrap. Ce fichier redéfinit aussi les variables propres aux boutons (`--bs-btn-*`), que `--bs-primary` ne suffit pas à recolorer ;
+- les couleurs se règlent par les variables CSS de Bootstrap (`--bs-*`), dans `src/theme.css`, chargé en dernier pour passer après Bootstrap. Ce fichier redéfinit aussi les variables propres aux boutons (`--bs-btn-*`), que `--bs-primary` ne suffit pas à recolorer, le fond blanc des cartes et les couleurs des onglets (`nav-pills`) ;
 - les fichiers `.css` des composants restent vides, sauf besoin précis.
 
 ## 6. Icônes : `IconComponent`
@@ -425,6 +428,29 @@ Ce service n'est pas encore utilisé par les pages de connexion et d'inscription
 
 La session est gardée en mémoire seulement : recharger la page la perd. Aucune page n'utilise encore ce service.
 
+### Les pages de connexion et d'inscription (`features/auth/`)
+
+Les deux pages ont la même structure : un panneau de présentation, et une carte qui contient les onglets et le titre. Les formulaires ne sont pas encore écrits.
+
+| Composant | Rôle |
+| --- | --- |
+| `Layout1Component` (`core/layout/`) | deux colonnes égales, l'une sous l'autre en dessous de 992 px |
+| `AuthPresentationComponent` | panneau foncé, avec le nom de l'application et le texte de présentation |
+| `AuthTabsComponent` | liens vers `/login` et `/register`, avec l'onglet de la page ouverte mis en valeur |
+
+`Layout1Component` ne connaît pas son contenu. La page le lui fournit, en marquant chaque bloc d'un attribut `main` ou `aside` :
+
+```html
+<app-layout-1>
+  <app-auth-presentation main />
+  <div aside>…</div>
+</app-layout-1>
+```
+
+Ces attributs doivent être sur des enfants directs de `<app-layout-1>`. Un bloc sans attribut ne s'affiche pas, et Angular ne signale aucune erreur.
+
+Ces composants n'ont pas de test dédié, car ils ne contiennent pas de logique. Ils seront couverts par les tests des pages et les tests E2E.
+
 ## 11. Journal des étapes
 
 | Étape | Contenu | Commit |
@@ -443,3 +469,4 @@ La session est gardée en mémoire seulement : recharger la page la perd. Aucune
 | 15 | Environnements (`apiUrl`) et `provideHttpClient()` | voir l'historique Git, messages `Step 15: …` |
 | 16 | Types de l'authentification, `AuthApiService` et ses tests, premiers tests Vitest du projet | voir l'historique Git, messages `Step 16: …` |
 | 17 | `SessionService` : session en mémoire avec des signals, et ses tests | voir l'historique Git, messages `Step 17: …` |
+| 18 | Mise en page de l'authentification : `layout-1`, panneau de présentation et onglets | voir l'historique Git, messages `Step 18: …` |
