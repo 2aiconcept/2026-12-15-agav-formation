@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
-// 3. Importer ShellComponent, le cadre de la zone connectée, et PageNotFoundComponent, la page des URL inconnues.
-import { PageNotFoundComponent } from './core/layout/page-not-found-component';
+// 3. Importer ShellComponent, le cadre de la zone connectée.
 import { ShellComponent } from './core/layout/shell-component';
 
 // routes : les routes racine, transmises à provideRouter dans app.config.ts.
@@ -31,7 +30,11 @@ export const routes: Routes = [
     ],
   },
 
-  // 6. Route ** : affiche PageNotFoundComponent pour toute URL inconnue, avec component et non redirectTo, pour garder l'URL saisie.
+  // 6. Route ** : affiche PageNotFoundComponent pour toute URL inconnue, sans redirectTo, pour garder l'URL saisie.
+  //    loadComponent charge ce seul composant en lazy, grâce à son export default.
   //    Toujours en dernier, car le routeur retient la première route qui correspond.
-  { path: '**', component: PageNotFoundComponent },
+  {
+    path: '**',
+    loadComponent: () => import('./core/layout/page-not-found-component'),
+  },
 ];

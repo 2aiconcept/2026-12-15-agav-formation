@@ -232,7 +232,7 @@ export const routes: Routes = [
       { path: 'opportunities', loadChildren: () => import('./features/opportunities/opportunities.routes') },
     ],
   },
-  { path: '**', component: PageNotFoundComponent },
+  { path: '**', loadComponent: () => import('./core/layout/page-not-found-component') },
 ];
 
 // features/opportunities/opportunities.routes.ts

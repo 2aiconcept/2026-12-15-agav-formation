@@ -11,4 +11,4 @@ import { RouterLink } from '@angular/router';
   templateUrl: './page-not-found-component.html',
 })
 // Classe vide : la page n'a aucune logique, seulement un message et un lien.
-export class PageNotFoundComponent {}
+export default class PageNotFoundComponent {}

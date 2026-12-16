@@ -208,7 +208,7 @@ Ces conventions s'ajoutent à celles du CLI Angular, qui restent valables.
 | `/opportunities` | `PageOpportunityListComponent` | `authGuard`, sur la route du shell | pleine largeur |
 | `/opportunities/new` | `PageOpportunityCreateComponent` | `authGuard` (hérité du shell), `canDeactivate: [unsavedChangesGuard]` | `layout-2` |
 | `/opportunities/:id/edit` | `PageOpportunityEditComponent` | `authGuard` (hérité du shell), `canDeactivate: [unsavedChangesGuard]` | `layout-2` |
-| `**` | `PageNotFoundComponent` (COM-05), avec `component` et non `redirectTo` | — | pleine largeur, hors du shell |
+| `**` | `PageNotFoundComponent` (COM-05), en lazy avec `loadComponent`, sans `redirectTo` | — | pleine largeur, hors du shell |
 
 - Toute feature chargée en lazy suit la même forme. Son fichier `<feature>.routes.ts` déclare une constante typée, `const XXX_ROUTES: Routes = [...]`, sans `export`, et se termine par `export default XXX_ROUTES;`. `loadChildren` renvoie directement l'`import()`, sans `.then()`. `export default const` n'existe pas en TypeScript : la déclaration et l'export sont deux instructions.
 - `AUTH_ROUTES` est déclaré dans `features/auth/auth.routes.ts`.
@@ -315,7 +315,7 @@ Les pages de création et de modification implémentent `HasUnsavedChanges { has
 | Composant | Contrat |
 | --- | --- |
 | `ShellComponent` | `<app-header />` puis `<main class="container py-4"><router-outlet /></main>` |
-| `PageNotFoundComponent` | Dans `core/layout/`, car elle n'appartient à aucune feature. Sans logique : titre, message et lien `routerLink="/"` (COM-05). |
+| `PageNotFoundComponent` | Dans `core/layout/`, car elle n'appartient à aucune feature. Déclarée avec `export default class`, pour que `loadComponent` renvoie directement l'`import()`, sans `.then()`. Sans logique : titre, message et lien `routerLink="/"` (COM-05). |
 | `HeaderComponent` | Composant intelligent. Injecte `SessionService` et `Router`. Contient le logo, `<app-nav>` et `<app-user-connected>`, et gère la déconnexion. |
 | `NavComponent` | Liens `routerLink` / `routerLinkActive` (« Opportunités », puis « Contacts » au TP). Ne connaît que des URL, n'importe rien de `features/`. |
 | `UserConnectedComponent` | `user` en `input.required()`, avatar avec initiales en `computed`, prénom, nom, e-mail et bouton « Déconnexion », output `logout` |

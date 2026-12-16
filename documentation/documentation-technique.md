@@ -161,7 +161,7 @@ Une route racine s'affiche dans le premier outlet, une route placée dans les `c
 
 ### La page introuvable (`core/layout/page-not-found-component.ts`)
 
-La route `**` affiche `PageNotFoundComponent` pour toute URL inconnue. Elle utilise `component` et non `redirectTo`, ce qui garde l'adresse saisie dans le navigateur. Elle doit rester la dernière du tableau, car le routeur retient la première route qui correspond. Son lien « Retour à l'accueil » mène à `/`.
+La route `**` affiche `PageNotFoundComponent` pour toute URL inconnue. Elle n'utilise pas `redirectTo`, ce qui garde l'adresse saisie dans le navigateur. Le composant est chargé en lazy avec `loadComponent`, car la plupart des utilisateurs ne le verront jamais ; il est déclaré avec `export default class`, ce qui évite un `.then()`. Elle doit rester la dernière du tableau, car le routeur retient la première route qui correspond. Son lien « Retour à l'accueil » mène à `/`.
 
 ## 5. Mise en forme : Bootstrap
 
