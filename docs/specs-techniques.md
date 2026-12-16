@@ -222,8 +222,8 @@ Ces conventions s'ajoutent à celles du CLI Angular, qui restent valables.
 
 | Élément | Contrat |
 | --- | --- |
-| `AuthApiService` | Sans état. `register(input)` → `POST /auth/register` (`email`, `password` de 6 caractères minimum, `nom`, `prenom`). `login(credentials)` → `POST /auth/login`. `getProfile()` → `GET /auth/profile`. Chaque méthode renvoie un `Observable`. |
-| `SessionService` (`providedIn: 'root'`) | Signals `token` et `user`, `computed` `isLoggedIn`. `start(token, user)` enregistre la session, `logout()` l'efface. Au démarrage, il relit la session dans le `localStorage` (AUTH-04). |
+| `AuthApiService` | Sans état. `register(input)` → `POST /auth/register` (`email`, `password` de 6 caractères minimum, `nom`, `prenom`). `login(credentials)` → `POST /auth/login`. Décorateur `@Service()`. Chaque méthode renvoie un `Observable`. |
+| `SessionService` (`@Service()`) | Signals `token` et `user`, `computed` `isLoggedIn`. `start(token, user)` enregistre la session, `logout()` l'efface. Au démarrage, il relit la session dans le `localStorage` (AUTH-04). |
 | `localStorage` | Clés `mini-crm.token` et `mini-crm.user` (JSON). Écrites par `start()`, effacées par `logout()`. Seul `SessionService` y accède. |
 | `auth-model.ts` | `RegisterInput`, `LoginInput`, `AuthResponse`, `UserProfile` |
 | `authInterceptor` | Ajoute `Authorization: Bearer <token>` aux requêtes vers `environment.apiUrl` quand un token existe. Il est enregistré avec `provideHttpClient(withInterceptors([authInterceptor]))`. |
@@ -328,7 +328,7 @@ Les pages de création et de modification implémentent `HasUnsavedChanges { has
 | `TopSectionTitleComponent` | `title` en `input.required()`. Slots `[subtitle]` et `[actions]`. |
 | `TopSectionReturnComponent` | `title` et `returnUrl` en `input.required()`, `returnLabel` en `input()` (valeur par défaut « Retour à la liste »). Slot `[actions]`. |
 | `ConfirmDialogComponent` | `<dialog>` natif ouvert avec `showModal()`, placé une seule fois dans `app-component.html`. Il affiche la demande en cours de `ConfirmDialogService`. |
-| `ConfirmDialogService` (`providedIn: 'root'`) | Garde la demande en cours dans un signal. `confirm(options)` renvoie une `Promise<boolean>`. Options : `title`, `message`, `confirmLabel`, `cancelLabel`, `danger` (bouton de confirmation en `btn-danger`). Utilisé par `unsavedChangesGuard`, qui n'a pas de template, et par la page liste pour la suppression. |
+| `ConfirmDialogService` (`@Service()`) | Garde la demande en cours dans un signal. `confirm(options)` renvoie une `Promise<boolean>`. Options : `title`, `message`, `confirmLabel`, `cancelLabel`, `danger` (bouton de confirmation en `btn-danger`). Utilisé par `unsavedChangesGuard`, qui n'a pas de template, et par la page liste pour la suppression. |
 | `IconComponent` | `name: IconName` en `input.required()`. Template `<i class="bi" [class]="iconClass()" aria-hidden="true"></i>`, avec `iconClass = computed(() => ICONS[this.name()])`. |
 | `unsavedChangesGuard` (`features/opportunities/`) | `CanDeactivateFn<HasUnsavedChanges>`. Si `hasUnsavedChanges()`, il renvoie `confirm()` avec les textes d'OPP-05 et `danger: true`. L'interface `HasUnsavedChanges` est déclarée dans `unsaved-changes-guard.ts`. |
 
