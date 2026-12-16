@@ -15,7 +15,8 @@ Les règles du projet (ce que l'application doit faire, comment nommer et ranger
 7. Outils pour l'IA
 8. Tests
 9. Qualité du code : ESLint
-10. Journal des étapes
+10. Authentification (`core/auth/`)
+11. Journal des étapes
 
 ## 1. Démarrer le projet
 
@@ -76,6 +77,9 @@ src/
     ├── app.config.ts                   configuration de l'application (routeur…)
     ├── app.routes.ts                   routes de l'application
     ├── core/           transverse à toute l'application
+    │   ├── auth/
+    │   │   ├── auth-model.ts           types échangés avec l'API d'authentification
+    │   │   └── auth-api-service.ts     requêtes d'inscription et de connexion
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
     │       └── page-not-found-component.ts, .html, .css    page des URL inconnues
@@ -357,7 +361,24 @@ Le motif `src/app/features/*` fait de chaque dossier une feature distincte : une
 
 Le message « There is no policy allowing dependencies from elements of type "feature" to elements of type "feature" » signifie qu'une feature en importe une autre. Le code commun doit alors aller dans `shared/`, `core/` ou `data-access/`, selon son rôle.
 
-## 10. Journal des étapes
+## 10. Authentification (`core/auth/`)
+
+### Les types (`auth-model.ts`)
+
+Ce fichier décrit ce que l'application envoie à l'API (`RegisterInput`, `LoginInput`) et ce qu'elle reçoit (`AuthResponse`, qui contient le token JWT et un `UserProfile`). Les champs gardent les noms de l'API, en français (`nom`, `prenom`).
+
+### Les requêtes (`auth-api-service.ts`)
+
+| Méthode | Requête | Réponse |
+| --- | --- | --- |
+| `register(input)` | `POST /auth/register` | `Observable<AuthResponse>` |
+| `login(credentials)` | `POST /auth/login` | `Observable<AuthResponse>` |
+
+`AuthApiService` ne garde aucun état et ne gère pas les erreurs : il renvoie la réponse de l'API telle quelle. La requête part seulement quand on s'abonne à l'`Observable`. Le décorateur `@Service()`, équivalent de `@Injectable({ providedIn: 'root' })`, fournit une seule instance à toute l'application.
+
+Ce service n'est pas encore utilisé par les pages de connexion et d'inscription.
+
+## 11. Journal des étapes
 
 | Étape | Contenu | Commit |
 | --- | --- | --- |
@@ -373,3 +394,4 @@ Le message « There is no policy allowing dependencies from elements of type "fe
 | 12 | ESLint avec `ng add angular-eslint`, règle `no-floating-promises` | voir l'historique Git, messages `Step 12: …` |
 | 13 | Contrôle des imports entre les zones avec `eslint-plugin-boundaries` | voir l'historique Git, messages `Step 13: …` |
 | 15 | Environnements (`apiUrl`) et `provideHttpClient()` | voir l'historique Git, messages `Step 15: …` |
+| 16 | Types de l'authentification et `AuthApiService` | voir l'historique Git, messages `Step 16: …` |
