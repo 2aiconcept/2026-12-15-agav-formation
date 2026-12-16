@@ -43,6 +43,7 @@ L'application appelle une API REST déjà déployée : `https://mini-crm-api-jwt
 | Angular | 22.3 | Framework. Composants standalone, sans zone.js (détection des changements par les signals). |
 | TypeScript | 6.0 | Langage. Le mode strict est actif, y compris dans les templates. |
 | Vitest | 5 | Tests unitaires et d'intégration, lancés par `ng test` avec jsdom |
+| `@vitest/coverage-v8` | 5.1 | Mesure de la couverture, avec `ng test --coverage`. Sa version suit celle de Vitest. |
 | Playwright (`@playwright/test`) | 1.65.2, version exacte | Tests end-to-end, lancés par `npm run e2e` |
 | `@types/node` | 26 | Types de Node.js, pour la configuration et les tests Playwright |
 | Bootstrap | 5.3 | Mise en forme |
@@ -72,6 +73,8 @@ src/
 ├── environments/       adresse de l'API, un fichier par environnement
 │   ├── environment.development.ts      importé par le code, utilisé par ng serve
 │   └── environment.prod.ts             remplace le précédent en production
+├── testing/            données de test réutilisées par les specs
+│   └── auth-factory.ts                 utilisateur et réponse d'authentification
 └── app/
     ├── app-component.ts, .html, .css   composant racine
     ├── app.config.ts                   configuration de l'application (routeur…)
@@ -79,7 +82,8 @@ src/
     ├── core/           transverse à toute l'application
     │   ├── auth/
     │   │   ├── auth-model.ts           types échangés avec l'API d'authentification
-    │   │   └── auth-api-service.ts     requêtes d'inscription et de connexion
+    │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
+    │   │   └── auth-api-service.spec.ts     ses tests
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
     │       └── page-not-found-component.ts, .html, .css    page des URL inconnues
@@ -307,7 +311,29 @@ La méthode des tests est décrite dans `docs/TESTING.md` (Vitest) et `docs/E2E-
 
 ### Tests unitaires et d'intégration (Vitest)
 
-Aucun test n'est encore écrit pour les briques en place. `IconComponent` n'a pas de test dédié : il ne contient pas de logique propre et sera vérifié à travers les tests des pages qui l'utilisent.
+Les fichiers de test portent le suffixe `.spec.ts` et sont placés à côté du fichier testé.
+
+| Commande | Usage |
+| --- | --- |
+| `ng test` | relance les tests à chaque modification, pendant le développement |
+| `ng test --watch=false` | exécute les tests une seule fois |
+| `ng test --watch=false --coverage` | ajoute la couverture ; le rapport est écrit dans `coverage/`, ignoré par Git |
+
+Aucun seuil de couverture n'est encore configuré.
+
+**Tests existants**
+
+| Fichier | Ce qui est vérifié |
+| --- | --- |
+| `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
+
+**Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
+
+Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
+
+**Données de test.** `src/testing/auth-factory.ts` fournit `createUserProfile()` et `createAuthResponse()`. Chaque fonction renvoie un objet complet, et un test ne précise que les champs qui comptent pour lui : `createUserProfile({ prenom: 'Marie' })`.
+
+`IconComponent` n'a pas de test dédié : il ne contient pas de logique propre et sera vérifié à travers les tests des pages qui l'utilisent.
 
 ### Tests end-to-end (Playwright)
 
@@ -394,4 +420,4 @@ Ce service n'est pas encore utilisé par les pages de connexion et d'inscription
 | 12 | ESLint avec `ng add angular-eslint`, règle `no-floating-promises` | voir l'historique Git, messages `Step 12: …` |
 | 13 | Contrôle des imports entre les zones avec `eslint-plugin-boundaries` | voir l'historique Git, messages `Step 13: …` |
 | 15 | Environnements (`apiUrl`) et `provideHttpClient()` | voir l'historique Git, messages `Step 15: …` |
-| 16 | Types de l'authentification et `AuthApiService` | voir l'historique Git, messages `Step 16: …` |
+| 16 | Types de l'authentification, `AuthApiService` et ses tests, premiers tests Vitest du projet | voir l'historique Git, messages `Step 16: …` |
