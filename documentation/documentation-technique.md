@@ -84,7 +84,8 @@ src/
     │   │   ├── auth-model.ts           types échangés avec l'API d'authentification
     │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
     │   │   ├── auth-api-service.spec.ts     ses tests
-    │   │   └── session-service.ts      session en mémoire : token et utilisateur connecté
+    │   │   ├── session-service.ts      session en mémoire : token et utilisateur connecté
+    │   │   └── session-service.spec.ts     ses tests
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
     │       └── page-not-found-component.ts, .html, .css    page des URL inconnues
@@ -327,6 +328,7 @@ Aucun seuil de couverture n'est encore configuré.
 | Fichier | Ce qui est vérifié |
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
+| `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05) |
 
 **Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
 
@@ -440,4 +442,4 @@ La session est gardée en mémoire seulement : recharger la page la perd. Aucune
 | 13 | Contrôle des imports entre les zones avec `eslint-plugin-boundaries` | voir l'historique Git, messages `Step 13: …` |
 | 15 | Environnements (`apiUrl`) et `provideHttpClient()` | voir l'historique Git, messages `Step 15: …` |
 | 16 | Types de l'authentification, `AuthApiService` et ses tests, premiers tests Vitest du projet | voir l'historique Git, messages `Step 16: …` |
-| 17 | `SessionService` : session en mémoire avec des signals | voir l'historique Git, messages `Step 17: …` |
+| 17 | `SessionService` : session en mémoire avec des signals, et ses tests | voir l'historique Git, messages `Step 17: …` |
