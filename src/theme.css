@@ -108,8 +108,18 @@
 }
 
 .card {
+  --bs-card-bg: #ffffff;            /* sinon la carte prend la couleur de la page */
   --bs-card-border-color: var(--bs-border-color);
   --bs-card-border-radius: var(--bs-border-radius-lg);
+}
+
+/* Onglets Connexion / Inscription : l'onglet actif est blanc, sur le fond bg-secondary-subtle */
+.nav-pills {
+  --bs-nav-link-color: var(--bs-secondary-color);
+  --bs-nav-link-hover-color: var(--bs-body-color);
+  --bs-nav-link-font-weight: 600;
+  --bs-nav-pills-link-active-color: var(--bs-body-color);
+  --bs-nav-pills-link-active-bg: #ffffff;
 }
 
 .table {
@@ -160,7 +170,7 @@ dialog.crm-dialog::backdrop {
                           + <div class="invalid-feedback">
    Montant en €           <div class="input-group"> … <span class="input-group-text">€</span>
    Choix du statut        <input type="radio" class="btn-check"> + <label class="btn btn-outline-secondary">
-   Onglets connexion      <ul class="nav nav-pills nav-fill"> + routerLink / routerLinkActive="active"
+   Onglets connexion      <nav class="nav nav-pills nav-justified"> + routerLink / routerLinkActive="active"
    Alerte d'erreur        <div class="alert alert-danger">
    Confirmation           <dialog class="crm-dialog"> (shared/confirm-dialog-component)
                           contenu : <div class="p-4"> + <h2 class="h5"> + <p class="text-secondary">
