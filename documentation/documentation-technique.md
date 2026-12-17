@@ -97,6 +97,7 @@ src/
     │   │   ├── auth-tabs-component.ts, .html, .css         onglets Connexion et Inscription
     │   │   ├── form-login-component.ts, .html, .css        formulaire de connexion
     │   │   ├── form-login-component.spec.ts                ses tests
+    │   │   ├── form-register-component.ts, .html, .css     formulaire d'inscription
     │   │   ├── page-login-component.ts, .html, .css        page de connexion
     │   │   ├── page-login-component.spec.ts                ses tests
     │   │   └── page-register-component.ts, .html, .css     page d'inscription
@@ -415,7 +416,7 @@ Ce fichier décrit ce que l'application envoie à l'API (`RegisterInput`, `Login
 
 `AuthApiService` ne garde aucun état et ne gère pas les erreurs : il renvoie la réponse de l'API telle quelle. La requête part seulement quand on s'abonne à l'`Observable`. Le décorateur `@Service()`, équivalent de `@Injectable({ providedIn: 'root' })`, fournit une seule instance à toute l'application.
 
-La page de connexion utilise `login()`. `register()` n'est pas encore utilisé.
+La page de connexion utilise `login()`, la page d'inscription `register()`.
 
 ### La session (`session-service.ts`)
 
@@ -433,11 +434,11 @@ La page de connexion utilise `login()`. `register()` n'est pas encore utilisé.
 
 `logout()` ne change pas de page : la navigation revient au composant qui l'appelle.
 
-La session est gardée en mémoire seulement : recharger la page la perd. La page de connexion l'ouvre avec `start()`.
+La session est gardée en mémoire seulement : recharger la page la perd. Les pages de connexion et d'inscription l'ouvrent avec `start()`.
 
 ### Les pages de connexion et d'inscription (`features/auth/`)
 
-Les deux pages ont la même structure : un panneau de présentation, et une carte qui contient les onglets, le titre et le formulaire. Le formulaire d'inscription n'est pas encore écrit.
+Les deux pages ont la même structure : un panneau de présentation, et une carte qui contient les onglets, le titre et le formulaire.
 
 | Composant | Rôle |
 | --- | --- |
@@ -475,6 +476,17 @@ Dans `logIn()`, la page désactive le bouton pendant l'appel. Un `401` donne « 
 
 Pour essayer, le compte de démo de l'API est `user@test.com`, avec le mot de passe `password123`.
 
+### L'inscription (`form-register` et `page-register`)
+
+L'inscription suit la même organisation que la connexion : `FormRegisterComponent` vérifie la saisie et émet l'output `register`, `PageRegisterComponent` appelle l'API dans `createAccount()`.
+
+Les différences :
+- le formulaire a quatre champs obligatoires, et `minLength()` impose 6 caractères au mot de passe ;
+- l'API renvoie un token dès la création du compte : la session est ouverte directement, sans passer par la connexion ;
+- un `400` donne « Cet e-mail est déjà utilisé. », toute autre erreur « Une erreur est survenue. Réessayez plus tard. »
+
+Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de supprimer. Pour voir le message d'e-mail déjà utilisé, il suffit d'utiliser celui du compte de démo.
+
 ## 11. Journal des étapes
 
 | Étape | Contenu | Commit |
@@ -495,3 +507,4 @@ Pour essayer, le compte de démo de l'API est `user@test.com`, avec le mot de pa
 | 17 | `SessionService` : session en mémoire avec des signals, et ses tests | voir l'historique Git, messages `Step 17: …` |
 | 18 | Mise en page de l'authentification : `layout-1`, panneau de présentation et onglets | voir l'historique Git, messages `Step 18: …` |
 | 19 | Connexion : composant `form-login`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 19: …` |
+| 20 | Inscription : composant `form-register`, appel de l'API et ouverture de la session | voir l'historique Git, messages `Step 20: …` |
