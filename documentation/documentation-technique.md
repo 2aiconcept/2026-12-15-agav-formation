@@ -95,6 +95,7 @@ src/
     │   │   ├── auth.routes.ts                              routes de la feature
     │   │   ├── auth-presentation-component.ts, .html, .css panneau de présentation
     │   │   ├── auth-tabs-component.ts, .html, .css         onglets Connexion et Inscription
+    │   │   ├── form-login-component.ts, .html, .css        formulaire de connexion
     │   │   ├── page-login-component.ts, .html, .css        page de connexion
     │   │   └── page-register-component.ts, .html, .css     page d'inscription
     │   └── opportunities/
@@ -217,7 +218,7 @@ Leurs feuilles de style sont déclarées dans `angular.json`, tableau `projects.
 
 Règles de mise en forme du projet :
 - on utilise les classes de Bootstrap (`btn`, `card`, `row`, `col-lg-6`…) plutôt que du CSS écrit à la main ;
-- les couleurs se règlent par les variables CSS de Bootstrap (`--bs-*`), dans `src/theme.css`, chargé en dernier pour passer après Bootstrap. Ce fichier redéfinit aussi les variables propres aux boutons (`--bs-btn-*`), que `--bs-primary` ne suffit pas à recolorer, le fond blanc des cartes et les couleurs des onglets (`nav-pills`) ;
+- les couleurs se règlent par les variables CSS de Bootstrap (`--bs-*`), dans `src/theme.css`, chargé en dernier pour passer après Bootstrap. Ce fichier redéfinit aussi les variables propres aux boutons (`--bs-btn-*`), que `--bs-primary` ne suffit pas à recolorer, le fond blanc des cartes et des champs, et les couleurs des onglets (`nav-pills`) ;
 - les fichiers `.css` des composants restent vides, sauf besoin précis.
 
 ## 6. Icônes : `IconComponent`
@@ -408,7 +409,7 @@ Ce fichier décrit ce que l'application envoie à l'API (`RegisterInput`, `Login
 
 `AuthApiService` ne garde aucun état et ne gère pas les erreurs : il renvoie la réponse de l'API telle quelle. La requête part seulement quand on s'abonne à l'`Observable`. Le décorateur `@Service()`, équivalent de `@Injectable({ providedIn: 'root' })`, fournit une seule instance à toute l'application.
 
-Ce service n'est pas encore utilisé par les pages de connexion et d'inscription.
+La page de connexion utilise `login()`. `register()` n'est pas encore utilisé.
 
 ### La session (`session-service.ts`)
 
@@ -426,11 +427,11 @@ Ce service n'est pas encore utilisé par les pages de connexion et d'inscription
 
 `logout()` ne change pas de page : la navigation revient au composant qui l'appelle.
 
-La session est gardée en mémoire seulement : recharger la page la perd. Aucune page n'utilise encore ce service.
+La session est gardée en mémoire seulement : recharger la page la perd. La page de connexion l'ouvre avec `start()`.
 
 ### Les pages de connexion et d'inscription (`features/auth/`)
 
-Les deux pages ont la même structure : un panneau de présentation, et une carte qui contient les onglets et le titre. Les formulaires ne sont pas encore écrits.
+Les deux pages ont la même structure : un panneau de présentation, et une carte qui contient les onglets, le titre et le formulaire. Le formulaire d'inscription n'est pas encore écrit.
 
 | Composant | Rôle |
 | --- | --- |
@@ -449,7 +450,24 @@ Les deux pages ont la même structure : un panneau de présentation, et une cart
 
 Ces attributs doivent être sur des enfants directs de `<app-layout-1>`. Un bloc sans attribut ne s'affiche pas, et Angular ne signale aucune erreur.
 
-Ces composants n'ont pas de test dédié, car ils ne contiennent pas de logique. Ils seront couverts par les tests des pages et les tests E2E.
+Ces trois composants n'ont pas de test dédié, car ils ne contiennent pas de logique. Ils seront couverts par les tests des pages et les tests E2E.
+
+### La connexion (`form-login` et `page-login`)
+
+Le travail est partagé entre deux composants :
+
+| Composant | Rôle |
+| --- | --- |
+| `FormLoginComponent` | affiche les champs, vérifie la saisie et montre les erreurs, sans appeler l'API |
+| `PageLoginComponent` | appelle l'API, ouvre la session, navigue vers `/opportunities` et choisit le message d'erreur |
+
+La page passe `isSubmitting` et `errorMessage` au formulaire, qui lui envoie les valeurs saisies par l'output `login`.
+
+Le formulaire est écrit avec les Signal Forms : le signal `credentials` contient les valeurs, et `form()` déclare les validations avec leur message. À l'envoi, `[formRoot]` affiche les erreurs de saisie, et l'output n'est émis que si tout est valide. Une erreur de saisie s'affiche quand l'utilisateur quitte le champ ou envoie le formulaire.
+
+Dans `logIn()`, la page désactive le bouton pendant l'appel. Un `401` donne « E-mail ou mot de passe incorrect. », toute autre erreur « Une erreur est survenue. Réessayez plus tard. » Dans les deux cas, le formulaire reste rempli.
+
+Pour essayer, le compte de démo de l'API est `user@test.com`, avec le mot de passe `password123`.
 
 ## 11. Journal des étapes
 
@@ -470,3 +488,4 @@ Ces composants n'ont pas de test dédié, car ils ne contiennent pas de logique.
 | 16 | Types de l'authentification, `AuthApiService` et ses tests, premiers tests Vitest du projet | voir l'historique Git, messages `Step 16: …` |
 | 17 | `SessionService` : session en mémoire avec des signals, et ses tests | voir l'historique Git, messages `Step 17: …` |
 | 18 | Mise en page de l'authentification : `layout-1`, panneau de présentation et onglets | voir l'historique Git, messages `Step 18: …` |
+| 19 | Connexion : composant `form-login`, appel de l'API et ouverture de la session | voir l'historique Git, messages `Step 19: …` |

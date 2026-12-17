@@ -16,6 +16,11 @@
 
           <!-- 14. app-form-login : lui passer isSubmitting et errorMessage par des liaisons de propriété,
                et appeler logIn quand il émet login, avec une liaison d'événement. $event contient les valeurs saisies. -->
+          <app-form-login
+            [isSubmitting]="isSubmitting()"
+            [errorMessage]="errorMessage()"
+            (login)="logIn($event)"
+          />
         </div>
       </div>
     </div>

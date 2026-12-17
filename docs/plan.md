@@ -25,7 +25,7 @@ La mention `E2E : <règle>` signale une étape qui a une phase 3 (tests E2E) : s
 16. [x] `auth-model.ts`, puis `AuthApiService` : `register()` et `login()`.
 17. [x] `SessionService` en mémoire : signals `token` et `user`, `computed` `isLoggedIn`, `start()` et `logout()`. Sans `localStorage`, ajouté à l'étape 22.
 18. [x] Mise en page de l'authentification : `layout-1` dans `core/layout/`, `auth-presentation` et `auth-tabs` dans `features/auth/`, utilisés par les pages de connexion et d'inscription (COM-03).
-19. [ ] Page de connexion : composant `form-login` (formulaire Signal Forms et validations), utilisé par `page-login`, appel de l'API, messages d'erreur, arrivée sur la liste (AUTH-02).
+19. [x] Page de connexion : composant `form-login` (formulaire Signal Forms et validations), utilisé par `page-login`, appel de l'API, messages d'erreur, arrivée sur la liste (AUTH-02).
 20. [ ] Page d'inscription : composant `form-register` (formulaire Signal Forms et validations), utilisé par `page-register`, connexion directe après la création du compte (AUTH-01).
 21. [ ] `authGuard` sur la route du shell, `guestGuard` sur la route parente de l'authentification, redirection de `''` changée de `/login` vers `/opportunities` (AUTH-03). Un rechargement de la page perd encore la session : l'étape 22 le corrige.
 22. [ ] Session conservée : `SessionService` enregistre `token` et `user` dans le `localStorage`, les relit au démarrage et les efface à la déconnexion (AUTH-04).
