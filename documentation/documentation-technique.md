@@ -73,8 +73,9 @@ src/
 ├── environments/       adresse de l'API, un fichier par environnement
 │   ├── environment.development.ts      importé par le code, utilisé par ng serve
 │   └── environment.prod.ts             remplace le précédent en production
-├── testing/            données de test réutilisées par les specs
-│   └── auth-factory.ts                 utilisateur et réponse d'authentification
+├── testing/            données et préparation communes aux specs
+│   ├── auth-factory.ts                 utilisateur et réponse d'authentification
+│   └── test-setup.ts                   vide le localStorage avant chaque test
 └── app/
     ├── app-component.ts, .html, .css   composant racine
     ├── app.config.ts                   configuration de l'application (routeur…)
@@ -88,7 +89,7 @@ src/
     │   │   ├── auth-guard.spec.ts      ses tests
     │   │   ├── guest-guard.ts          réserve une route aux visiteurs
     │   │   ├── guest-guard.spec.ts     ses tests
-    │   │   ├── session-service.ts      session en mémoire : token et utilisateur connecté
+    │   │   ├── session-service.ts      session : token et utilisateur connecté, conservés dans le localStorage
     │   │   └── session-service.spec.ts     ses tests
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
@@ -372,6 +373,8 @@ Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son t
 
 Il faut aussi attendre `whenStable()` après chaque champ rempli, et pas seulement après l'envoi. Sinon, l'écran ne se met pas à jour entre la saisie et l'envoi, et un formulaire vidé par erreur ne serait pas détecté.
 
+**Stockage vidé avant chaque test.** `src/testing/test-setup.ts` appelle `localStorage.clear()` avant chaque test de l'application. Sans lui, une session ouverte par un test serait encore là au suivant. Ce fichier est déclaré dans `angular.json`, dans l'option `setupFiles` du target `test`. Le dossier `src/testing/` est compilé avec les tests (`tsconfig.spec.json`) et exclu de l'application (`tsconfig.app.json`).
+
 **Données de test.** `src/testing/auth-factory.ts` fournit `createUserProfile()` et `createAuthResponse()`. Chaque fonction renvoie un objet complet, et un test ne précise que les champs qui comptent pour lui : `createUserProfile({ prenom: 'Marie' })`.
 
 `IconComponent` n'a pas de test dédié : il ne contient pas de logique propre et sera vérifié à travers les tests des pages qui l'utilisent.
@@ -461,7 +464,21 @@ La page de connexion utilise `login()`, la page d'inscription `register()`.
 
 `logout()` ne change pas de page : la navigation revient au composant qui l'appelle.
 
-La session est gardée en mémoire seulement : recharger la page, ou taper une adresse dans le navigateur, la perd et ramène à `/login`. Les pages de connexion et d'inscription l'ouvrent avec `start()`.
+Les pages de connexion et d'inscription ouvrent la session avec `start()`.
+
+**Session conservée (AUTH-04).** La session survit à un rechargement et à la fermeture du navigateur, grâce au `localStorage` :
+
+| Clé | Contenu |
+| --- | --- |
+| `mini-crm.token` | le token JWT, tel quel |
+| `mini-crm.user` | l'utilisateur, converti en texte JSON |
+
+`start()` écrit les deux clés, `logout()` les efface, et les signals `token` et `user` prennent leur valeur de départ dans le `localStorage`. La session est donc prête avant qu'un guard ne la lise. Seul `SessionService` accède au `localStorage` : changer de stockage ne toucherait que ce fichier.
+
+Trois limites à connaître :
+- une session dont le token a expiré paraît encore ouverte ;
+- si la clé `mini-crm.user` contient un texte qui n'est pas du JSON, l'application ne démarre plus tant qu'elle n'est pas effacée ;
+- une déconnexion dans un onglet n'est vue par les autres onglets qu'après leur rechargement.
 
 ### Les pages de connexion et d'inscription (`features/auth/`)
 
@@ -536,3 +553,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 19 | Connexion : composant `form-login`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 19: …` |
 | 20 | Inscription : composant `form-register`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 20: …` |
 | 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities`, et les tests des guards | voir l'historique Git, messages `Step 21: …` |
+| 22 | Session conservée dans le `localStorage`, stockage vidé avant chaque test | voir l'historique Git, messages `Step 22: …` |
