@@ -5,13 +5,13 @@
   <span
     class="avatar d-flex align-items-center justify-content-center flex-shrink-0 rounded-circle bg-primary fw-bold small"
     aria-hidden="true"
-    >AS</span
+    >{{ initials() }}</span
   >
   <!-- 1. Interpolations : le prénom puis le nom à la place de Angular Stagiaire, et l'e-mail à la place de user@test.com. -->
   <div class="lh-sm">
-    <div class="fw-semibold">Angular Stagiaire</div>
-    <div class="small text-body-secondary">user@test.com</div>
+    <div class="fw-semibold">{{ user().prenom }} {{ user().nom }}</div>
+    <div class="small text-body-secondary">{{ user().email }}</div>
   </div>
   <!-- 3. Liaison de l'événement click : émettre l'output logout avec emit(). -->
-  <button class="btn btn-outline-light" type="button">Déconnexion</button>
+  <button class="btn btn-outline-light" type="button" (click)="logout.emit()">Déconnexion</button>
 </div>

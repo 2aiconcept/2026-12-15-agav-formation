@@ -93,7 +93,8 @@ src/
     │   │   └── session-service.spec.ts     ses tests
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
-    │       ├── header-component.ts, .html, .css            en-tête : nom de l'application et menu
+    │       ├── header-component.ts, .html, .css            en-tête : nom de l'application, menu, utilisateur et déconnexion
+    │       ├── user-connected-component.ts, .html, .css    initiales, nom, e-mail et bouton « Déconnexion »
     │       ├── nav-component.ts, .html, .css               menu
     │       ├── page-not-found-component.ts, .html, .css    page des URL inconnues
     │       └── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
@@ -221,6 +222,12 @@ Le shell affiche `HeaderComponent` au-dessus de la page, dans toute la zone conn
 `HeaderComponent` affiche le nom de l'application et contient `NavComponent`, le menu. Le lien de la page ouverte est mis en évidence par `routerLinkActive`, et annoncé aux lecteurs d'écran par `ariaCurrentWhenActive`. Il reste actif sur toutes les adresses qui commencent par la sienne, comme `/opportunities/new`.
 
 Pour ajouter une entrée au menu, il suffit d'ajouter un lien dans `nav-component.html`, avec les mêmes attributs. Le menu ne connaît que des adresses et n'importe rien des features.
+
+### L'utilisateur connecté et la déconnexion (`user-connected-component.ts`)
+
+`UserConnectedComponent`, à droite de l'en-tête, affiche les initiales, le nom et l'e-mail de l'utilisateur (COM-04). Il reçoit l'utilisateur par son input `user`, calcule les initiales avec un `computed()`, et signale le clic sur « Déconnexion » par son output `logout`. Il ne connaît ni la session ni le routeur.
+
+`HeaderComponent` lui passe l'utilisateur de `SessionService`, et réagit à l'output dans `logOut()` : il ferme la session, puis navigue vers `/login` (AUTH-05). L'ordre compte : si la session était encore ouverte, `guestGuard` renverrait vers `/opportunities`.
 
 Le shell, l'en-tête et le menu n'ont pas de test dédié, car ils ne contiennent pas de logique. Ils seront vérifiés par les tests E2E.
 
@@ -476,7 +483,7 @@ La page de connexion utilise `login()`, la page d'inscription `register()`.
 
 `token` et `user` sont exposés avec `asReadonly()` : seuls `start()` et `logout()` peuvent changer la session. `isLoggedIn` est un `computed()` du token, il n'y a donc rien à tenir à jour. Il ne dit pas si le token a expiré.
 
-`logout()` ne change pas de page : la navigation revient au composant qui l'appelle.
+`logout()` ne change pas de page : la navigation revient au composant qui l'appelle, `HeaderComponent`.
 
 Les pages de connexion et d'inscription ouvrent la session avec `start()`.
 
@@ -569,3 +576,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities`, et les tests des guards | voir l'historique Git, messages `Step 21: …` |
 | 22 | Session conservée dans le `localStorage`, stockage vidé avant chaque test, et tests du redémarrage | voir l'historique Git, messages `Step 22: …` |
 | 23 | En-tête et menu dans le shell | voir l'historique Git, messages `Step 23: …` |
+| 24 | Utilisateur connecté dans l'en-tête, et déconnexion | voir l'historique Git, messages `Step 24: …` |

@@ -1,4 +1,4 @@
-<!-- En-tête de la zone connectée (COM-04) : nom de l'application et menu à gauche -->
+<!-- En-tête de la zone connectée (COM-04) : nom de l'application et menu à gauche, utilisateur connecté à droite -->
 <header class="navbar navbar-expand bg-dark py-3" data-bs-theme="dark">
   <!-- flex-wrap : sur petit écran, l'utilisateur passe sous le menu -->
   <div class="container flex-wrap gap-3">
@@ -10,5 +10,8 @@
     <!-- 2. @if sur le signal user, avec as pour nommer sa valeur : elle peut être null, alors que l'input user est obligatoire.
          À l'intérieur, afficher UserConnectedComponent et lui passer cette valeur dans son input user. -->
     <!-- 3. Sur cette même balise, lier l'événement logout à la méthode logOut(). -->
+    @if (user(); as connectedUser) {
+      <app-user-connected [user]="connectedUser" (logout)="logOut()" />
+    }
   </div>
 </header>
