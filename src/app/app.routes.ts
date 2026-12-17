@@ -1,16 +1,16 @@
 import { Routes } from '@angular/router';
 // 7. Importer authGuard depuis core/auth.
+import { authGuard } from './core/auth/auth-guard';
 // 8. Importer guestGuard depuis core/auth.
+import { guestGuard } from './core/auth/guest-guard';
 // 3. Importer ShellComponent, le cadre de la zone connectée.
 import { ShellComponent } from './core/layout/shell-component';
 
 // routes : les routes racine, transmises à provideRouter dans app.config.ts.
 export const routes: Routes = [
-  // Redirection de démarrage : l'URL / mène à la page de connexion. pathMatch: 'full' la limite à l'URL vide exacte.
-  // Provisoire : la cible deviendra /opportunities, et authGuard renverra les visiteurs vers /login.
+  // Redirection de démarrage : l'URL / mène à la liste des opportunités. pathMatch: 'full' la limite à l'URL vide exacte.
   // 9. Changer la cible de redirectTo : opportunities à la place de login. Un visiteur sera ensuite renvoyé vers /login par authGuard.
-  //    Retirer alors la remarque « Provisoire » ci-dessus.
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: '', pathMatch: 'full', redirectTo: 'opportunities' },
 
   // 1. Route parente de la feature Auth, avec un path vide : elle regroupe /login et /register sans rien ajouter à l'URL.
   // 2. loadChildren, dans cette même route : un import() dynamique d'auth.routes, dont l'export par défaut est AUTH_ROUTES.
@@ -18,6 +18,7 @@ export const routes: Routes = [
   // 8. canActivate, dans cette même route : un tableau avec guestGuard. Posé une seule fois, il protège /login et /register.
   {
     path: '',
+    canActivate: [guestGuard],
     loadChildren: () => import('./features/auth/auth.routes'),
   },
 
@@ -29,6 +30,7 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellComponent,
+    canActivate: [authGuard],
     children: [
       {
         path: 'opportunities',

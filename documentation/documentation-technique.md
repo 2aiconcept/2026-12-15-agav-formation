@@ -84,6 +84,8 @@ src/
     │   │   ├── auth-model.ts           types échangés avec l'API d'authentification
     │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
     │   │   ├── auth-api-service.spec.ts     ses tests
+    │   │   ├── auth-guard.ts           réserve une route aux utilisateurs connectés
+    │   │   ├── guest-guard.ts          réserve une route aux visiteurs
     │   │   ├── session-service.ts      session en mémoire : token et utilisateur connecté
     │   │   └── session-service.spec.ts     ses tests
     │   └── layout/
@@ -170,7 +172,7 @@ Le contenu de ces fichiers est envoyé au navigateur : n'y écrivez jamais de mo
 
 | URL | Page affichée | Déclarée dans |
 | --- | --- | --- |
-| `/` | redirection vers `/login` | `app.routes.ts` |
+| `/` | redirection vers `/opportunities` | `app.routes.ts` |
 | `/login` | `PageLoginComponent` | `features/auth/auth.routes.ts` |
 | `/register` | `PageRegisterComponent` | `features/auth/auth.routes.ts` |
 | `/opportunities` | `PageOpportunityListComponent`, dans le shell | `features/opportunities/opportunities.routes.ts` |
@@ -182,9 +184,22 @@ Chaque feature déclare ses propres routes dans un fichier `<feature>.routes.ts`
 
 La route parente de la feature Auth a un `path` vide : elle regroupe ses deux pages sans ajouter de segment à l'URL. Comme un `path` vide correspond au début de toutes les URL, le routeur charge aussi cette feature quand il cherche une autre adresse.
 
-Les pages Opportunités n'affichent pour l'instant que leur titre. Au démarrage, `/` redirige vers `/login`. Cette redirection est provisoire : elle visera `/opportunities` quand la liste et `authGuard` existeront. Aucun guard ne protège les routes : les pages Opportunités s'ouvrent sans connexion.
+Les pages Opportunités n'affichent pour l'instant que leur titre. Au démarrage, `/` redirige vers `/opportunities` ; `authGuard` renvoie ensuite un visiteur vers `/login`.
 
 Pour ajouter une page à une feature, il suffit d'ajouter une route dans son fichier `<feature>.routes.ts`. Les fichiers de routes et les pages sans logique n'ont pas de test dédié (voir `docs/TESTING.md`).
+
+### Les guards (`core/auth/auth-guard.ts` et `guest-guard.ts`)
+
+Deux guards `CanActivateFn` lisent `SessionService.isLoggedIn()` avant l'affichage d'une route (AUTH-03) :
+
+| Guard | Posé sur | Utilisateur connecté | Visiteur |
+| --- | --- | --- | --- |
+| `authGuard` | la route du shell | la page s'affiche | redirection vers `/login` |
+| `guestGuard` | la route parente de la feature Auth | redirection vers `/opportunities` | la page s'affiche |
+
+Chaque guard est posé une seule fois, sur une route parente, et s'applique à toutes ses pages. Une feature ajoutée dans les `children` du shell est donc protégée sans autre code. Pour rediriger, un guard renvoie un `UrlTree` : le routeur annule la navigation en cours et va à cette adresse.
+
+La page introuvable n'a pas de guard : elle s'affiche pour tout le monde. Les guards améliorent la navigation, mais ne protègent pas les données : c'est l'API qui refuse une requête sans token valide.
 
 ### Le shell (`core/layout/shell-component.ts`)
 
@@ -440,7 +455,7 @@ La page de connexion utilise `login()`, la page d'inscription `register()`.
 
 `logout()` ne change pas de page : la navigation revient au composant qui l'appelle.
 
-La session est gardée en mémoire seulement : recharger la page la perd. Les pages de connexion et d'inscription l'ouvrent avec `start()`.
+La session est gardée en mémoire seulement : recharger la page, ou taper une adresse dans le navigateur, la perd et ramène à `/login`. Les pages de connexion et d'inscription l'ouvrent avec `start()`.
 
 ### Les pages de connexion et d'inscription (`features/auth/`)
 
@@ -514,3 +529,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 18 | Mise en page de l'authentification : `layout-1`, panneau de présentation et onglets | voir l'historique Git, messages `Step 18: …` |
 | 19 | Connexion : composant `form-login`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 19: …` |
 | 20 | Inscription : composant `form-register`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 20: …` |
+| 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities` | voir l'historique Git, messages `Step 21: …` |
