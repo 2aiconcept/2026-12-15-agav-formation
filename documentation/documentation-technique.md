@@ -95,6 +95,7 @@ src/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
     │       ├── header-component.ts, .html, .css            en-tête : nom de l'application, menu, utilisateur et déconnexion
     │       ├── user-connected-component.ts, .html, .css    initiales, nom, e-mail et bouton « Déconnexion »
+    │       ├── user-connected-component.spec.ts            ses tests
     │       ├── nav-component.ts, .html, .css               menu
     │       ├── page-not-found-component.ts, .html, .css    page des URL inconnues
     │       └── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
@@ -229,7 +230,7 @@ Pour ajouter une entrée au menu, il suffit d'ajouter un lien dans `nav-componen
 
 `HeaderComponent` lui passe l'utilisateur de `SessionService`, et réagit à l'output dans `logOut()` : il ferme la session, puis navigue vers `/login` (AUTH-05). L'ordre compte : si la session était encore ouverte, `guestGuard` renverrait vers `/opportunities`.
 
-Le shell, l'en-tête et le menu n'ont pas de test dédié, car ils ne contiennent pas de logique. Ils seront vérifiés par les tests E2E.
+Le shell, l'en-tête et le menu n'ont pas de test dédié : ils seront vérifiés par les tests E2E. D'ici là, aucun test automatique ne couvre `logOut()`.
 
 ### La page introuvable (`core/layout/page-not-found-component.ts`)
 
@@ -377,6 +378,7 @@ Aucun seuil de couverture n'est encore configuré.
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
 | `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
+| `core/layout/user-connected-component.spec.ts` | nom, e-mail et initiales de l'utilisateur (COM-04), clic sur « Déconnexion » signalé au parent (AUTH-05) |
 | `features/auth/form-login-component.spec.ts` | le formulaire seul (AUTH-02) : valeurs envoyées à la page, moment d'affichage et texte des erreurs de saisie |
 | `features/auth/page-login-component.spec.ts` | la page avec une fausse API (AUTH-02) : session et navigation, messages d'erreur de l'API, bouton désactivé pendant l'envoi |
 | `features/auth/form-register-component.spec.ts` | le formulaire seul (AUTH-01) : valeurs envoyées à la page, erreurs de saisie des quatre champs, mot de passe refusé à 5 caractères et accepté à 6 |
@@ -576,4 +578,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities`, et les tests des guards | voir l'historique Git, messages `Step 21: …` |
 | 22 | Session conservée dans le `localStorage`, stockage vidé avant chaque test, et tests du redémarrage | voir l'historique Git, messages `Step 22: …` |
 | 23 | En-tête et menu dans le shell | voir l'historique Git, messages `Step 23: …` |
-| 24 | Utilisateur connecté dans l'en-tête, et déconnexion | voir l'historique Git, messages `Step 24: …` |
+| 24 | Utilisateur connecté dans l'en-tête, déconnexion, et tests de `user-connected` | voir l'historique Git, messages `Step 24: …` |
