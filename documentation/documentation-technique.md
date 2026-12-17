@@ -355,7 +355,7 @@ Aucun seuil de couverture n'est encore configuré.
 | Fichier | Ce qui est vérifié |
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
-| `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05) |
+| `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
 | `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
 | `features/auth/form-login-component.spec.ts` | le formulaire seul (AUTH-02) : valeurs envoyées à la page, moment d'affichage et texte des erreurs de saisie |
@@ -374,6 +374,8 @@ Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son t
 Il faut aussi attendre `whenStable()` après chaque champ rempli, et pas seulement après l'envoi. Sinon, l'écran ne se met pas à jour entre la saisie et l'envoi, et un formulaire vidé par erreur ne serait pas détecté.
 
 **Stockage vidé avant chaque test.** `src/testing/test-setup.ts` appelle `localStorage.clear()` avant chaque test de l'application. Sans lui, une session ouverte par un test serait encore là au suivant. Ce fichier est déclaré dans `angular.json`, dans l'option `setupFiles` du target `test`. Le dossier `src/testing/` est compilé avec les tests (`tsconfig.spec.json`) et exclu de l'application (`tsconfig.app.json`).
+
+**Simuler un rechargement de la page.** `TestBed.resetTestingModule()` détruit les services, puis `TestBed.inject()` en crée de nouveaux, sans vider le `localStorage`. Il faut lire le nouveau service : l'ancien garde ses valeurs en mémoire et ne prouverait rien.
 
 **Données de test.** `src/testing/auth-factory.ts` fournit `createUserProfile()` et `createAuthResponse()`. Chaque fonction renvoie un objet complet, et un test ne précise que les champs qui comptent pour lui : `createUserProfile({ prenom: 'Marie' })`.
 
@@ -553,4 +555,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 19 | Connexion : composant `form-login`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 19: …` |
 | 20 | Inscription : composant `form-register`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 20: …` |
 | 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities`, et les tests des guards | voir l'historique Git, messages `Step 21: …` |
-| 22 | Session conservée dans le `localStorage`, stockage vidé avant chaque test | voir l'historique Git, messages `Step 22: …` |
+| 22 | Session conservée dans le `localStorage`, stockage vidé avant chaque test, et tests du redémarrage | voir l'historique Git, messages `Step 22: …` |
