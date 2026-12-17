@@ -46,6 +46,7 @@ Thumbs.db
 # Tests (voir docs/TESTING.md et docs/E2E-TESTING.md)
 /.vitest
 /playwright/.auth
+/.env
 /playwright-report
 /test-results
 
