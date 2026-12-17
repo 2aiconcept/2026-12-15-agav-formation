@@ -1,0 +1,70 @@
+<!-- 5. Directive formRoot, liée à registerForm : à l'envoi, elle empêche le rechargement de la page, affiche les erreurs et lance l'action. -->
+<form class="mt-4">
+  <div class="row">
+    <div class="col-12 col-sm-6 mb-3">
+      <label class="form-label fw-semibold" for="first-name">Prénom</label>
+      <!-- 6. Directive formField, liée au champ prenom de registerForm : relie l'input au formulaire, dans les deux sens.
+           Liaison de la classe is-invalid : vraie quand le champ est touched et invalid. Retirer is-invalid de l'attribut class. -->
+      <input
+        id="first-name"
+        class="form-control is-invalid"
+        type="text"
+        autocomplete="given-name"
+        placeholder="Jean"
+        aria-describedby="first-name-error"
+      />
+      <!-- 6. @if, avec la même condition : affiche le message de la première erreur du champ, par interpolation, à la place du texte d'exemple. -->
+      <div id="first-name-error" class="invalid-feedback">Ce champ est obligatoire.</div>
+    </div>
+
+    <div class="col-12 col-sm-6 mb-3">
+      <label class="form-label fw-semibold" for="last-name">Nom</label>
+      <!-- 7. Même principe que le bloc 6, avec le champ nom : formField, is-invalid et @if. -->
+      <input
+        id="last-name"
+        class="form-control is-invalid"
+        type="text"
+        autocomplete="family-name"
+        placeholder="Dupont"
+        aria-describedby="last-name-error"
+      />
+      <div id="last-name-error" class="invalid-feedback">Ce champ est obligatoire.</div>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="email">E-mail</label>
+    <!-- 8. Même principe, avec le champ email. Le message affiché dépend de la validation qui échoue : required() ou email(). -->
+    <input
+      id="email"
+      class="form-control is-invalid"
+      type="email"
+      autocomplete="email"
+      placeholder="jean.dupont@example.com"
+      aria-describedby="email-error"
+    />
+    <div id="email-error" class="invalid-feedback">L'e-mail n'est pas valide.</div>
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label fw-semibold" for="password">Mot de passe</label>
+    <!-- 9. Même principe, avec le champ password. Le message affiché dépend de la validation qui échoue : required() ou minLength().
+         Le texte d'aide sous le champ ne change pas : il est toujours visible. -->
+    <input
+      id="password"
+      class="form-control is-invalid"
+      type="password"
+      autocomplete="new-password"
+      placeholder="6 caractères minimum"
+      aria-describedby="password-help password-error"
+    />
+    <div id="password-error" class="invalid-feedback">Le mot de passe doit contenir au moins 6 caractères.</div>
+    <div id="password-help" class="form-text">6 caractères minimum.</div>
+  </div>
+
+  <!-- 10. Liaison de la propriété disabled avec l'input isSubmitting : le bouton est désactivé jusqu'à la réponse de l'API. -->
+  <button class="btn btn-primary w-100" type="submit">Créer mon compte</button>
+
+  <!-- 11. @if sur errorMessage : affiche le message choisi par la page, par interpolation. Rien ne s'affiche quand il vaut null. -->
+  <div class="alert alert-danger mt-3 mb-0" role="alert">Cet e-mail est déjà utilisé.</div>
+</form>
