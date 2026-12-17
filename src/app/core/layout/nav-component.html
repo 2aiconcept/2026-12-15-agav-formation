@@ -1,5 +1,8 @@
 <!-- Menu de la zone connectée (COM-04). Un seul lien pour l'instant. -->
 <nav class="navbar-nav" aria-label="Navigation principale">
-  <!-- Les classes active, bg-white et bg-opacity-10, et l'attribut aria-current, concernent seulement le lien de la page ouverte -->
+  <!-- 1. routerLink vers /opportunities, à la place du href provisoire : change de page sans recharger l'application. -->
+  <!-- 2. routerLinkActive, avec trois classes séparées par des espaces : active, bg-white et bg-opacity-10. Les retirer de l'attribut class.
+       Elles s'ajoutent quand l'adresse commence par /opportunities : le lien reste donc actif sur la création et la modification.
+       ariaCurrentWhenActive, avec la valeur page : remplace l'attribut aria-current écrit en dur. -->
   <a class="nav-link rounded px-3 fw-semibold active bg-white bg-opacity-10" href="#" aria-current="page">Opportunités</a>
 </nav>
