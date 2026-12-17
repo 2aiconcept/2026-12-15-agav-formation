@@ -56,15 +56,18 @@ describe('PageLoginComponent', () => {
     return screen.querySelector('button') as HTMLButtonElement;
   }
 
-  function fillField(label: string, value: string): void {
+  // fillField attend whenStable() après chaque saisie : l'écran se met à jour entre deux champs, comme pour un vrai utilisateur.
+  // Sans cette attente, un formulaire vidé par erreur après l'envoi ne serait pas détecté.
+  async function fillField(label: string, value: string): Promise<void> {
     const field = getField(label);
     field.value = value;
     field.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
   }
 
   async function submitValidForm(): Promise<void> {
-    fillField('E-mail', 'user@test.com');
-    fillField('Mot de passe', 'password123');
+    await fillField('E-mail', 'user@test.com');
+    await fillField('Mot de passe', 'password123');
     getSubmitButton().click();
     await fixture.whenStable();
   }
