@@ -1,0 +1,5 @@
+/* Taille du rond des initiales : Bootstrap n'a pas de classe pour une largeur et une hauteur fixes. */
+.avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+}
