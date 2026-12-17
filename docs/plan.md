@@ -31,7 +31,7 @@ La mention `E2E : <règle>` signale une étape qui a une phase 3 (tests E2E) : s
 22. [x] Session conservée : `SessionService` enregistre `token` et `user` dans le `localStorage`, les relit au démarrage et les efface à la déconnexion (AUTH-04).
 23. [x] `header` (nom de l'application en texte) et `nav` dans le shell (COM-04).
 24. [x] `user-connected` (initiales, nom, e-mail) dans l'en-tête, et déconnexion (COM-04, AUTH-05).
-25. [ ] Tests E2E de l'authentification : socle Playwright (projet `setup`, `storageState`, fixtures, page objects) et les cinq parcours. Cette étape n'a ni phase 1 ni phase 2. `E2E : AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05`.
+25. [x] Tests E2E de l'authentification : socle Playwright (projet `setup`, `storageState`, fixtures, page objects) et les cinq parcours. Cette étape n'a ni phase 1 ni phase 2. `E2E : AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05`.
 
 ### Opportunités
 

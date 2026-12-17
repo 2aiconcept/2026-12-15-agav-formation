@@ -64,7 +64,12 @@ documentation/          cette documentation technique, écrite pour les dévelop
 design/maquettes/       maquettes HTML de chaque écran
 design/captures/        captures PNG des mêmes écrans
 e2e/                    tests end-to-end Playwright
+├── auth.setup.ts       se connecte une fois et enregistre la session
+├── auth.spec.ts        parcours d'authentification
+├── fixtures.ts         page objects et compte de test fournis aux tests
+├── pages/              un page object par écran, plus l'en-tête
 └── tsconfig.json       vérification des types des fichiers E2E et de playwright.config.ts
+.env.example            modèle des variables du compte de test, à copier en .env
 playwright.config.ts    configuration de Playwright
 eslint.config.js        règles d'ESLint
 public/                 fichiers servis tels quels (favicon)
@@ -230,7 +235,7 @@ Pour ajouter une entrée au menu, il suffit d'ajouter un lien dans `nav-componen
 
 `HeaderComponent` lui passe l'utilisateur de `SessionService`, et réagit à l'output dans `logOut()` : il ferme la session, puis navigue vers `/login` (AUTH-05). L'ordre compte : si la session était encore ouverte, `guestGuard` renverrait vers `/opportunities`.
 
-Le shell, l'en-tête et le menu n'ont pas de test dédié : ils seront vérifiés par les tests E2E. D'ici là, aucun test automatique ne couvre `logOut()`.
+Le shell, l'en-tête et le menu n'ont pas de test Vitest : les tests E2E vérifient l'en-tête et la déconnexion.
 
 ### La page introuvable (`core/layout/page-not-found-component.ts`)
 
@@ -404,7 +409,28 @@ Il faut aussi attendre `whenStable()` après chaque champ rempli, et pas seuleme
 
 ### Tests end-to-end (Playwright)
 
-Playwright est installé et configuré. Aucun parcours n'est encore testé : chaque parcours le sera dès que ses écrans existeront.
+Les tests E2E suivent le parcours d'un utilisateur dans un vrai navigateur, avec la vraie API.
+
+**Avant le premier lancement**, copier `.env.example` en `.env`. Ce fichier contient le compte de test (`E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_USER_NAME`). Il n'est pas commité. S'il manque, les tests s'arrêtent avec un message qui le dit.
+
+**Parcours couverts** (`e2e/auth.spec.ts`)
+
+| Règle | Parcours |
+| --- | --- |
+| AUTH-01 | inscription, puis arrivée sur la liste avec son nom dans l'en-tête |
+| AUTH-02 | connexion avec des identifiants valides, puis invalides |
+| AUTH-03 | visiteur renvoyé vers la connexion, utilisateur connecté renvoyé vers la liste |
+| AUTH-04 | session et page conservées après un rechargement |
+| AUTH-05 | déconnexion, puis liste inaccessible |
+
+Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que l'API ne permet pas de supprimer. Pour lancer les autres tests sans en créer : `npx playwright test --grep-invert AUTH-01`.
+
+**Session partagée.** Le projet `setup` (`e2e/auth.setup.ts`) se connecte une fois et enregistre le `localStorage` dans `playwright/.auth/user.json`. Les autres tests démarrent avec cette session. Un test de visiteur la remplace par un état vide, avec `test.use({ storageState: VISITOR })`.
+
+**Écrire un test.** Importer `test` et `expect` depuis `e2e/fixtures.ts`, puis demander les page objects en paramètre : `loginPage`, `registerPage`, `headerPage`, `listPage`, `formPage`. Les locators, les actions et les adresses sont dans les page objects, les assertions dans les tests.
+
+**Piège des libellés.** `getByLabel('Nom')` trouve aussi « Prénom », qui contient « nom » : il faut ajouter `{ exact: true }`.
+
 
 - **Version figée.** `package.json` contient `"@playwright/test": "1.65.2"`, sans `^`. Les versions mineures de Playwright peuvent contenir des changements cassants, et chaque version utilise ses propres navigateurs. Pour mettre à jour : lire les notes de version, puis `npm install --save-dev --save-exact @playwright/test@<version>` et `npx playwright install chromium`.
 - **Navigateur.** Chromium seul pour le développement. Il se télécharge une fois par machine avec `npx playwright install chromium`.
@@ -423,7 +449,8 @@ Réglages de `playwright.config.ts` :
 | `reporter` | `'html'` | rapport consultable dans `playwright-report/` |
 | `use.baseURL` | `http://localhost:4200` | les tests écrivent des chemins relatifs (`page.goto('/login')`) |
 | `use.trace` | `'on-first-retry'` | une trace n'est enregistrée que lorsqu'un test échoué est relancé |
-| `projects` | `chromium` (`Desktop Chrome`) | un seul navigateur au quotidien |
+| `projects` | `setup`, puis `chromium` (`Desktop Chrome`) | `setup` se connecte avant les autres tests ; un seul navigateur au quotidien |
+| `use.storageState` de `chromium` | `playwright/.auth/user.json` | les tests démarrent connectés |
 | `webServer` | `npm run start` sur `http://localhost:4200` | Playwright démarre l'application, ou réutilise un serveur local déjà lancé (sauf en CI) |
 
 Les variables d'environnement sont lues avec `process.env['CI']`, et non `process.env.CI` : le `tsconfig.json` du projet active `noPropertyAccessFromIndexSignature`.
@@ -444,7 +471,7 @@ Les dossiers `playwright-report/`, `test-results/` et `playwright/.auth/` sont i
 
 `@typescript-eslint/no-floating-promises` signale une promesse que personne n'attend, dont l'échec passerait inaperçu. Pour corriger l'erreur, il faut ajouter `await`, ou traiter l'échec avec `.catch()`. Cette règle a besoin des types : l'option `projectService` permet à ESLint de les lire dans les `tsconfig` du projet.
 
-Le dossier `e2e/` n'est pas encore vérifié par `ng lint`.
+`ng lint` vérifie aussi le dossier `e2e/` : un `await` oublié dans un test y est signalé par `no-floating-promises`.
 
 ### Imports entre les zones
 
@@ -579,3 +606,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 22 | Session conservée dans le `localStorage`, stockage vidé avant chaque test, et tests du redémarrage | voir l'historique Git, messages `Step 22: …` |
 | 23 | En-tête et menu dans le shell | voir l'historique Git, messages `Step 23: …` |
 | 24 | Utilisateur connecté dans l'en-tête, déconnexion, et tests de `user-connected` | voir l'historique Git, messages `Step 24: …` |
+| 25 | Tests E2E de l'authentification : projet `setup`, page objects, fixtures et cinq parcours | voir l'historique Git, messages `Step 25: …` |

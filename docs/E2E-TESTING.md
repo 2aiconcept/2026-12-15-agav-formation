@@ -42,6 +42,8 @@ e2e/
 ├── fixtures.ts
 ├── pages/
 │   ├── login-page.ts
+│   ├── register-page.ts
+│   ├── header-page.ts
 │   ├── opportunity-list-page.ts
 │   └── opportunity-form-page.ts
 ├── auth.spec.ts
@@ -71,7 +73,7 @@ e2e/
   - reporter HTML.
 - `use.baseURL` pointe vers l'application (`http://localhost:4200`).
 - Les valeurs propres à l'environnement viennent de variables d'environnement, jamais écrites dans le code (voir « Environnement de recette ») :
-  - `E2E_USER_EMAIL` et `E2E_USER_PASSWORD` : le compte de test ;
+  - `E2E_USER_EMAIL`, `E2E_USER_PASSWORD` et `E2E_USER_NAME` (le nom affiché dans l'en-tête) : le compte de test, lu dans `.env` en local ;
   - `E2E_API_URL` : l'API de recette.
 - `playwright/.auth/` est ajouté au `.gitignore`.
 - La version de `@playwright/test` est fixée dans `package.json`. Lis les notes de version avant chaque mise à jour : une version mineure peut contenir des changements cassants (la 1.65 en compte 11).
@@ -107,6 +109,7 @@ L'API Railway du Mini CRM est une API de formation. Elle n'a pas de vrais utilis
 | `E2E_API_URL` | `https://mini-crm-api-jwt-production.up.railway.app/api` |
 | `E2E_USER_EMAIL` | `user@test.com` (compte de démo publié par l'API) |
 | `E2E_USER_PASSWORD` | `password123` |
+| `E2E_USER_NAME` | `Angular Stagiaire` |
 
 ### Conséquence : une base partagée
 

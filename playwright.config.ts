@@ -1,8 +1,12 @@
 // 1. Importer defineConfig (configuration typée, avec l'autocomplétion) et devices (réglages prêts à l'emploi pour chaque navigateur).
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 // 11. Si le fichier .env existe (existsSync, de node:fs), le charger avec process.loadEnvFile() : il contient le compte de test.
 //     En CI, il n'existe pas : les variables viennent de la configuration de la CI.
+if (existsSync('.env')) {
+  process.loadEnvFile('.env');
+}
 
 export default defineConfig({
   // 2. testDir : les tests E2E vivent dans e2e/, hors de src/ où Vitest cherche ses propres specs.
@@ -28,14 +32,19 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
-  // 9. projects : un seul projet, chromium, avec les réglages « Desktop Chrome » ; firefox et webkit viendront avec la CI de nuit.
+  // 9. projects : un seul navigateur, chromium, avec les réglages « Desktop Chrome » ; firefox et webkit viendront avec la CI de nuit.
   // 12. Ajouter en premier un projet setup, avec testMatch qui vise les fichiers .setup.ts : il se connecte une fois, avant les autres tests.
   projects: [
+    {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
     {
       name: 'chromium',
       // 13. dependencies : chromium attend la fin de setup. storageState, dans use : chaque test démarre avec la session enregistrée par setup,
       //     dans playwright/.auth/user.json.
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
     },
   ],
 
