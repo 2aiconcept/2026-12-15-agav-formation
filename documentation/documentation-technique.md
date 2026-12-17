@@ -93,6 +93,8 @@ src/
     │   │   └── session-service.spec.ts     ses tests
     │   └── layout/
     │       ├── shell-component.ts, .html, .css             cadre de la zone connectée
+    │       ├── header-component.ts, .html, .css            en-tête : nom de l'application et menu
+    │       ├── nav-component.ts, .html, .css               menu
     │       ├── page-not-found-component.ts, .html, .css    page des URL inconnues
     │       └── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
     ├── features/       une fonctionnalité par dossier
@@ -210,7 +212,17 @@ L'application contient deux `<router-outlet />` :
 - le premier, dans `AppComponent`, affiche une page Auth, la page introuvable ou le shell ;
 - le second, dans `ShellComponent`, affiche la page active de la zone connectée.
 
-Une route racine s'affiche dans le premier outlet, une route placée dans les `children` de la route du shell s'affiche dans le second. Le shell recevra l'en-tête, qui restera fixe au-dessus de la page. Les pages de connexion et d'inscription, en dehors du shell, n'en auront pas. Pour ajouter une feature à la zone connectée, il faut ajouter sa route dans ces `children`.
+Une route racine s'affiche dans le premier outlet, une route placée dans les `children` de la route du shell s'affiche dans le second. Pour ajouter une feature à la zone connectée, il faut ajouter sa route dans ces `children`.
+
+### L'en-tête et le menu (`header-component.ts` et `nav-component.ts`)
+
+Le shell affiche `HeaderComponent` au-dessus de la page, dans toute la zone connectée (COM-04). Quand on change de page, l'en-tête reste en place : seul le contenu du second `<router-outlet />` est remplacé. Les pages de connexion, d'inscription et introuvable n'ont pas d'en-tête, car elles sont en dehors du shell.
+
+`HeaderComponent` affiche le nom de l'application et contient `NavComponent`, le menu. Le lien de la page ouverte est mis en évidence par `routerLinkActive`, et annoncé aux lecteurs d'écran par `ariaCurrentWhenActive`. Il reste actif sur toutes les adresses qui commencent par la sienne, comme `/opportunities/new`.
+
+Pour ajouter une entrée au menu, il suffit d'ajouter un lien dans `nav-component.html`, avec les mêmes attributs. Le menu ne connaît que des adresses et n'importe rien des features.
+
+Le shell, l'en-tête et le menu n'ont pas de test dédié, car ils ne contiennent pas de logique. Ils seront vérifiés par les tests E2E.
 
 ### La page introuvable (`core/layout/page-not-found-component.ts`)
 
@@ -556,3 +568,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 20 | Inscription : composant `form-register`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 20: …` |
 | 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities`, et les tests des guards | voir l'historique Git, messages `Step 21: …` |
 | 22 | Session conservée dans le `localStorage`, stockage vidé avant chaque test, et tests du redémarrage | voir l'historique Git, messages `Step 22: …` |
+| 23 | En-tête et menu dans le shell | voir l'historique Git, messages `Step 23: …` |
