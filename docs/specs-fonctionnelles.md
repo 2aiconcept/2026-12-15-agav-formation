@@ -59,6 +59,8 @@ Messages d'erreur communs aux deux formulaires :
 
 Les trois premiers s'affichent sous le champ concerné, le dernier dans le formulaire, qui reste rempli.
 
+Une erreur de saisie s'affiche quand l'utilisateur quitte le champ ou envoie le formulaire, jamais à l'ouverture de la page. Pendant l'envoi, le bouton du formulaire est désactivé jusqu'à la réponse de l'API.
+
 **AUTH-01 Inscription.**
 - Le formulaire demande le prénom, le nom, l'e-mail et le mot de passe. Tous sont obligatoires.
 - Le mot de passe fait au moins 6 caractères, et l'e-mail doit être valide.

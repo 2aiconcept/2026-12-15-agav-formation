@@ -96,7 +96,9 @@ src/
     │   │   ├── auth-presentation-component.ts, .html, .css panneau de présentation
     │   │   ├── auth-tabs-component.ts, .html, .css         onglets Connexion et Inscription
     │   │   ├── form-login-component.ts, .html, .css        formulaire de connexion
+    │   │   ├── form-login-component.spec.ts                ses tests
     │   │   ├── page-login-component.ts, .html, .css        page de connexion
+    │   │   ├── page-login-component.spec.ts                ses tests
     │   │   └── page-register-component.ts, .html, .css     page d'inscription
     │   └── opportunities/
     │       ├── opportunities.routes.ts                     routes de la feature
@@ -333,10 +335,14 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05) |
+| `features/auth/form-login-component.spec.ts` | le formulaire seul (AUTH-02) : valeurs envoyées à la page, moment d'affichage et texte des erreurs de saisie |
+| `features/auth/page-login-component.spec.ts` | la page avec une fausse API (AUTH-02) : session et navigation, messages d'erreur de l'API, bouton désactivé pendant l'envoi |
 
 **Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
 
 Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
+
+**Tester un composant.** Les tests agissent comme un utilisateur : ils remplissent les champs, retrouvés par leur libellé, cliquent sur le bouton, puis lisent l'écran. Seule l'API est remplacée, par un faux service fourni dans le `TestBed`. Après une action, `await fixture.whenStable()` attend la mise à jour de l'écran. Il n'attend pas une `Promise` en cours dans le composant : quand la réponse de l'API arrive plus tard, `vi.waitFor()` réessaie la vérification jusqu'à ce qu'elle passe.
 
 **Données de test.** `src/testing/auth-factory.ts` fournit `createUserProfile()` et `createAuthResponse()`. Chaque fonction renvoie un objet complet, et un test ne précise que les champs qui comptent pour lui : `createUserProfile({ prenom: 'Marie' })`.
 
@@ -488,4 +494,4 @@ Pour essayer, le compte de démo de l'API est `user@test.com`, avec le mot de pa
 | 16 | Types de l'authentification, `AuthApiService` et ses tests, premiers tests Vitest du projet | voir l'historique Git, messages `Step 16: …` |
 | 17 | `SessionService` : session en mémoire avec des signals, et ses tests | voir l'historique Git, messages `Step 17: …` |
 | 18 | Mise en page de l'authentification : `layout-1`, panneau de présentation et onglets | voir l'historique Git, messages `Step 18: …` |
-| 19 | Connexion : composant `form-login`, appel de l'API et ouverture de la session | voir l'historique Git, messages `Step 19: …` |
+| 19 | Connexion : composant `form-login`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 19: …` |
