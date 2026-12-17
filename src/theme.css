@@ -104,6 +104,7 @@
 .form-control,
 .form-select {
   min-height: 2.875rem;             /* 46px */
+  background-color: #ffffff;        /* sinon les champs prennent la couleur de la page */
   font-size: 1rem;                  /* 16px : évite le zoom auto sur iOS */
 }
 

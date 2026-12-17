@@ -78,6 +78,8 @@ src/
         │   ├── auth.routes.ts
         │   ├── auth-presentation-component.ts (…)
         │   ├── auth-tabs-component.ts (…)
+        │   ├── form-login-component.ts (…)
+        │   ├── form-register-component.ts (…)
         │   ├── page-login-component.ts (…)
         │   └── page-register-component.ts (…)
         ├── opportunities/
@@ -286,8 +288,8 @@ Crée un composant s'il est réutilisé ou s'il a sa propre responsabilité. N'e
 
 | Composant | Injecte | Contenu |
 | --- | --- | --- |
-| `PageLoginComponent` | `AuthApiService`, `SessionService`, `Router` | `<app-layout-1>` : `auth-presentation` en `[main]`, une `card` en `[aside]` avec `auth-tabs` puis le formulaire Signal Forms. Message d'erreur AUTH-02. Le formulaire est écrit dans la page, sans composant dédié : il ne sert qu'une fois. |
-| `PageRegisterComponent` | idem | Même structure, formulaire d'inscription (AUTH-01) |
+| `PageLoginComponent` | `AuthApiService`, `SessionService`, `Router` | `<app-layout-1>` : `auth-presentation` en `[main]`, une `card` en `[aside]` avec `auth-tabs` puis `form-login`. Sur `login`, appelle l'API, ouvre la session et navigue. Garde dans des signals l'envoi en cours et le message d'erreur (AUTH-02), et les passe au formulaire. |
+| `PageRegisterComponent` | idem | Même structure et même rôle, avec `form-register` et son output `register` (AUTH-01) |
 | `PageOpportunityListComponent` | `OpportunitiesStore`, `ConfirmDialogService` | `top-section-title`, `card-status-stats`, `table-opportunities`. États chargement, vide et erreur (OPP-01). Sur `remove`, demande `confirm()` puis appelle `store.remove()` (OPP-04). |
 | `PageOpportunityCreateComponent` | `OpportunitiesStore`, `Router` | `top-section-return`, avec le bandeau dans `[actions]`. `<app-layout-2>` : `form-opportunity` en `[main]`, encadré « À savoir » (card Bootstrap dans le template) en `[aside]`. |
 | `PageOpportunityEditComponent` | `OpportunitiesStore`, `OpportunityApiService`, `Router` | `id = input.required({ transform: numberAttribute })`, `rxResource` sur `getById`. `<app-layout-2>` : `form-opportunity` lié par `[(draft)]` en `[main]`, `card-opportunity-summary` (lit `draft()`) en `[aside]`. |
@@ -304,6 +306,8 @@ Les pages de création et de modification implémentent `HasUnsavedChanges { has
 | `CardOpportunitySummaryComponent` | `opportunity: OpportunityInput`, `companies`, `contacts` | — | Récapitulatif en direct (OPP-03) : noms du client et du contact (`'—'` si absent), pastille de statut et montant en `computed` |
 | `AuthPresentationComponent` (feature Auth) | — | — | Panneau `bg-dark text-white` : nom de l'application et texte de présentation |
 | `AuthTabsComponent` (feature Auth) | — | — | Onglets « Connexion » / « Inscription » en `routerLink` / `routerLinkActive` vers `/login` et `/register`, placés dans la `card` du formulaire des deux pages |
+| `FormLoginComponent` (feature Auth) | `isSubmitting: boolean`, `errorMessage: string \| null` | `login: LoginInput` | Formulaire Signal Forms, validations et messages (AUTH-02). Émet les valeurs seulement si elles sont valides. N'appelle pas l'API. |
+| `FormRegisterComponent` (feature Auth) | `isSubmitting: boolean`, `errorMessage: string \| null` | `register: RegisterInput` | Formulaire Signal Forms, validations et messages (AUTH-01). Émet les valeurs seulement si elles sont valides. N'appelle pas l'API. |
 
 **Formulaire d'opportunité (OPP-02, OPP-03, OPP-05).**
 - `companyId` est un `linkedSignal` initialisé depuis l'opportunité.

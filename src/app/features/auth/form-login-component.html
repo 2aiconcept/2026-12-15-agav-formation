@@ -1,0 +1,38 @@
+<!-- 5. Directive formRoot, liée à loginForm : à l'envoi, elle empêche le rechargement de la page, affiche les erreurs et lance l'action. -->
+<form class="mt-4">
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="email">E-mail</label>
+    <!-- 6. Directive formField, liée au champ email de loginForm : relie l'input au formulaire, dans les deux sens.
+         Liaison de la classe is-invalid : vraie quand le champ est touched et invalid. Retirer is-invalid de l'attribut class. -->
+    <input
+      id="email"
+      class="form-control is-invalid"
+      type="email"
+      autocomplete="email"
+      placeholder="user@test.com"
+      aria-describedby="email-error"
+    />
+    <!-- 6. @if, avec la même condition : affiche le message de la première erreur du champ, par interpolation, à la place du texte d'exemple. -->
+    <div id="email-error" class="invalid-feedback">L'e-mail n'est pas valide.</div>
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label fw-semibold" for="password">Mot de passe</label>
+    <!-- 7. Même principe que le bloc 6, avec le champ password : formField, is-invalid et @if. -->
+    <input
+      id="password"
+      class="form-control is-invalid"
+      type="password"
+      autocomplete="current-password"
+      placeholder="••••••••"
+      aria-describedby="password-error"
+    />
+    <div id="password-error" class="invalid-feedback">Ce champ est obligatoire.</div>
+  </div>
+
+  <!-- 8. Liaison de la propriété disabled avec l'input isSubmitting : le bouton est désactivé jusqu'à la réponse de l'API. -->
+  <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+
+  <!-- 9. @if sur errorMessage : affiche le message choisi par la page, par interpolation. Rien ne s'affiche quand il vaut null. -->
+  <div class="alert alert-danger mt-3 mb-0" role="alert">E-mail ou mot de passe incorrect.</div>
+</form>
