@@ -85,7 +85,9 @@ src/
     │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
     │   │   ├── auth-api-service.spec.ts     ses tests
     │   │   ├── auth-guard.ts           réserve une route aux utilisateurs connectés
+    │   │   ├── auth-guard.spec.ts      ses tests
     │   │   ├── guest-guard.ts          réserve une route aux visiteurs
+    │   │   ├── guest-guard.spec.ts     ses tests
     │   │   ├── session-service.ts      session en mémoire : token et utilisateur connecté
     │   │   └── session-service.spec.ts     ses tests
     │   └── layout/
@@ -353,6 +355,8 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05) |
+| `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
+| `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
 | `features/auth/form-login-component.spec.ts` | le formulaire seul (AUTH-02) : valeurs envoyées à la page, moment d'affichage et texte des erreurs de saisie |
 | `features/auth/page-login-component.spec.ts` | la page avec une fausse API (AUTH-02) : session et navigation, messages d'erreur de l'API, bouton désactivé pendant l'envoi |
 | `features/auth/form-register-component.spec.ts` | le formulaire seul (AUTH-01) : valeurs envoyées à la page, erreurs de saisie des quatre champs, mot de passe refusé à 5 caractères et accepté à 6 |
@@ -361,6 +365,8 @@ Aucun seuil de couverture n'est encore configuré.
 **Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
 
 Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
+
+**Tester un guard.** `TestBed.runInInjectionContext()` appelle le guard comme le fait le routeur, ce qui permet à `inject()` de fonctionner. Le test prépare la vraie session, puis lit la réponse : `true`, ou un `UrlTree` converti en texte avec `String()`. Ces tests ne vérifient pas que le guard est posé sur la bonne route : c'est le rôle des tests E2E.
 
 **Tester un composant.** Les tests agissent comme un utilisateur : ils remplissent les champs, retrouvés par leur libellé, cliquent sur le bouton, puis lisent l'écran. Seule l'API est remplacée, par un faux service fourni dans le `TestBed`. Après une action, `await fixture.whenStable()` attend la mise à jour de l'écran. Il n'attend pas une `Promise` en cours dans le composant : quand la réponse de l'API arrive plus tard, `vi.waitFor()` réessaie la vérification jusqu'à ce qu'elle passe.
 
@@ -529,4 +535,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 18 | Mise en page de l'authentification : `layout-1`, panneau de présentation et onglets | voir l'historique Git, messages `Step 18: …` |
 | 19 | Connexion : composant `form-login`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 19: …` |
 | 20 | Inscription : composant `form-register`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 20: …` |
-| 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities` | voir l'historique Git, messages `Step 21: …` |
+| 21 | `authGuard` et `guestGuard`, redirection de `/` vers `/opportunities`, et les tests des guards | voir l'historique Git, messages `Step 21: …` |
