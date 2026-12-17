@@ -98,9 +98,11 @@ src/
     │   │   ├── form-login-component.ts, .html, .css        formulaire de connexion
     │   │   ├── form-login-component.spec.ts                ses tests
     │   │   ├── form-register-component.ts, .html, .css     formulaire d'inscription
+    │   │   ├── form-register-component.spec.ts             ses tests
     │   │   ├── page-login-component.ts, .html, .css        page de connexion
     │   │   ├── page-login-component.spec.ts                ses tests
-    │   │   └── page-register-component.ts, .html, .css     page d'inscription
+    │   │   ├── page-register-component.ts, .html, .css     page d'inscription
+    │   │   └── page-register-component.spec.ts             ses tests
     │   └── opportunities/
     │       ├── opportunities.routes.ts                     routes de la feature
     │       ├── page-opportunity-list-component.ts, .html, .css     liste
@@ -338,12 +340,16 @@ Aucun seuil de couverture n'est encore configuré.
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05) |
 | `features/auth/form-login-component.spec.ts` | le formulaire seul (AUTH-02) : valeurs envoyées à la page, moment d'affichage et texte des erreurs de saisie |
 | `features/auth/page-login-component.spec.ts` | la page avec une fausse API (AUTH-02) : session et navigation, messages d'erreur de l'API, bouton désactivé pendant l'envoi |
+| `features/auth/form-register-component.spec.ts` | le formulaire seul (AUTH-01) : valeurs envoyées à la page, erreurs de saisie des quatre champs, mot de passe refusé à 5 caractères et accepté à 6 |
+| `features/auth/page-register-component.spec.ts` | la page avec une fausse API (AUTH-01) : session et navigation, e-mail déjà utilisé, autres erreurs, formulaire toujours rempli, bouton désactivé pendant l'envoi |
 
 **Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
 
 Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
 
 **Tester un composant.** Les tests agissent comme un utilisateur : ils remplissent les champs, retrouvés par leur libellé, cliquent sur le bouton, puis lisent l'écran. Seule l'API est remplacée, par un faux service fourni dans le `TestBed`. Après une action, `await fixture.whenStable()` attend la mise à jour de l'écran. Il n'attend pas une `Promise` en cours dans le composant : quand la réponse de l'API arrive plus tard, `vi.waitFor()` réessaie la vérification jusqu'à ce qu'elle passe.
+
+Il faut aussi attendre `whenStable()` après chaque champ rempli, et pas seulement après l'envoi. Sinon, l'écran ne se met pas à jour entre la saisie et l'envoi, et un formulaire vidé par erreur ne serait pas détecté.
 
 **Données de test.** `src/testing/auth-factory.ts` fournit `createUserProfile()` et `createAuthResponse()`. Chaque fonction renvoie un objet complet, et un test ne précise que les champs qui comptent pour lui : `createUserProfile({ prenom: 'Marie' })`.
 
@@ -507,4 +513,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 17 | `SessionService` : session en mémoire avec des signals, et ses tests | voir l'historique Git, messages `Step 17: …` |
 | 18 | Mise en page de l'authentification : `layout-1`, panneau de présentation et onglets | voir l'historique Git, messages `Step 18: …` |
 | 19 | Connexion : composant `form-login`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 19: …` |
-| 20 | Inscription : composant `form-register`, appel de l'API et ouverture de la session | voir l'historique Git, messages `Step 20: …` |
+| 20 | Inscription : composant `form-register`, appel de l'API, ouverture de la session, et leurs tests | voir l'historique Git, messages `Step 20: …` |
