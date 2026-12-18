@@ -123,6 +123,10 @@
   --bs-nav-pills-link-active-bg: #ffffff;
 }
 
+.progress {
+  --bs-progress-height: 0.375rem;   /* 6px : barres fines des cartes par statut */
+}
+
 .table {
   --bs-table-bg: #ffffff;
   --bs-table-hover-bg: #f8f9fc;
