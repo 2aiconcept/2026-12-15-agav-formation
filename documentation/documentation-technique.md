@@ -383,7 +383,7 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
-| `core/auth/auth-interceptor.spec.ts` | token ajouté aux requêtes vers l'API, absent sans session, jamais envoyé vers un autre site (specs techniques, section 6) |
+| `core/auth/auth-interceptor.spec.ts` | token ajouté aux requêtes vers l'API, absent sans session, jamais envoyé vers un autre site (specs techniques, section 6) ; session fermée et retour à `/login` sur un `401` ou un `403` de l'API, erreur transmise au service, session conservée pour les autres erreurs (AUTH-06) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
 | `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
 | `core/layout/user-connected-component.spec.ts` | nom, e-mail et initiales de l'utilisateur (COM-04), clic sur « Déconnexion » signalé au parent (AUTH-05) |
@@ -396,7 +396,7 @@ Aucun seuil de couverture n'est encore configuré.
 
 Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
 
-**Tester un intercepteur.** Le test l'enregistre comme `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`, puis `provideHttpClientTesting()`. Il envoie une vraie requête avec `HttpClient`, et lit ses en-têtes dans `HttpTestingController`.
+**Tester un intercepteur.** Le test l'enregistre comme `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`, puis `provideHttpClientTesting()`. Il envoie une vraie requête avec `HttpClient`, et lit ses en-têtes dans `HttpTestingController`. Pour simuler une réponse en erreur : `flush(null, { status: 401, statusText: 'Unauthorized' })`. La requête est envoyée avec `firstValueFrom()`, et le test attend l'échec de sa `Promise` avec `await expect(…).rejects` : la réaction de l'intercepteur est alors terminée.
 
 **Tester un guard.** `TestBed.runInInjectionContext()` appelle le guard comme le fait le routeur, ce qui permet à `inject()` de fonctionner. Le test prépare la vraie session, puis lit la réponse : `true`, ou un `UrlTree` converti en texte avec `String()`. Ces tests ne vérifient pas que le guard est posé sur la bonne route : c'est le rôle des tests E2E.
 
@@ -629,4 +629,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 24 | Utilisateur connecté dans l'en-tête, déconnexion, et tests de `user-connected` | voir l'historique Git, messages `Step 24: …` |
 | 25 | Tests E2E de l'authentification : projet `setup`, page objects, fixtures et cinq parcours | voir l'historique Git, messages `Step 25: …` |
 | 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API, et ses tests | voir l'historique Git, messages `Step 26: …` |
-| 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06) | voir l'historique Git, messages `Step 27: …` |
+| 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06), et ses tests | voir l'historique Git, messages `Step 27: …` |
