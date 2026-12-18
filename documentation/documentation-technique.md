@@ -17,7 +17,8 @@ Les règles du projet (ce que l'application doit faire, comment nommer et ranger
 9. Qualité du code : ESLint
 10. Authentification (`core/auth/`)
 11. Accès aux données (`data-access/`)
-12. Journal des étapes
+12. Liste des opportunités (`features/opportunities/`)
+13. Journal des étapes
 
 ## 1. Démarrer le projet
 
@@ -129,6 +130,9 @@ src/
     │   │   └── page-register-component.spec.ts             ses tests
     │   └── opportunities/
     │       ├── opportunities.routes.ts                     routes de la feature
+    │       ├── opportunities-view-model.ts                 types d'affichage : lignes et statistiques
+    │       ├── format-rows-util.ts                         lignes du tableau, avec les noms
+    │       ├── compute-stats-util.ts                       nombre et montant, au total et par statut
     │       ├── page-opportunity-list-component.ts, .html, .css     liste
     │       ├── page-opportunity-create-component.ts, .html, .css   création
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
@@ -625,7 +629,20 @@ Chaque ressource de l'API a son dossier, avec son modèle et son service. Les se
 
 **Statuts.** `OPPORTUNITY_STATUS` est un objet `as const`, et `OpportunityStatus` le type qui en est déduit : `'Prospect' | 'En cours' | 'Gagne' | 'Perdu'`. `Gagne` n'a pas d'accent, comme dans l'API : l'accent ne sera ajouté qu'à l'affichage. Le projet n'utilise pas d'`enum`.
 
-## 12. Journal des étapes
+## 12. Liste des opportunités (`features/opportunities/`)
+
+**Préparer les données.** Deux fonctions pures transforment les données brutes de l'API en données prêtes à afficher (OPP-01). Elles n'appellent ni l'API ni Angular, et se testent sans `TestBed`.
+
+| Fonction | Reçoit | Renvoie |
+| --- | --- | --- |
+| `formatRows()` | opportunités, clients, contacts | une `OpportunityRow` par opportunité, avec le nom du client et le contact sous la forme « Prénom Nom » |
+| `computeStats()` | opportunités | `OpportunitiesStats` : nombre et montant total, et pour chaque statut nombre, montant et part en pourcentage |
+
+`formatRows()` construit une `Map` des noms par `id`, puis y cherche le client et le contact de chaque ligne. Un `id` à `null`, ou absent des listes, donne « — ». `computeStats()` renvoie toujours les quatre statuts, même sans opportunité, et une part de 0 % quand la liste est vide.
+
+Les types d'affichage, dans `opportunities-view-model.ts`, ont des champs en anglais (`title`, `amount`, `company`), contrairement aux modèles de l'API.
+
+## 13. Journal des étapes
 
 | Étape | Contenu | Commit |
 | --- | --- | --- |
@@ -654,3 +671,4 @@ Chaque ressource de l'API a son dossier, avec son modèle et son service. Les se
 | 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API, et ses tests | voir l'historique Git, messages `Step 26: …` |
 | 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06), et ses tests | voir l'historique Git, messages `Step 27: …` |
 | 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts, leurs tests et les fabriques | voir l'historique Git, messages `Step 28: …` |
+| 29 | Modèles d'affichage, `formatRows()` et `computeStats()` | voir l'historique Git, messages `Step 29: …` |
