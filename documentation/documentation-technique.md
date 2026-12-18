@@ -90,7 +90,7 @@ src/
     │   │   ├── auth-model.ts           types échangés avec l'API d'authentification
     │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
     │   │   ├── auth-api-service.spec.ts     ses tests
-    │   │   ├── auth-interceptor.ts     ajoute le token aux requêtes vers l'API
+    │   │   ├── auth-interceptor.ts     ajoute le token aux requêtes, déconnecte si l'API refuse la session
     │   │   ├── auth-interceptor.spec.ts    ses tests
     │   │   ├── auth-guard.ts           réserve une route aux utilisateurs connectés
     │   │   ├── auth-guard.spec.ts      ses tests
@@ -509,7 +509,15 @@ La page de connexion utilise `login()`, la page d'inscription `register()`.
 
 Le token n'est ajouté qu'aux requêtes dont l'adresse commence par `environment.apiUrl` : il ne part jamais vers un autre site. Sans session, à la connexion et à l'inscription, la requête part sans en-tête.
 
-L'intercepteur est enregistré dans `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`. Il ne traite pas encore les réponses de l'API refusant la session (AUTH-06).
+L'intercepteur est enregistré dans `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`. **Session refusée (AUTH-06).** L'intercepteur surveille aussi les réponses. Si l'API répond `401` ou `403` à une requête qui lui est adressée, il ferme la session avec `logout()` et navigue vers `/login`. L'erreur est ensuite transmise au service qui a fait la requête, comme avant.
+
+| Réponse de l'API | Réaction |
+| --- | --- |
+| `401` ou `403`, hors connexion et inscription | déconnexion, puis `/login` |
+| `401` sur `/auth/login` | aucune : ce sont des identifiants incorrects (AUTH-02) |
+| autre erreur (`400`, `500`, API injoignable) | aucune : la session n'est pas en cause |
+
+`SessionService` et `Router` sont obtenus au début de l'intercepteur : la réponse arrive plus tard, hors du contexte d'injection, où `inject()` lèverait une erreur.
 
 ### La session (`session-service.ts`)
 
@@ -621,3 +629,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 24 | Utilisateur connecté dans l'en-tête, déconnexion, et tests de `user-connected` | voir l'historique Git, messages `Step 24: …` |
 | 25 | Tests E2E de l'authentification : projet `setup`, page objects, fixtures et cinq parcours | voir l'historique Git, messages `Step 25: …` |
 | 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API, et ses tests | voir l'historique Git, messages `Step 26: …` |
+| 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06) | voir l'historique Git, messages `Step 27: …` |
