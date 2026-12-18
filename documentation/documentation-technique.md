@@ -85,6 +85,8 @@ src/
 │   ├── opportunity-factory.ts          opportunité et données d'une opportunité à envoyer
 │   ├── company-factory.ts              client
 │   ├── contact-factory.ts              contact
+│   ├── opportunity-api-fakes.ts        fausses API des opportunités, des clients et des contacts
+│   ├── normalize-spaces-util.ts        normalizeSpaces() : espaces insécables remplacées par des espaces ordinaires
 │   └── test-setup.ts                   vide le localStorage avant chaque test
 └── app/
     ├── app-component.ts, .html, .css   composant racine
@@ -135,6 +137,7 @@ src/
     │       ├── format-rows-util.ts, .spec.ts               lignes du tableau, avec les noms, et ses tests
     │       ├── compute-stats-util.ts, .spec.ts             nombre et montant, au total et par statut, et ses tests
     │       ├── page-opportunity-list-component.ts, .html, .css     liste : en-tête, chargement et erreur
+    │       ├── page-opportunity-list-component.spec.ts             ses tests
     │       ├── page-opportunity-create-component.ts, .html, .css   création
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
     └── shared/         briques réutilisables, sans notion métier
@@ -399,6 +402,7 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
+| `features/opportunities/page-opportunity-list-component.spec.ts` | titre et lien vers la création, résumé au singulier et au pluriel avec le total en euros, chargement et erreur sans résumé (OPP-01, COM-02) |
 | `features/opportunities/opportunities-store.spec.ts` | chargement des trois listes, état de chargement, message si les opportunités ne se chargent pas, lignes avec « — » si les clients ou les contacts ne se chargent pas, nouveau chargement après une erreur (OPP-01) |
 | `features/opportunities/format-rows-util.spec.ts` | noms du client et du contact, « — » pour un nom absent ou introuvable, listes de noms vides, aucune opportunité (OPP-01) |
 | `features/opportunities/compute-stats-util.spec.ts` | nombre et montant, au total et par statut, part de chaque statut non arrondie, quatre statuts à zéro sans opportunité (OPP-01) |
@@ -415,6 +419,8 @@ Aucun seuil de couverture n'est encore configuré.
 **Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
 
 Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
+
+**Tester une page de la feature.** `RouterTestingHarness` ouvre l'adresse de la page, avec une route qui fournit `OpportunitiesStore`, comme `opportunities.routes.ts`. La page a ses vrais composants enfants et le vrai store ; seules les API sont remplacées, par `createOpportunityApiFakes()`. Le `TestBed` ne charge pas `app.config.ts` : le test enregistre lui-même les règles du français et fournit `LOCALE_ID`. Les montants se lisent avec `normalizeSpaces()`.
 
 **Tester le store.** Le vrai store est fourni au `TestBed`, avec de fausses API. L'injecter lance le chargement (`onInit`) : les réponses des fausses API se préparent donc avant `TestBed.inject()`. Une réponse en attente se simule avec un `Subject`, qu'il faut terminer avec `complete()`, car `forkJoin` attend la fin de chaque requête.
 
@@ -710,4 +716,4 @@ L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le ti
 | 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts, leurs tests et les fabriques | voir l'historique Git, messages `Step 28: …` |
 | 29 | Modèles d'affichage, `formatRows()` et `computeStats()`, et leurs tests | voir l'historique Git, messages `Step 29: …` |
 | 30 | `@ngrx/signals` et `@ngrx/operators`, `OpportunitiesStore` fourni par les routes de la feature, et ses tests | voir l'historique Git, messages `Step 30: …` |
-| 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française | voir l'historique Git, messages `Step 31: …` |
+| 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, et ses tests | voir l'historique Git, messages `Step 31: …` |

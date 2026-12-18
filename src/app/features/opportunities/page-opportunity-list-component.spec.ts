@@ -1,49 +1,144 @@
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
+import { Component, LOCALE_ID } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { of, Subject, throwError } from 'rxjs';
+import { createCompany } from '../../../testing/company-factory';
+import { createContact } from '../../../testing/contact-factory';
+import { normalizeSpaces } from '../../../testing/normalize-spaces-util';
+import { createOpportunityApiFakes } from '../../../testing/opportunity-api-fakes';
+import { createOpportunity } from '../../../testing/opportunity-factory';
+import { Opportunity } from '../../data-access/opportunities/opportunity-model';
+import { OpportunitiesStore } from './opportunities-store';
+import { PageOpportunityListComponent } from './page-opportunity-list-component';
+
+// Les règles du français et LOCALE_ID, comme dans app.config.ts, que le TestBed ne charge pas : sans eux, « €260,000 ».
+registerLocaleData(localeFr);
+
+// Composant vide : il remplace la page de création dans la route du test.
+@Component({ selector: 'app-empty-page', template: '' })
+class EmptyPageComponent {}
+
 // PageOpportunityListComponent est testée avec le vrai store, ses vrais composants enfants et le vrai routeur. Seule l'API est remplacée.
 // Le test ouvre /opportunities avec RouterTestingHarness, comme dans l'application, puis lit l'écran.
 describe('PageOpportunityListComponent', () => {
   // 4. Fausses API : créées par createOpportunityApiFakes().
+  const { opportunityApi: fakeOpportunityApi, companyApi: fakeCompanyApi, contactApi: fakeContactApi, providers: fakeApiProviders } =
+    createOpportunityApiFakes();
 
   // 5. beforeEach : fournir au TestBed les fausses API et le routeur, avec une route opportunities qui affiche la page
   //    et fournit OpportunitiesStore, comme opportunities.routes.ts, et une route opportunities/new vers un composant vide.
   //    Par défaut, les fausses API répondent tout de suite : quatre opportunités, le client TechVision, le contact Marie Dupont.
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        ...fakeApiProviders,
+        { provide: LOCALE_ID, useValue: 'fr-FR' },
+        provideRouter([
+          {
+            path: 'opportunities',
+            providers: [OpportunitiesStore],
+            children: [
+              { path: '', component: PageOpportunityListComponent },
+              { path: 'new', component: EmptyPageComponent },
+            ],
+          },
+        ]),
+      ],
+    });
+    fakeOpportunityApi.getAll.mockReturnValue(of(createFourOpportunities()));
+    fakeCompanyApi.getAll.mockReturnValue(of([createCompany()]));
+    fakeContactApi.getAll.mockReturnValue(of([createContact()]));
+  });
+
+  // Quatre opportunités : 85 000, 120 000, 35 000 et 20 000, soit 260 000 au total.
+  function createFourOpportunities(): Opportunity[] {
+    return [
+      createOpportunity({ id: 1, montant: 85000 }),
+      createOpportunity({ id: 2, montant: 120000 }),
+      createOpportunity({ id: 3, montant: 35000 }),
+      createOpportunity({ id: 4, montant: 20000 }),
+    ];
+  }
 
   // 6. Fonction d'aide : ouvrir /opportunities avec RouterTestingHarness.create() et navigateByUrl(), puis renvoyer l'élément affiché.
   //    Chaque test prépare d'abord les réponses, puis appelle cette fonction : ouvrir la page lance le chargement.
+  async function openPage(): Promise<HTMLElement> {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/opportunities');
+    await harness.fixture.whenStable();
+    return harness.routeNativeElement as HTMLElement;
+  }
+
+  // Fonctions d'aide de lecture : le lien « Nouvelle opportunité », retrouvé par son texte, et le paragraphe du résumé.
+  function getNewOpportunityLink(screen: HTMLElement): HTMLAnchorElement | undefined {
+    return Array.from(screen.querySelectorAll('a')).find((link) => link.textContent?.trim() === 'Nouvelle opportunité');
+  }
+
+  function getSummary(screen: HTMLElement): string | null {
+    const paragraph = screen.querySelector('p');
+    return paragraph ? normalizeSpaces(paragraph.textContent ?? '') : null;
+  }
 
   describe('when the opportunities are loaded', () => {
-    it('OPP-01 shows the title and the link to create an opportunity', () => {
+    it('OPP-01 shows the title and the link to create an opportunity', async () => {
       // Préparer : rien à changer.
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : le titre de niveau 1 vaut « Opportunités ».
+      expect(screen.querySelector('h1')?.textContent?.trim()).toBe('Opportunités');
       // Vérifier : le lien « Nouvelle opportunité » a l'adresse /opportunities/new.
+      expect(getNewOpportunityLink(screen)?.getAttribute('href')).toBe('/opportunities/new');
     });
 
     it.each([
-      { case: 'four opportunities', summary: '4 opportunités · 260 000 €' },
-      { case: 'one opportunity', summary: '1 opportunité · 85 000 €' },
-      { case: 'no opportunity', summary: '0 opportunité · 0 €' },
-    ])('OPP-01 shows the summary "$summary"', () => {
+      { case: 'four opportunities', opportunities: createFourOpportunities, summary: '4 opportunités · 260 000 €' },
+      { case: 'one opportunity', opportunities: () => [createOpportunity({ montant: 85000 })], summary: '1 opportunité · 85 000 €' },
+      { case: 'no opportunity', opportunities: () => [], summary: '0 opportunité · 0 €' },
+    ])('OPP-01 shows the summary "$summary"', async ({ opportunities, summary }) => {
       // Préparer : la fausse API des opportunités répond avec les opportunités du cas :
       //            quatre (85 000, 120 000, 35 000 et 20 000), une seule à 85 000, ou une liste vide.
+      fakeOpportunityApi.getAll.mockReturnValue(of(opportunities()));
+
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : le paragraphe du résumé, lu avec normalizeSpaces(), vaut le résumé du cas.
+      expect(getSummary(screen)).toBe(summary);
     });
   });
 
   describe('while the opportunities are loading', () => {
-    it('OPP-01 shows the loading indicator and hides the summary while loading', () => {
+    it('OPP-01 shows the loading indicator and hides the summary while loading', async () => {
       // Préparer : la fausse API des opportunités renvoie un Subject, qui ne répond pas.
+      fakeOpportunityApi.getAll.mockReturnValue(new Subject<Opportunity[]>());
+
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : l'élément de rôle status est affiché, le lien « Nouvelle opportunité » aussi, et aucun résumé.
+      expect(screen.querySelector('[role="status"]')).not.toBeNull();
+      expect(getNewOpportunityLink(screen)).toBeDefined();
+      expect(getSummary(screen)).toBeNull();
     });
   });
 
   describe('when the API fails', () => {
-    it('OPP-01 shows an error and hides the summary when the opportunities cannot be loaded', () => {
+    it('OPP-01 shows an error and hides the summary when the opportunities cannot be loaded', async () => {
       // Préparer : la fausse API des opportunités échoue avec throwError().
+      fakeOpportunityApi.getAll.mockReturnValue(throwError(() => new Error('API indisponible')));
+
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : l'élément de rôle alert affiche « Impossible de charger les opportunités. ».
+      expect(screen.querySelector('[role="alert"]')?.textContent?.trim()).toBe('Impossible de charger les opportunités.');
       // Vérifier : le lien « Nouvelle opportunité » est affiché, et aucun résumé.
+      expect(getNewOpportunityLink(screen)).toBeDefined();
+      expect(getSummary(screen)).toBeNull();
     });
   });
 });

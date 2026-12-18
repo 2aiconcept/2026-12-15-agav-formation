@@ -2,34 +2,30 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { createCompany } from '../../../testing/company-factory';
 import { createContact } from '../../../testing/contact-factory';
+import { createOpportunityApiFakes } from '../../../testing/opportunity-api-fakes';
 import { createOpportunity } from '../../../testing/opportunity-factory';
-import { CompanyApiService } from '../../data-access/companies/company-api-service';
-import { ContactApiService } from '../../data-access/contacts/contact-api-service';
-import { OpportunityApiService } from '../../data-access/opportunities/opportunity-api-service';
 import { Opportunity } from '../../data-access/opportunities/opportunity-model';
 import { OpportunitiesStore } from './opportunities-store';
 
 // OpportunitiesStore est testé tel quel, avec de fausses API fournies au TestBed. On lit seulement ses signals publics.
 // Créer le store lance le chargement (onInit) : les réponses des fausses API sont donc préparées avant de l'injecter.
 describe('OpportunitiesStore', () => {
-  // Fausses API : trois objets avec une fausse méthode getAll créée par vi.fn(), typés avec satisfies Partial<…>.
-  // 3. Remplacer ces trois constantes par createOpportunityApiFakes(), de src/testing, et utiliser ses providers dans beforeEach.
-  //    Seule la préparation change : aucune assertion ni aucune valeur attendue.
-  const fakeOpportunityApi = { getAll: vi.fn<OpportunityApiService['getAll']>() } satisfies Partial<OpportunityApiService>;
-  const fakeCompanyApi = { getAll: vi.fn<CompanyApiService['getAll']>() } satisfies Partial<CompanyApiService>;
-  const fakeContactApi = { getAll: vi.fn<ContactApiService['getAll']>() } satisfies Partial<ContactApiService>;
+  // Fausses API : les trois objets de createOpportunityApiFakes(), dans src/testing, partagés avec les tests des pages.
+  // 3. Créées par createOpportunityApiFakes(), et fournies au TestBed avec ses providers.
+  //    Seule la préparation a changé : aucune assertion ni aucune valeur attendue.
+  const {
+    opportunityApi: fakeOpportunityApi,
+    companyApi: fakeCompanyApi,
+    contactApi: fakeContactApi,
+    providers: fakeApiProviders,
+  } = createOpportunityApiFakes();
 
   // beforeEach : fournir OpportunitiesStore et les trois fausses API à la place des vrais services.
   //              Par défaut, chaque fausse API répond tout de suite avec of() : deux opportunités, le client TechVision, le contact Marie Dupont.
   //              Ne pas injecter le store ici : chaque test peut changer une réponse avant.
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        OpportunitiesStore,
-        { provide: OpportunityApiService, useValue: fakeOpportunityApi },
-        { provide: CompanyApiService, useValue: fakeCompanyApi },
-        { provide: ContactApiService, useValue: fakeContactApi },
-      ],
+      providers: [OpportunitiesStore, ...fakeApiProviders],
     });
     fakeOpportunityApi.getAll.mockReturnValue(of([createOpportunity({ id: 1 }), createOpportunity({ id: 2 })]));
     fakeCompanyApi.getAll.mockReturnValue(of([createCompany()]));

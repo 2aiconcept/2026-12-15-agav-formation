@@ -3,5 +3,6 @@
 
 // 1. Fonction normalizeSpaces, exportée : reçoit un texte, remplace chaque espace insécable (\u00a0) et espace fine insécable (\u202f)
 //    par une espace ordinaire, puis enlève les espaces au début et à la fin avec trim().
-// Provisoire : export {} fait de ce fichier vide un module TypeScript. À retirer dès le premier export écrit.
-export {};
+export function normalizeSpaces(text: string): string {
+  return text.replace(/[\u00a0\u202f]/g, ' ').trim();
+}
