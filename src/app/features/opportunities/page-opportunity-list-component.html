@@ -32,4 +32,9 @@
   <!-- Cartes par statut, affichées seulement une fois les opportunités chargées -->
   <!-- 7. @else au @if du bloc 6. Dedans : app-card-status-stats, avec [stats] lié à store.stats(). -->
   <app-card-status-stats [stats]="store.stats()" />
+
+  <!-- Emplacement du tableau des opportunités (composant TableOpportunitiesComponent), quand la liste n'est pas vide -->
+
+  <!-- Affiché à la place du tableau, quand il n'y a aucune opportunité -->
+  <div class="card card-body text-center text-secondary py-5">Aucune opportunité pour le moment.</div>
 }
