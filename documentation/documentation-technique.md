@@ -43,6 +43,7 @@ L'application appelle une API REST déjà déployée : `https://mini-crm-api-jwt
 | Outil | Version | Rôle |
 | --- | --- | --- |
 | Angular | 22.3 | Framework. Composants standalone, sans zone.js (détection des changements par les signals). |
+| NgRx Signals (`@ngrx/signals`) et NgRx Operators (`@ngrx/operators`) | 22.0 | État des features avec `signalStore`, `rxMethod` et `tapResponse` |
 | TypeScript | 6.0 | Langage. Le mode strict est actif, y compris dans les templates. |
 | Vitest | 5 | Tests unitaires et d'intégration, lancés par `ng test` avec jsdom |
 | `@vitest/coverage-v8` | 5.1 | Mesure de la couverture, avec `ng test --coverage`. Sa version suit celle de Vitest. |
@@ -53,7 +54,6 @@ L'application appelle une API REST déjà déployée : `https://mini-crm-api-jwt
 | Prettier | 3.8 | Formatage du code |
 | ESLint, avec angular-eslint et typescript-eslint | 10, 22.8 et 8.72 | Détection des erreurs probables et des mauvaises pratiques, lancée par `ng lint` |
 
-Les outils suivants sont prévus par les specs et seront ajoutés dans les prochaines étapes : NgRx Signals (état des features), ESLint avec `eslint-plugin-boundaries` (qualité et règles d'import).
 
 > Remarque : lors d'un `npm install`, npm 11 peut afficher un avertissement `install-scripts` pour `esbuild`, `lmdb` et `msgpackr-extract`. npm n'exécute plus par défaut les scripts d'installation des paquets. L'application se construit et se teste normalement malgré cet avertissement.
 
@@ -130,6 +130,7 @@ src/
     │   │   └── page-register-component.spec.ts             ses tests
     │   └── opportunities/
     │       ├── opportunities.routes.ts                     routes de la feature
+    │       ├── opportunities-store.ts                      état de la feature : listes, chargement, lignes et statistiques
     │       ├── opportunities-view-model.ts                 types d'affichage : lignes et statistiques
     │       ├── format-rows-util.ts, .spec.ts               lignes du tableau, avec les noms, et ses tests
     │       ├── compute-stats-util.ts, .spec.ts             nombre et montant, au total et par statut, et ses tests
@@ -646,6 +647,21 @@ Chaque ressource de l'API a son dossier, avec son modèle et son service. Les se
 
 Les types d'affichage, dans `opportunities-view-model.ts`, ont des champs en anglais (`title`, `amount`, `company`), contrairement aux modèles de l'API.
 
+**Le store.** `OpportunitiesStore`, écrit avec `signalStore` de `@ngrx/signals`, garde l'état de la feature :
+
+| Partie | Contenu |
+| --- | --- |
+| état (`withState`) | `opportunities`, `companies`, `contacts`, `isLoading`, `error` |
+| `computed` (`withComputed`) | `rows`, avec `formatRows()`, et `stats`, avec `computeStats()` |
+| méthodes (`withMethods`) | `load()` |
+| hook (`withHooks`) | `onInit` appelle `load()` à la création du store |
+
+`load()` est un `rxMethod` : il passe `isLoading` à vrai, charge les trois listes en parallèle avec `forkJoin`, puis les range dans l'état avec `patchState()`. Si les clients ou les contacts ne se chargent pas, ils sont remplacés par une liste vide, et les noms s'affichent « — ». Si les opportunités ne se chargent pas, `error` reçoit « Impossible de charger les opportunités. ». `tapResponse` traite ces cas sans arrêter le flux : `load()` reste utilisable après une erreur.
+
+L'état ne contient que les données brutes de l'API : `rows` et `stats` se recalculent seuls quand une liste change.
+
+Le store est fourni par la route parente de `opportunities.routes.ts`, avec `providers: [OpportunitiesStore]`. La liste, la création et la modification partagent donc la même instance. Il est créé quand une page l'injecte pour la première fois, et chargé avec la feature, en lazy loading.
+
 ## 13. Journal des étapes
 
 | Étape | Contenu | Commit |
@@ -676,3 +692,4 @@ Les types d'affichage, dans `opportunities-view-model.ts`, ont des champs en ang
 | 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06), et ses tests | voir l'historique Git, messages `Step 27: …` |
 | 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts, leurs tests et les fabriques | voir l'historique Git, messages `Step 28: …` |
 | 29 | Modèles d'affichage, `formatRows()` et `computeStats()`, et leurs tests | voir l'historique Git, messages `Step 29: …` |
+| 30 | `@ngrx/signals` et `@ngrx/operators`, `OpportunitiesStore` fourni par les routes de la feature | voir l'historique Git, messages `Step 30: …` |

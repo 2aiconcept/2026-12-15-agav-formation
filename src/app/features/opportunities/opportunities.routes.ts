@@ -4,20 +4,27 @@ import { PageOpportunityCreateComponent } from './page-opportunity-create-compon
 import { PageOpportunityEditComponent } from './page-opportunity-edit-component';
 import { PageOpportunityListComponent } from './page-opportunity-list-component';
 // 5. Importer OpportunitiesStore.
+import { OpportunitiesStore } from './opportunities-store';
 
 // OPPORTUNITIES_ROUTES : les chemins sont relatifs à 'opportunities', le segment que déclarera app.routes.ts.
 const OPPORTUNITIES_ROUTES: Routes = [
   // 5. Entourer les trois routes d'une route parente : path vide, providers avec OpportunitiesStore, et children qui reçoit les trois routes.
   //    Le store est créé à la première page de la feature qui l'injecte, et partagé par les trois : la même instance, les mêmes données.
   //    Il disparaît quand on quitte la feature. Pas de providedIn: 'root' : il n'existe que là où il sert.
-  // 2. Route de la liste : path vide, donc l'URL /opportunities elle-même.
-  { path: '', component: PageOpportunityListComponent },
+  {
+    path: '',
+    providers: [OpportunitiesStore],
+    children: [
+      // 2. Route de la liste : path vide, donc l'URL /opportunities elle-même.
+      { path: '', component: PageOpportunityListComponent },
 
-  // 3. Route de création : l'URL /opportunities/new.
-  { path: 'new', component: PageOpportunityCreateComponent },
+      // 3. Route de création : l'URL /opportunities/new.
+      { path: 'new', component: PageOpportunityCreateComponent },
 
-  // 4. Route de modification : une URL comme /opportunities/42/edit. Les deux-points devant id en font un paramètre de route.
-  { path: ':id/edit', component: PageOpportunityEditComponent },
+      // 4. Route de modification : une URL comme /opportunities/42/edit. Les deux-points devant id en font un paramètre de route.
+      { path: ':id/edit', component: PageOpportunityEditComponent },
+    ],
+  },
 ];
 
 // export default : loadChildren reçoit directement ce tableau depuis l'import() dynamique, sans then().

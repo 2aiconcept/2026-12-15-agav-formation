@@ -259,13 +259,13 @@ export const guestGuard: CanActivateFn = () =>
 
 ```ts
 // features/opportunities/opportunities-store.ts
-type OpportunitiesState = {
+interface OpportunitiesState {
   opportunities: Opportunity[];
   companies: Company[];
   contacts: Contact[];
   isLoading: boolean;
   error: string | null;
-};
+}
 
 export const OpportunitiesStore = signalStore(
   withState<OpportunitiesState>({ opportunities: [], companies: [], contacts: [], isLoading: false, error: null }),

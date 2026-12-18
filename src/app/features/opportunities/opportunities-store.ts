@@ -1,22 +1,78 @@
+import { computed, inject } from '@angular/core';
+import { tapResponse } from '@ngrx/operators';
+import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { catchError, forkJoin, of, pipe, switchMap, tap } from 'rxjs';
+import { CompanyApiService } from '../../data-access/companies/company-api-service';
+import { Company } from '../../data-access/companies/company-model';
+import { ContactApiService } from '../../data-access/contacts/contact-api-service';
+import { Contact } from '../../data-access/contacts/contact-model';
+import { OpportunityApiService } from '../../data-access/opportunities/opportunity-api-service';
+import { Opportunity } from '../../data-access/opportunities/opportunity-model';
+import { computeStats } from './compute-stats-util';
+import { formatRows } from './format-rows-util';
+
 // OpportunitiesStore : l'état de la feature Opportunités, partagé par la liste, la création et la modification.
 // Il garde les données brutes de l'API ; les lignes et les statistiques en sont déduites par des computed.
 
 // 1. Importer signalStore et withState depuis @ngrx/signals, et les types Company, Contact et Opportunity depuis data-access.
-//    Type OpportunitiesState, non exporté : opportunities, companies et contacts (tableaux), isLoading (booléen), error (texte ou null).
+//    Interface OpportunitiesState, non exportée : opportunities, companies et contacts (tableaux), isLoading (booléen), error (texte ou null).
 //    Constante OpportunitiesStore, exportée : signalStore, avec withState et l'état de départ (listes vides, isLoading faux, error null).
+interface OpportunitiesState {
+  opportunities: Opportunity[];
+  companies: Company[];
+  contacts: Contact[];
+  isLoading: boolean;
+  error: string | null;
+}
 
-// 2. Compléter les imports avec withComputed, computed depuis @angular/core, formatRows et computeStats.
-//    withComputed, deuxième argument de signalStore : rows, un computed qui appelle formatRows avec les trois listes,
-//    et stats, un computed qui appelle computeStats avec les opportunités. Ils se recalculent seuls quand une liste change.
+export const OpportunitiesStore = signalStore(
+  withState<OpportunitiesState>({ opportunities: [], companies: [], contacts: [], isLoading: false, error: null }),
 
-// 3. Compléter les imports avec withMethods, patchState, rxMethod (@ngrx/signals/rxjs-interop), tapResponse (@ngrx/operators),
-//    inject, les trois services API, et pipe, tap, switchMap, forkJoin, catchError et of depuis rxjs.
-//    withMethods : obtenir les trois services avec inject(), puis la méthode load, un rxMethod<void> :
-//    tap passe isLoading à vrai et efface l'erreur avec patchState ; switchMap lance un forkJoin des trois getAll().
-//    Clients et contacts ont chacun un catchError qui renvoie of([]) : le tableau s'affichera quand même (OPP-01).
-//    tapResponse range les trois listes et passe isLoading à faux, ou, en cas d'échec des opportunités,
-//    remplit error avec « Impossible de charger les opportunités. » et passe isLoading à faux.
+  // 2. Compléter les imports avec withComputed, computed depuis @angular/core, formatRows et computeStats.
+  //    withComputed, deuxième argument de signalStore : rows, un computed qui appelle formatRows avec les trois listes,
+  //    et stats, un computed qui appelle computeStats avec les opportunités. Ils se recalculent seuls quand une liste change.
+  withComputed(({ opportunities, companies, contacts }) => ({
+    rows: computed(() => formatRows(opportunities(), companies(), contacts())),
+    stats: computed(() => computeStats(opportunities())),
+  })),
 
-// 4. Compléter les imports avec withHooks. withHooks, dernier argument : onInit appelle load(), à la création du store.
-// Provisoire : export {} fait de ce fichier vide un module TypeScript. À retirer dès le premier export écrit.
-export {};
+  // 3. Compléter les imports avec withMethods, patchState, rxMethod (@ngrx/signals/rxjs-interop), tapResponse (@ngrx/operators),
+  //    inject, les trois services API, et pipe, tap, switchMap, forkJoin, catchError et of depuis rxjs.
+  //    withMethods : obtenir les trois services avec inject(), puis la méthode load, un rxMethod<void> :
+  //    tap passe isLoading à vrai et efface l'erreur avec patchState ; switchMap lance un forkJoin des trois getAll().
+  //    Clients et contacts ont chacun un catchError qui renvoie of([]) : le tableau s'affichera quand même (OPP-01).
+  //    tapResponse range les trois listes et passe isLoading à faux, ou, en cas d'échec des opportunités,
+  //    remplit error avec « Impossible de charger les opportunités. » et passe isLoading à faux.
+  withMethods(
+    (
+      store,
+      opportunityApi = inject(OpportunityApiService),
+      companyApi = inject(CompanyApiService),
+      contactApi = inject(ContactApiService),
+    ) => ({
+      load: rxMethod<void>(
+        pipe(
+          tap(() => patchState(store, { isLoading: true, error: null })),
+          switchMap(() =>
+            forkJoin({
+              opportunities: opportunityApi.getAll(),
+              companies: companyApi.getAll().pipe(catchError(() => of([]))),
+              contacts: contactApi.getAll().pipe(catchError(() => of([]))),
+            }).pipe(
+              tapResponse({
+                next: (lists) => patchState(store, { ...lists, isLoading: false }),
+                error: () => patchState(store, { isLoading: false, error: 'Impossible de charger les opportunités.' }),
+              }),
+            ),
+          ),
+        ),
+      ),
+    }),
+  ),
+
+  // 4. Compléter les imports avec withHooks. withHooks, dernier argument : onInit appelle load(), à la création du store.
+  withHooks({
+    onInit: (store) => store.load(),
+  }),
+);
