@@ -131,8 +131,8 @@ src/
     │   └── opportunities/
     │       ├── opportunities.routes.ts                     routes de la feature
     │       ├── opportunities-view-model.ts                 types d'affichage : lignes et statistiques
-    │       ├── format-rows-util.ts                         lignes du tableau, avec les noms
-    │       ├── compute-stats-util.ts                       nombre et montant, au total et par statut
+    │       ├── format-rows-util.ts, .spec.ts               lignes du tableau, avec les noms, et ses tests
+    │       ├── compute-stats-util.ts, .spec.ts             nombre et montant, au total et par statut, et ses tests
     │       ├── page-opportunity-list-component.ts, .html, .css     liste
     │       ├── page-opportunity-create-component.ts, .html, .css   création
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
@@ -395,6 +395,8 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
+| `features/opportunities/format-rows-util.spec.ts` | noms du client et du contact, « — » pour un nom absent ou introuvable, listes de noms vides, aucune opportunité (OPP-01) |
+| `features/opportunities/compute-stats-util.spec.ts` | nombre et montant, au total et par statut, part de chaque statut non arrondie, quatre statuts à zéro sans opportunité (OPP-01) |
 | `data-access/*/*-api-service.spec.ts` | adresse, verbe HTTP, données envoyées et réponse de chaque méthode des trois services API (OPP-01 à OPP-04) |
 | `core/auth/auth-interceptor.spec.ts` | token ajouté aux requêtes vers l'API, absent sans session, jamais envoyé vers un autre site (specs techniques, section 6) ; session fermée et retour à `/login` sur un `401` ou un `403` de l'API, erreur transmise au service, session conservée pour les autres erreurs (AUTH-06) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
@@ -408,6 +410,8 @@ Aucun seuil de couverture n'est encore configuré.
 **Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
 
 Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
+
+**Tester une fonction pure.** Pas de `TestBed` : le test appelle la fonction avec des données des fabriques, puis compare le résultat à des valeurs écrites en dur. Un nombre à virgule se compare avec `toBeCloseTo()`, pas avec `toBe()`.
 
 **Tester un intercepteur.** Le test l'enregistre comme `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`, puis `provideHttpClientTesting()`. Il envoie une vraie requête avec `HttpClient`, et lit ses en-têtes dans `HttpTestingController`. Pour simuler une réponse en erreur : `flush(null, { status: 401, statusText: 'Unauthorized' })`. La requête est envoyée avec `firstValueFrom()`, et le test attend l'échec de sa `Promise` avec `await expect(…).rejects` : la réaction de l'intercepteur est alors terminée.
 
@@ -671,4 +675,4 @@ Les types d'affichage, dans `opportunities-view-model.ts`, ont des champs en ang
 | 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API, et ses tests | voir l'historique Git, messages `Step 26: …` |
 | 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06), et ses tests | voir l'historique Git, messages `Step 27: …` |
 | 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts, leurs tests et les fabriques | voir l'historique Git, messages `Step 28: …` |
-| 29 | Modèles d'affichage, `formatRows()` et `computeStats()` | voir l'historique Git, messages `Step 29: …` |
+| 29 | Modèles d'affichage, `formatRows()` et `computeStats()`, et leurs tests | voir l'historique Git, messages `Step 29: …` |
