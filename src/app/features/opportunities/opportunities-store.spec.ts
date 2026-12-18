@@ -13,6 +13,8 @@ import { OpportunitiesStore } from './opportunities-store';
 // Créer le store lance le chargement (onInit) : les réponses des fausses API sont donc préparées avant de l'injecter.
 describe('OpportunitiesStore', () => {
   // Fausses API : trois objets avec une fausse méthode getAll créée par vi.fn(), typés avec satisfies Partial<…>.
+  // 3. Remplacer ces trois constantes par createOpportunityApiFakes(), de src/testing, et utiliser ses providers dans beforeEach.
+  //    Seule la préparation change : aucune assertion ni aucune valeur attendue.
   const fakeOpportunityApi = { getAll: vi.fn<OpportunityApiService['getAll']>() } satisfies Partial<OpportunityApiService>;
   const fakeCompanyApi = { getAll: vi.fn<CompanyApiService['getAll']>() } satisfies Partial<CompanyApiService>;
   const fakeContactApi = { getAll: vi.fn<ContactApiService['getAll']>() } satisfies Partial<ContactApiService>;
