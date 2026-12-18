@@ -106,4 +106,32 @@ describe('OpportunityApiService', () => {
       await expect(response).resolves.toBeNull();
     });
   });
+
+  describe('when the API sends "Gagné" with an accent', () => {
+    // Les specs disent que l'API envoie « Gagne », sans accent. Des données de démo contiennent pourtant « Gagné » :
+    // le service le convertit dès la lecture, pour qu'une seule valeur circule dans l'application.
+    it('COM-01 reads "Gagné" as "Gagne" in the list', async () => {
+      // Préparer : une opportunité dont le statut reçu est « Gagné », avec accent.
+      const received = { ...createOpportunity({ id: 3 }), statut: 'Gagné' };
+
+      // Agir : appeler getAll(), puis faire répondre la requête avec cette opportunité.
+      const response = firstValueFrom(service.getAll());
+      http.expectOne('https://mini-crm-api-jwt-production.up.railway.app/api/opportunites').flush([received]);
+
+      // Vérifier : le statut lu vaut « Gagne », sans accent. Les autres champs ne changent pas.
+      await expect(response).resolves.toEqual([createOpportunity({ id: 3, statut: 'Gagne' })]);
+    });
+
+    it('COM-01 reads "Gagné" as "Gagne" for one opportunity', async () => {
+      // Préparer : la même opportunité, lue seule pour la page de modification.
+      const received = { ...createOpportunity({ id: 3 }), statut: 'Gagné' };
+
+      // Agir : appeler getById(3), puis faire répondre la requête avec cette opportunité.
+      const response = firstValueFrom(service.getById(3));
+      http.expectOne('https://mini-crm-api-jwt-production.up.railway.app/api/opportunites/3').flush(received);
+
+      // Vérifier : le statut lu vaut « Gagne ».
+      await expect(response).resolves.toEqual(createOpportunity({ id: 3, statut: 'Gagne' }));
+    });
+  });
 });

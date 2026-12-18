@@ -24,7 +24,7 @@ Profils : le visiteur, non connecté, et l'utilisateur connecté.
 | « Gagné » | `Gagne` | Vert |
 | « Perdu » | `Perdu` | Rouge |
 
-Note d'implémentation : l'API envoie `Gagne` sans accent. L'accent est ajouté seulement à l'affichage, et la valeur envoyée à l'API ne change pas.
+Note d'implémentation : l'API envoie `Gagne` sans accent. L'accent est ajouté seulement à l'affichage, et la valeur envoyée à l'API ne change pas. Certaines données de l'API contiennent pourtant `Gagné`, avec accent : l'application le lit comme `Gagne`.
 
 **COM-02 Montants.** Les montants sont en euros, affichés avec un séparateur de milliers et sans décimales : « 12 000 € ».
 

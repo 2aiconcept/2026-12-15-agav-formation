@@ -409,7 +409,7 @@ Aucun seuil de couverture n'est encore configuré.
 | `features/opportunities/opportunities-store.spec.ts` | chargement des trois listes, état de chargement, message si les opportunités ne se chargent pas, lignes avec « — » si les clients ou les contacts ne se chargent pas, nouveau chargement après une erreur (OPP-01) |
 | `features/opportunities/format-rows-util.spec.ts` | noms du client et du contact, « — » pour un nom absent ou introuvable, listes de noms vides, aucune opportunité (OPP-01) |
 | `features/opportunities/compute-stats-util.spec.ts` | nombre et montant, au total et par statut, part de chaque statut non arrondie, quatre statuts à zéro sans opportunité (OPP-01) |
-| `data-access/*/*-api-service.spec.ts` | adresse, verbe HTTP, données envoyées et réponse de chaque méthode des trois services API (OPP-01 à OPP-04) |
+| `data-access/*/*-api-service.spec.ts` | adresse, verbe HTTP, données envoyées et réponse de chaque méthode des trois services API (OPP-01 à OPP-04), statut « Gagné » lu comme « Gagne » (COM-01) |
 | `core/auth/auth-interceptor.spec.ts` | token ajouté aux requêtes vers l'API, absent sans session, jamais envoyé vers un autre site (specs techniques, section 6) ; session fermée et retour à `/login` sur un `401` ou un `403` de l'API, erreur transmise au service, session conservée pour les autres erreurs (AUTH-06) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
 | `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
@@ -651,6 +651,8 @@ Chaque ressource de l'API a son dossier, avec son modèle et son service. Les se
 **Modèles.** Les noms des types sont en anglais (`Opportunity`, `Company`, `Contact`), mais les champs gardent les noms de l'API (`titre`, `montant`, `entreprise_id`). `OpportunityInput` reprend `Opportunity` sans l'`id`, avec `Omit`. Un champ `?` peut être absent de la réponse ; un champ `number | null`, comme `contact_id`, est toujours présent mais peut valoir `null`.
 
 **Statuts.** `OPPORTUNITY_STATUS` est un objet `as const`, et `OpportunityStatus` le type qui en est déduit : `'Prospect' | 'En cours' | 'Gagne' | 'Perdu'`. `Gagne` n'a pas d'accent, comme dans l'API : l'accent ne sera ajouté qu'à l'affichage. Le projet n'utilise pas d'`enum`.
+
+**Statut reçu avec accent.** Certaines données de l'API contiennent `Gagné`, avec accent, contrairement au Swagger. `getAll()` et `getById()` le convertissent en `Gagne` dès la lecture : une seule valeur circule ensuite dans l'application, et l'opportunité est bien comptée dans la carte « Gagné ».
 
 ## 12. Liste des opportunités (`features/opportunities/`)
 

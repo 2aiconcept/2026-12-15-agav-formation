@@ -250,7 +250,7 @@ Les services API sont sans état et renvoient des `Observable`. Les noms de type
 | Fichier | Contenu |
 | --- | --- |
 | `opportunity-model.ts` | `Opportunity` : `id`, `titre`, `description`, `montant`, `statut`, `contact_id`, `entreprise_id` (les deux derniers peuvent valoir `null`). `OpportunityInput` : les mêmes champs, sans `id`. `OPPORTUNITY_STATUS = { Prospect: 'Prospect', InProgress: 'En cours', Won: 'Gagne', Lost: 'Perdu' } as const`, et le type `OpportunityStatus` qui en découle. Pas d'`enum`. |
-| `opportunity-api-service.ts` | `getAll()`, `getById(id)`, `create(input)`, `update(id, input)`, `delete(id)`, sur `/opportunites` |
+| `opportunity-api-service.ts` | `getAll()`, `getById(id)`, `create(input)`, `update(id, input)`, `delete(id)`, sur `/opportunites`. À la lecture, un statut `Gagné` reçu avec accent est converti en `Gagne` (COM-01). |
 | `company-model.ts`, `company-api-service.ts` | `Company`, `getAll()` sur `/entreprises`. Les champs suivent le Swagger. |
 | `contact-model.ts`, `contact-api-service.ts` | `Contact` (avec `entreprise_id`), `getAll()` sur `/contacts`. Les champs suivent le Swagger. |
 

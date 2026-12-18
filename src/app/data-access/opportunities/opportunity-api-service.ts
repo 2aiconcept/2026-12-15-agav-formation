@@ -3,9 +3,16 @@
 // 8. Compléter l'import d'opportunity-model avec OpportunityInput.
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment.development';
-import { Opportunity, OpportunityInput } from './opportunity-model';
+import { Opportunity, OpportunityInput, OPPORTUNITY_STATUS } from './opportunity-model';
+
+// Des données de l'API contiennent « Gagné », avec accent, alors que les specs et le Swagger annoncent « Gagne ».
+// withApiStatus convertit cette valeur dès la lecture : une seule valeur, Gagne, circule ensuite dans l'application (COM-01).
+function withApiStatus(opportunity: Opportunity): Opportunity {
+  const statut: string = opportunity.statut;
+  return statut === 'Gagné' ? { ...opportunity, statut: OPPORTUNITY_STATUS.Won } : opportunity;
+}
 
 // OpportunityApiService : envoie les requêtes des opportunités, sans garder aucun état. L'état sera gardé par le store (étape 30).
 // Aucune ligne pour le token : authInterceptor l'ajoute à chaque requête.
@@ -17,12 +24,12 @@ export class OpportunityApiService {
 
   // 6. Méthode getAll : un GET sur url. Elle renvoie un Observable d'un tableau d'Opportunity.
   getAll(): Observable<Opportunity[]> {
-    return this.http.get<Opportunity[]>(this.url);
+    return this.http.get<Opportunity[]>(this.url).pipe(map((opportunities) => opportunities.map(withApiStatus)));
   }
 
   // 7. Méthode getById : reçoit un id numérique et fait un GET sur url, suivi d'une barre oblique et de l'id. Elle renvoie un Observable d'Opportunity.
   getById(id: number): Observable<Opportunity> {
-    return this.http.get<Opportunity>(`${this.url}/${id}`);
+    return this.http.get<Opportunity>(`${this.url}/${id}`).pipe(map(withApiStatus));
   }
 
   // 8. Méthode create : reçoit un OpportunityInput et l'envoie en POST sur url. Elle renvoie l'opportunité créée, avec son id.
