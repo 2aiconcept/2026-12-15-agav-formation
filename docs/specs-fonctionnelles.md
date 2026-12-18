@@ -95,6 +95,9 @@ Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et
 
 **OPP-01 Liste des opportunités.**
 - En haut de la page : le titre « Opportunités », le résumé « N opportunités · total » et le bouton « Nouvelle opportunité ».
+  - Le résumé met « opportunité » au singulier pour 0 et 1 : « 0 opportunité · 0 € », « 1 opportunité · 85 000 € », « 4 opportunités · 260 000 € ».
+  - Le résumé ne s'affiche qu'une fois les opportunités chargées : ni pendant le chargement, ni si elles ne peuvent pas être chargées.
+  - Le bouton « Nouvelle opportunité » s'affiche toujours, même pendant le chargement ou après une erreur.
 - Quatre cartes, une par statut. Chacune affiche le nombre d'opportunités, le montant total, et une barre qui montre la part de ce statut dans le nombre total.
 - Un tableau avec, pour chaque opportunité : titre, client, contact, montant, statut, et les boutons « Modifier » et « Supprimer ».
 - Un client ou un contact absent s'affiche « — ». Si la liste des clients ou des contacts ne peut pas être chargée, le tableau s'affiche quand même, avec « — » à la place des noms.
