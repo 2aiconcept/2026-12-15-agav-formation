@@ -37,7 +37,7 @@ La mention `E2E : <règle>` signale une étape qui a une phase 3 (tests E2E) : s
 
 Les composants de la liste n'ont pas de spec dédiée (`docs/TESTING.md`) : le test de la page de liste, créé à l'étape 31, est complété à chaque étape suivante.
 
-26. [ ] `authInterceptor` : ajoute `Authorization: Bearer <token>` aux requêtes vers `environment.apiUrl`, enregistré avec `withInterceptors()`. Sans gestion des erreurs.
+26. [x] `authInterceptor` : ajoute `Authorization: Bearer <token>` aux requêtes vers `environment.apiUrl`, enregistré avec `withInterceptors()`. Sans gestion des erreurs.
 27. [ ] Session refusée par l'API : sur un `401` ou un `403`, sauf pour la connexion et l'inscription, `authInterceptor` ferme la session et navigue vers `/login` (AUTH-06). `E2E : AUTH-06`.
 28. [ ] `data-access/` : modèles et services API des opportunités, des clients et des contacts.
 29. [ ] `opportunities-view-model.ts`, `format-rows-util.ts` et `compute-stats-util.ts` (OPP-01).

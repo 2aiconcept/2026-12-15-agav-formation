@@ -90,6 +90,7 @@ src/
     │   │   ├── auth-model.ts           types échangés avec l'API d'authentification
     │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
     │   │   ├── auth-api-service.spec.ts     ses tests
+    │   │   ├── auth-interceptor.ts     ajoute le token aux requêtes vers l'API
     │   │   ├── auth-guard.ts           réserve une route aux utilisateurs connectés
     │   │   ├── auth-guard.spec.ts      ses tests
     │   │   ├── guest-guard.ts          réserve une route aux visiteurs
@@ -160,7 +161,7 @@ Le composant racine suit la convention de nommage du projet (`app-component.ts`,
 | `provideRouter(routes, …)` | déclare le routeur et les routes de `app.routes.ts` |
 | `withComponentInputBinding()` | les paramètres de route, les query params et les `data` d'une route arrivent directement dans les `input()` du composant routé, sans injecter `ActivatedRoute` |
 | `withRouterConfig({ canceledNavigationResolution: 'computed' })` | quand une navigation est annulée (par un guard, après un « retour » du navigateur), Angular ramène l'historique du navigateur exactement à sa position précédente, au lieu de remplacer l'entrée courante |
-| `provideHttpClient()` | configure `HttpClient`, qui envoie les requêtes à l'API avec `fetch`. Angular le fournit par défaut depuis la version 21, mais cette ligne accueillera l'intercepteur qui ajoute le token aux requêtes |
+| `provideHttpClient(withInterceptors([authInterceptor]))` | configure `HttpClient`, qui envoie les requêtes à l'API avec `fetch`, et y enregistre `authInterceptor` |
 
 Exemple de paramètre de route reçu en input, pour une route `:id/edit` :
 
@@ -498,6 +499,14 @@ Ce fichier décrit ce que l'application envoie à l'API (`RegisterInput`, `Login
 
 La page de connexion utilise `login()`, la page d'inscription `register()`.
 
+### Le token dans les requêtes (`auth-interceptor.ts`)
+
+`authInterceptor` ajoute l'en-tête `Authorization: Bearer <token>` à chaque requête vers l'API, quand une session est ouverte. Les services API n'ont donc rien à faire pour s'authentifier, et ne dépendent pas de `core/`.
+
+Le token n'est ajouté qu'aux requêtes dont l'adresse commence par `environment.apiUrl` : il ne part jamais vers un autre site. Sans session, à la connexion et à l'inscription, la requête part sans en-tête.
+
+L'intercepteur est enregistré dans `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`. Il ne traite pas encore les réponses de l'API refusant la session (AUTH-06).
+
 ### La session (`session-service.ts`)
 
 `SessionService` retient qui est connecté. Il n'appelle jamais l'API : c'est le rôle d'`AuthApiService`.
@@ -607,3 +616,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 23 | En-tête et menu dans le shell | voir l'historique Git, messages `Step 23: …` |
 | 24 | Utilisateur connecté dans l'en-tête, déconnexion, et tests de `user-connected` | voir l'historique Git, messages `Step 24: …` |
 | 25 | Tests E2E de l'authentification : projet `setup`, page objects, fixtures et cinq parcours | voir l'historique Git, messages `Step 25: …` |
+| 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API | voir l'historique Git, messages `Step 26: …` |

@@ -1,10 +1,11 @@
 // 3. Importer provideHttpClient depuis @angular/common/http.
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 // 5. Compléter l'import de @angular/common/http avec withInterceptors, et importer authInterceptor depuis core/auth.
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 // Importer withComponentInputBinding et withRouterConfig depuis @angular/router.
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { routes } from './app.routes';
+import { authInterceptor } from './core/auth/auth-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,9 +21,8 @@ export const appConfig: ApplicationConfig = {
       withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
     // 4. provideHttpClient : configure HttpClient, qui enverra les requêtes à l'API avec fetch.
-    //    Facultatif depuis Angular 21, mais écrit ici car authInterceptor s'y ajoutera.
     // 5. Dans provideHttpClient, ajouter withInterceptors avec un tableau qui contient authInterceptor.
     //    Toutes les requêtes de HttpClient passeront alors par lui, dans l'ordre du tableau.
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
   ],
 };
