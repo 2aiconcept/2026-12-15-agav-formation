@@ -1,11 +1,21 @@
+// 1. Compléter l'import de @angular/core avec inject, et importer OpportunitiesStore.
+// 2. Compléter l'import de @angular/core avec computed.
+// 3. Importer TopSectionTitleComponent depuis shared, et le déclarer dans imports.
+// 4. Importer CurrencyPipe depuis @angular/common, et le déclarer dans imports.
+// 5. Importer RouterLink depuis @angular/router et IconComponent depuis shared, et les déclarer dans imports.
 import { Component } from '@angular/core';
 
-// Page liste : un composant routé, affiché par le routeur dans le <router-outlet /> du shell.
+// Page liste : une page intelligente. Elle lit le store et passe les données à l'affichage (OPP-01).
 @Component({
   imports: [],
   selector: 'app-page-opportunity-list',
   styleUrl: './page-opportunity-list-component.css',
   templateUrl: './page-opportunity-list-component.html',
 })
-// Classe vide : la page n'affiche que son titre pour l'instant.
-export class PageOpportunityListComponent {}
+export class PageOpportunityListComponent {
+  // 1. Propriété store, en lecture seule, obtenue avec inject(OpportunitiesStore). Publique : le template lit ses signals.
+  //    L'injecter crée le store, fourni par la route de la feature, et lance le chargement.
+
+  // 2. Propriété countLabel, en lecture seule : un computed qui renvoie le nombre d'opportunités suivi du mot,
+  //    au singulier pour 0 et 1, au pluriel au-delà : « 1 opportunité », « 4 opportunités ». Affiché dans le résumé (bloc 4).
+}

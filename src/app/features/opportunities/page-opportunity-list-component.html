@@ -1,15 +1,19 @@
-<!-- Emplacement de l'en-tête de page (composant TopSectionTitleComponent), avec le titre « Opportunités ».
-     Le sous-titre et le bouton ci-dessous sont placés à l'intérieur de ce composant. -->
+<!-- 3. Balise app-top-section-title, avec l'attribut title="Opportunités", à la place de ce commentaire.
+     Elle entoure le sous-titre et le bouton ci-dessous, qui y seront projetés. -->
 
 <!-- Sous-titre : le résumé, affiché seulement une fois les opportunités chargées (OPP-01, COM-02) -->
+<!-- 4. Attribut subtitle sur le p. @if : seulement quand isLoading et error sont faux.
+     Interpolations : countLabel, puis stats().total avec le pipe currency:'EUR':'symbol':'1.0-0', à la place du texte d'exemple. -->
 <p class="text-secondary mb-0">4 opportunités · 260 000 €</p>
 
 <!-- Action : le bouton « Nouvelle opportunité », toujours affiché -->
+<!-- 5. Attribut actions sur le lien. routerLink="new" à la place du href : une adresse relative, qui mène à /opportunities/new. -->
 <a class="btn btn-primary d-inline-flex align-items-center gap-2" href="#">
-  <!-- Emplacement de l'icône « add » (composant IconComponent) -->
+  <!-- 5. Composant app-icon avec name="add", à la place de ce commentaire. -->
   Nouvelle opportunité
 </a>
 
+<!-- 6. @if sur store.isLoading() pour l'indicateur, puis @else if sur store.error() pour le message, affiché par interpolation. -->
 <!-- Affiché pendant le chargement -->
 <div class="d-flex justify-content-center py-5">
   <div class="spinner-border text-primary" role="status">

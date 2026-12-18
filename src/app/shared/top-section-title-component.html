@@ -1,8 +1,9 @@
 <!-- En-tête d'une page : titre et sous-titre à gauche, actions à droite. Sur petit écran, les actions passent dessous. -->
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
   <div>
+    <!-- 1. Interpolation de title à la place du texte d'exemple. -->
     <h1 class="h2 mb-1">Opportunités</h1>
-    <!-- Emplacement du sous-titre, fourni par la page qui utilise ce composant -->
+    <!-- 2. ng-content avec select="[subtitle]", à la place de ce commentaire : affiche l'élément que la page marque avec l'attribut subtitle. -->
   </div>
-  <!-- Emplacement des actions, fournies par la page qui utilise ce composant -->
+  <!-- 3. ng-content avec select="[actions]", même principe, pour l'attribut actions. -->
 </div>

@@ -1,6 +1,8 @@
 // 3. Importer provideHttpClient depuis @angular/common/http.
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 // 5. Compléter l'import de @angular/common/http avec withInterceptors, et importer authInterceptor depuis core/auth.
+// 6. Importer registerLocaleData depuis @angular/common, localeFr depuis @angular/common/locales/fr, et LOCALE_ID depuis @angular/core.
+//    Appeler registerLocaleData(localeFr) ici, avant appConfig : Angular charge ainsi les règles françaises (séparateurs, symbole €).
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 // Importer withComponentInputBinding et withRouterConfig depuis @angular/router.
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
@@ -24,5 +26,6 @@ export const appConfig: ApplicationConfig = {
     // 5. Dans provideHttpClient, ajouter withInterceptors avec un tableau qui contient authInterceptor.
     //    Toutes les requêtes de HttpClient passeront alors par lui, dans l'ordre du tableau.
     provideHttpClient(withInterceptors([authInterceptor])),
+    // 6. Fournir LOCALE_ID avec la valeur fr-FR : les pipes currency, number et date écriront « 260 000 € » au lieu de « €260,000 » (COM-02).
   ],
 };
