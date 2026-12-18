@@ -81,6 +81,9 @@ src/
 │   └── environment.prod.ts             remplace le précédent en production
 ├── testing/            données et préparation communes aux specs
 │   ├── auth-factory.ts                 utilisateur et réponse d'authentification
+│   ├── opportunity-factory.ts          opportunité et données d'une opportunité à envoyer
+│   ├── company-factory.ts              client
+│   ├── contact-factory.ts              contact
 │   └── test-setup.ts                   vide le localStorage avant chaque test
 └── app/
     ├── app-component.ts, .html, .css   composant racine
@@ -108,9 +111,9 @@ src/
     │       ├── page-not-found-component.ts, .html, .css    page des URL inconnues
     │       └── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
     ├── data-access/    accès à l'API, un dossier par ressource, sans état
-    │   ├── opportunities/  opportunity-model.ts, opportunity-api-service.ts
-    │   ├── companies/      company-model.ts, company-api-service.ts
-    │   └── contacts/       contact-model.ts, contact-api-service.ts
+    │   ├── opportunities/  opportunity-model.ts, opportunity-api-service.ts et son spec
+    │   ├── companies/      company-model.ts, company-api-service.ts et son spec
+    │   └── contacts/       contact-model.ts, contact-api-service.ts et son spec
     ├── features/       une fonctionnalité par dossier
     │   ├── auth/
     │   │   ├── auth.routes.ts                              routes de la feature
@@ -388,6 +391,7 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
+| `data-access/*/*-api-service.spec.ts` | adresse, verbe HTTP, données envoyées et réponse de chaque méthode des trois services API (OPP-01 à OPP-04) |
 | `core/auth/auth-interceptor.spec.ts` | token ajouté aux requêtes vers l'API, absent sans session, jamais envoyé vers un autre site (specs techniques, section 6) ; session fermée et retour à `/login` sur un `401` ou un `403` de l'API, erreur transmise au service, session conservée pour les autres erreurs (AUTH-06) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
 | `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
@@ -413,7 +417,7 @@ Il faut aussi attendre `whenStable()` après chaque champ rempli, et pas seuleme
 
 **Simuler un rechargement de la page.** `TestBed.resetTestingModule()` détruit les services, puis `TestBed.inject()` en crée de nouveaux, sans vider le `localStorage`. Il faut lire le nouveau service : l'ancien garde ses valeurs en mémoire et ne prouverait rien.
 
-**Données de test.** `src/testing/auth-factory.ts` fournit `createUserProfile()` et `createAuthResponse()`. Chaque fonction renvoie un objet complet, et un test ne précise que les champs qui comptent pour lui : `createUserProfile({ prenom: 'Marie' })`.
+**Données de test.** `src/testing/` contient une fabrique par ressource : `createUserProfile()` et `createAuthResponse()` dans `auth-factory.ts`, `createOpportunity()` et `createOpportunityInput()` dans `opportunity-factory.ts`, `createCompany()` et `createContact()`. Les valeurs par défaut reprennent les données de démo de l'API. Chaque fonction renvoie un objet complet, et un test ne précise que les champs qui comptent pour lui : `createUserProfile({ prenom: 'Marie' })`.
 
 `IconComponent` n'a pas de test dédié : il ne contient pas de logique propre et sera vérifié à travers les tests des pages qui l'utilisent.
 
@@ -649,4 +653,4 @@ Chaque ressource de l'API a son dossier, avec son modèle et son service. Les se
 | 25 | Tests E2E de l'authentification : projet `setup`, page objects, fixtures et cinq parcours | voir l'historique Git, messages `Step 25: …` |
 | 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API, et ses tests | voir l'historique Git, messages `Step 26: …` |
 | 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06), et ses tests | voir l'historique Git, messages `Step 27: …` |
-| 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts | voir l'historique Git, messages `Step 28: …` |
+| 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts, leurs tests et les fabriques | voir l'historique Git, messages `Step 28: …` |
