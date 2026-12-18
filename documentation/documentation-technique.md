@@ -91,6 +91,7 @@ src/
     │   │   ├── auth-api-service.ts     requêtes d'inscription et de connexion
     │   │   ├── auth-api-service.spec.ts     ses tests
     │   │   ├── auth-interceptor.ts     ajoute le token aux requêtes vers l'API
+    │   │   ├── auth-interceptor.spec.ts    ses tests
     │   │   ├── auth-guard.ts           réserve une route aux utilisateurs connectés
     │   │   ├── auth-guard.spec.ts      ses tests
     │   │   ├── guest-guard.ts          réserve une route aux visiteurs
@@ -382,6 +383,7 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
+| `core/auth/auth-interceptor.spec.ts` | token ajouté aux requêtes vers l'API, absent sans session, jamais envoyé vers un autre site (specs techniques, section 6) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
 | `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
 | `core/layout/user-connected-component.spec.ts` | nom, e-mail et initiales de l'utilisateur (COM-04), clic sur « Déconnexion » signalé au parent (AUTH-05) |
@@ -393,6 +395,8 @@ Aucun seuil de couverture n'est encore configuré.
 **Tester un service HTTP.** Les tests utilisent le vrai `HttpClient` ; seul le réseau est remplacé, par `provideHttpClientTesting()`. `HttpTestingController` retrouve la requête avec `expectOne()` et y répond avec `flush()`. Après chaque test, `http.verify()` échoue si une requête non prévue est partie. L'adresse attendue est écrite en entier : la construire avec `environment.apiUrl` cacherait une erreur dans cette adresse.
 
 Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son tour et le test suivant peut échouer avec « Cannot configure the test module… ». Il faut alors corriger la première erreur affichée : les autres en découlent.
+
+**Tester un intercepteur.** Le test l'enregistre comme `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`, puis `provideHttpClientTesting()`. Il envoie une vraie requête avec `HttpClient`, et lit ses en-têtes dans `HttpTestingController`.
 
 **Tester un guard.** `TestBed.runInInjectionContext()` appelle le guard comme le fait le routeur, ce qui permet à `inject()` de fonctionner. Le test prépare la vraie session, puis lit la réponse : `true`, ou un `UrlTree` converti en texte avec `String()`. Ces tests ne vérifient pas que le guard est posé sur la bonne route : c'est le rôle des tests E2E.
 
@@ -616,4 +620,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 23 | En-tête et menu dans le shell | voir l'historique Git, messages `Step 23: …` |
 | 24 | Utilisateur connecté dans l'en-tête, déconnexion, et tests de `user-connected` | voir l'historique Git, messages `Step 24: …` |
 | 25 | Tests E2E de l'authentification : projet `setup`, page objects, fixtures et cinq parcours | voir l'historique Git, messages `Step 25: …` |
-| 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API | voir l'historique Git, messages `Step 26: …` |
+| 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API, et ses tests | voir l'historique Git, messages `Step 26: …` |
