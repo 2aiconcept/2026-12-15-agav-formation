@@ -217,40 +217,79 @@ describe('PageOpportunityListComponent', () => {
   describe('opportunities table', () => {
     // 3. Fonction d'aide : lire les lignes du tableau, chacune sous forme d'un tableau de textes, une case par colonne,
     //    lus avec normalizeSpaces(). Renvoyer un tableau vide s'il n'y a pas de tableau.
+    function readRows(screen: HTMLElement): string[][] {
+      return Array.from(screen.querySelectorAll('tbody tr')).map((row) =>
+        Array.from(row.querySelectorAll('th, td')).map((cell) => normalizeSpaces(cell.textContent ?? '')),
+      );
+    }
 
-    it('OPP-01 shows one row per opportunity with its details and its buttons', () => {
+    function findByLabel(screen: HTMLElement, label: string): Element | null {
+      return screen.querySelector(`[aria-label="${label}"]`);
+    }
+
+    it('OPP-01 shows one row per opportunity with its details and its buttons', async () => {
       // Préparer : rien à changer, les quatre opportunités par défaut, avec le client TechVision et le contact Marie Dupont.
       // Agir : ouvrir la page.
+      const screen = await openPage();
+      const rows = readRows(screen);
+
       // Vérifier : le tableau a quatre lignes.
+      expect(rows).toHaveLength(4);
       // Vérifier : la première ligne commence par « Migration Cloud AWS », puis « Prospect », « 85 000 € », « TechVision » et « Marie Dupont ».
+      expect(rows[0][0]).toMatch(/^Migration Cloud AWS/);
+      expect(rows[0].slice(1, 5)).toEqual(['Prospect', '85 000 €', 'TechVision', 'Marie Dupont']);
       // Vérifier : elle a un lien « Modifier Migration Cloud AWS » et un bouton « Supprimer Migration Cloud AWS », retrouvés par aria-label.
+      expect(findByLabel(screen, 'Modifier Migration Cloud AWS')?.tagName).toBe('A');
+      expect(findByLabel(screen, 'Supprimer Migration Cloud AWS')?.tagName).toBe('BUTTON');
     });
 
-    it('OPP-01 shows "—" when the company or the contact is missing', () => {
+    it('OPP-01 shows "—" when the company or the contact is missing', async () => {
       // Préparer : une seule opportunité, sans client (entreprise_id à null) et avec un contact introuvable (contact_id à 99).
+      fakeOpportunityApi.getAll.mockReturnValue(of([createOpportunity({ entreprise_id: null, contact_id: 99 })]));
+
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : dans sa ligne, les cases Client et Contact valent « — ».
+      expect(readRows(screen)[0].slice(3, 5)).toEqual(['—', '—']);
     });
 
-    it('OPP-01 links "Modifier" to the edit page of the opportunity', () => {
+    it('OPP-01 links "Modifier" to the edit page of the opportunity', async () => {
       // Préparer : rien à changer.
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : le lien « Modifier Migration Cloud AWS » a l'adresse /opportunities/1/edit.
+      expect(findByLabel(screen, 'Modifier Migration Cloud AWS')?.getAttribute('href')).toBe('/opportunities/1/edit');
     });
 
-    it('OPP-01 shows "Aucune opportunité pour le moment." instead of the table when there is no opportunity', () => {
+    it('OPP-01 shows "Aucune opportunité pour le moment." instead of the table when there is no opportunity', async () => {
       // Préparer : la fausse API des opportunités répond avec une liste vide.
+      fakeOpportunityApi.getAll.mockReturnValue(of([]));
+
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : le message « Aucune opportunité pour le moment. » est affiché, et il n'y a aucun tableau.
+      expect(screen.textContent).toContain('Aucune opportunité pour le moment.');
+      expect(screen.querySelector('table')).toBeNull();
     });
 
     it.each([
       { case: 'while loading', answer: 'pending' },
       { case: 'when the opportunities cannot be loaded', answer: 'error' },
-    ])('OPP-01 hides the table $case', () => {
+    ])('OPP-01 hides the table $case', async ({ answer }) => {
       // Préparer : la fausse API des opportunités ne répond pas (un Subject), ou échoue (throwError), selon le cas.
+      fakeOpportunityApi.getAll.mockReturnValue(
+        answer === 'pending' ? new Subject<Opportunity[]>() : throwError(() => new Error('API indisponible')),
+      );
+
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : il n'y a ni tableau, ni message de liste vide.
+      expect(screen.querySelector('table')).toBeNull();
+      expect(screen.textContent).not.toContain('Aucune opportunité pour le moment.');
     });
   });
 });

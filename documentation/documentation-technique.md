@@ -406,7 +406,7 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
-| `features/opportunities/page-opportunity-list-component.spec.ts` | titre et lien vers la création, résumé au singulier et au pluriel avec le total en euros, chargement et erreur sans résumé ; une carte par statut avec son nombre, son montant et sa part, « Gagné » accentué, cartes masquées pendant le chargement et après une erreur (OPP-01, COM-01, COM-02) |
+| `features/opportunities/page-opportunity-list-component.spec.ts` | titre et lien vers la création, résumé au singulier et au pluriel avec le total en euros, chargement et erreur sans résumé ; une carte par statut avec son nombre, son montant et sa part, « Gagné » accentué, cartes masquées pendant le chargement et après une erreur ; une ligne par opportunité avec ses boutons, « — » pour un nom absent, lien « Modifier » vers la modification, message de liste vide, tableau masqué pendant le chargement et après une erreur (OPP-01, COM-01, COM-02) |
 | `features/opportunities/status-label-pipe.spec.ts` | texte affiché de chaque statut, « Gagné » pour `Gagne` (COM-01) |
 | `features/opportunities/opportunities-store.spec.ts` | chargement des trois listes, état de chargement, message si les opportunités ne se chargent pas, lignes avec « — » si les clients ou les contacts ne se chargent pas, nouveau chargement après une erreur (OPP-01) |
 | `features/opportunities/format-rows-util.spec.ts` | noms du client et du contact, « — » pour un nom absent ou introuvable, listes de noms vides, aucune opportunité (OPP-01) |
@@ -734,4 +734,4 @@ L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le ti
 | 30 | `@ngrx/signals` et `@ngrx/operators`, `OpportunitiesStore` fourni par les routes de la feature, et ses tests | voir l'historique Git, messages `Step 30: …` |
 | 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, ses tests et le test E2E AUTH-06 | voir l'historique Git, messages `Step 31: …` |
 | 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel`, et leurs tests | voir l'historique Git, messages `Step 32: …` |
-| 33 | Tableau des opportunités et message de liste vide : la page de liste est complète | voir l'historique Git, messages `Step 33: …` |
+| 33 | Tableau des opportunités et message de liste vide, et leurs tests : la page de liste est complète | voir l'historique Git, messages `Step 33: …` |
