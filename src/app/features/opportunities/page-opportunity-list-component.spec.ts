@@ -54,6 +54,8 @@ describe('PageOpportunityListComponent', () => {
   });
 
   // Quatre opportunités : 85 000, 120 000, 35 000 et 20 000, soit 260 000 au total.
+  // 1. Donner un statut à chacune : Prospect pour 85 000, En cours pour 120 000 et 35 000, Gagne pour 20 000. Aucune n'est Perdu.
+  //    Les montants ne changent pas : le résumé reste « 4 opportunités · 260 000 € ».
   function createFourOpportunities(): Opportunity[] {
     return [
       createOpportunity({ id: 1, montant: 85000 }),
@@ -139,6 +141,39 @@ describe('PageOpportunityListComponent', () => {
       // Vérifier : le lien « Nouvelle opportunité » est affiché, et aucun résumé.
       expect(getNewOpportunityLink(screen)).toBeDefined();
       expect(getSummary(screen)).toBeNull();
+    });
+  });
+
+  describe('status cards', () => {
+    // 2. Fonction d'aide : retrouver une carte par le texte de son titre h2, puis lire son nombre, son montant
+    //    (avec normalizeSpaces) et sa part (aria-valuenow de l'élément de rôle progressbar). Renvoyer ces trois valeurs.
+
+    it('OPP-01 shows one card per status with its count and total', () => {
+      // Préparer : rien à changer, les quatre opportunités par défaut.
+      // Agir : ouvrir la page.
+      // Vérifier : les titres des cartes sont, dans l'ordre, Prospect, En cours, Gagné et Perdu.
+      // Vérifier : Prospect 1 et « 85 000 € », En cours 2 et « 155 000 € », Gagné 1 et « 20 000 € », Perdu 0 et « 0 € ».
+    });
+
+    it('COM-01 shows "Gagné" with an accent', () => {
+      // Préparer : rien à changer, une des quatre opportunités a le statut Gagne, sans accent.
+      // Agir : ouvrir la page.
+      // Vérifier : une carte a le titre « Gagné », avec accent, et son nombre vaut 1.
+    });
+
+    it('OPP-01 sizes each bar with the share of its status', () => {
+      // Préparer : rien à changer.
+      // Agir : ouvrir la page.
+      // Vérifier : la part vaut 25 pour Prospect, 50 pour En cours, 25 pour Gagné et 0 pour Perdu.
+    });
+
+    it.each([
+      { case: 'while loading', answer: 'pending' },
+      { case: 'when the opportunities cannot be loaded', answer: 'error' },
+    ])('OPP-01 hides the cards $case', () => {
+      // Préparer : la fausse API des opportunités ne répond pas (un Subject), ou échoue (throwError), selon le cas.
+      // Agir : ouvrir la page.
+      // Vérifier : aucune carte : aucun élément de rôle progressbar.
     });
   });
 });
