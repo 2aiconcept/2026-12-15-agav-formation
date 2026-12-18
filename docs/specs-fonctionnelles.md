@@ -108,25 +108,28 @@ Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et
 **OPP-02 Création.**
 - Le bouton « Nouvelle opportunité » ouvre le formulaire, avec un lien « Retour à la liste ».
 - Les champs sont :
-  - titre, obligatoire ;
+  - titre, obligatoire : vide, il affiche « Ce champ est obligatoire. » ;
   - description ;
-  - montant, un nombre positif ou nul ;
+  - montant, un nombre positif ou nul : vide, il vaut 0 € ; négatif, il affiche « Le montant doit être positif ou nul. » ;
   - statut, « Prospect » par défaut ;
   - client ;
   - contact.
 - Le client se choisit parmi les entreprises.
 - Tant qu'aucun client n'est choisi, le contact est désactivé et affiche le texte « Choisissez d'abord un client ». Ensuite, il ne propose que les contacts de ce client. Changer de client vide le contact.
+- Sous le client, un texte d'aide affiche « La liste des contacts s'affiche après le choix du client. » tant qu'aucun client n'est choisi, puis « Seuls les contacts de ce client sont proposés. ».
+- Le formulaire se termine par les boutons « Annuler » et « Enregistrer ».
 - À côté du formulaire, un encadré « À savoir » donne des conseils de saisie.
 - Dès qu'un champ est rempli, le bandeau « Saisie en cours, non enregistrée » s'affiche.
 - Après « Enregistrer », l'utilisateur revient sur la liste : la nouvelle opportunité y figure et les totaux sont à jour.
-- En cas d'échec, un message d'erreur s'affiche et la saisie est conservée.
+- En cas d'échec, le message « L'enregistrement a échoué. » s'affiche et la saisie est conservée.
 
 **OPP-03 Modification.**
 - Le bouton « Modifier » ouvre le même formulaire, prérempli avec l'opportunité, client et contact compris.
 - À côté du formulaire, un récapitulatif (client, contact, statut, montant) se met à jour en direct pendant la saisie.
 - Dès qu'une valeur diffère de l'opportunité enregistrée, le bandeau « Modifications non enregistrées » s'affiche.
 - Après « Enregistrer », l'utilisateur revient sur la liste, qui affiche les nouvelles valeurs.
-- En cas d'échec, un message d'erreur s'affiche et la saisie est conservée.
+- Si l'opportunité ne peut pas être chargée, parce qu'elle n'existe plus ou que l'API ne répond pas, le message « Impossible de charger l'opportunité. » s'affiche à la place du formulaire, avec le lien « Retour à la liste ».
+- En cas d'échec, le message « L'enregistrement a échoué. » s'affiche et la saisie est conservée.
 
 **OPP-04 Suppression.**
 - Le bouton « Supprimer » ouvre une boîte de dialogue qui affiche « Supprimer l'opportunité ? », le titre de l'opportunité, et les boutons « Annuler » et « Supprimer » (en rouge).

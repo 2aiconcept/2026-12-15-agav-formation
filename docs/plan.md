@@ -46,4 +46,13 @@ Les composants de la liste n'ont pas de spec dédiée (`docs/TESTING.md`) : le t
 32. [x] `card-status-stats` : les quatre cartes, `STATUS_CLASSES` et pipe `statusLabel` (OPP-01, COM-01).
 33. [x] `table-opportunities` : le tableau, « — » pour un nom absent, message quand la liste est vide (OPP-01). Les boutons « Modifier » et « Supprimer » sont affichés, sans action.
 
-La suite (suppression, création, modification, sortie d'un formulaire) sera planifiée à la fin de l'étape 33.
+34. [ ] `ConfirmDialogService` et `confirm-dialog` dans `shared/` : `<dialog>` natif ouvert avec `showModal()`, `confirm()` qui renvoie une `Promise<boolean>`, placé une fois dans `app-component.html`. Dans les tests Vitest, `showModal()` est simulé dans `test-setup.ts`, car jsdom ne le fournit pas.
+35. [ ] Suppression depuis la liste : output `remove` du tableau, `confirm()` avec les textes d'OPP-04, `store.remove()` en `rxMethod` avec `concatMap`, message « La suppression a échoué. ». Fixtures E2E `api` et `opportunity`, avec `E2E_API_URL` (OPP-04). `E2E : OPP-04`.
+36. [ ] Page de création : `layout-2` dans `core/layout/`, `top-section-return` dans `shared/` avec « Retour à la liste », encadré « À savoir » (OPP-02, COM-03).
+37. [ ] `form-opportunity` : titre, description, montant et statut en Signal Forms, validations, boutons « Annuler » et « Enregistrer », outputs `save` et `cancel` (OPP-02).
+38. [ ] Listes Client et Contact dépendantes : `linkedSignal`, `computed` des contacts du client, `[ngValue]`, textes d'aide (OPP-02).
+39. [ ] Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. » (OPP-02). `E2E : OPP-02`.
+40. [ ] Page de modification : `rxResource` sur `getById`, formulaire prérempli, `store.update()`, retour à la liste, message « Impossible de charger l'opportunité. » (OPP-03).
+41. [ ] Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]` (OPP-03). `E2E : OPP-03`.
+42. [ ] Bandeau « Saisie en cours, non enregistrée » et « Modifications non enregistrées », avec `dirty()` des Signal Forms (OPP-02, OPP-03).
+43. [ ] `unsavedChangesGuard` sur la création et la modification, avec la boîte de dialogue de l'étape 34 (OPP-05). `E2E : OPP-05`.
