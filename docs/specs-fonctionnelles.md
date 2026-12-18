@@ -87,6 +87,10 @@ Note d'implémentation : le token et l'utilisateur sont enregistrés dans le `lo
 
 Note d'implémentation : la déconnexion efface le token et l'utilisateur du `localStorage`.
 
+**AUTH-06 Session expirée.** Si l'API refuse la session, l'utilisateur est déconnecté et arrive sur la page de connexion.
+
+Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et `403` pour un token invalide. Les deux sont traités de la même façon, sauf pour la connexion et l'inscription, où un `401` signifie des identifiants incorrects (AUTH-02).
+
 ## Opportunités
 
 **OPP-01 Liste des opportunités.**

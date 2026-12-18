@@ -20,7 +20,7 @@ Si la spec ne précise pas le résultat attendu d'un parcours, ne l'invente pas 
 
 ### Parcours attendus pour le Mini CRM
 
-Environ 9 tests, exécutés en 1 à 2 minutes. Le parcours de connexion vérifie les deux cas, identifiants valides et identifiants invalides. Le parcours de suppression vérifie les deux issues, confirmée et annulée.
+Environ 10 tests, exécutés en 1 à 2 minutes. Le parcours de connexion vérifie les deux cas, identifiants valides et identifiants invalides. Le parcours de suppression vérifie les deux issues, confirmée et annulée.
 
 | Parcours | Règles | Résultat à vérifier |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ Environ 9 tests, exécutés en 1 à 2 minutes. Le parcours de connexion vérifie
 | Suppression | OPP-04 | Confirmée : l'opportunité disparaît. Annulée : elle reste |
 | Sortie d'un formulaire modifié | OPP-05 | La boîte de dialogue « Quitter sans enregistrer ? » s'ouvre. « Rester sur la page » garde la saisie |
 | Déconnexion | AUTH-05 | Retour à la connexion, la liste n'est plus accessible |
+| Session expirée | AUTH-06 | L'API refuse le token (réponse simulée avec `page.route()`, cas d'erreur autorisé) : retour à la connexion |
 
 ## Structure du code
 

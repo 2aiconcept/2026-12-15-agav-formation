@@ -429,7 +429,7 @@ Le plan se complète avec le formateur, au fil de la formation.
 - Propose les étapes suivantes quand le formateur le demande. Ne les ajoute dans `docs/plan.md` qu'après sa validation.
 - Une étape est petite : une brique cohérente (un service, une page, un guard…), réalisable et compréhensible en une séance courte.
 - Ordonne les étapes selon les dépendances : on ne code pas un écran avant les services et les routes dont il a besoin.
-- Ajoute la mention `E2E : <règle>` aux étapes qui terminent un parcours de `docs/E2E-TESTING.md`, ou à l'étape dédiée qui regroupe les tests E2E d'une partie. Chacun des 9 parcours doit apparaître sur une étape, et une seule.
+- Ajoute la mention `E2E : <règle>` aux étapes qui terminent un parcours de `docs/E2E-TESTING.md`, ou à l'étape dédiée qui regroupe les tests E2E d'une partie. Chacun des 10 parcours doit apparaître sur une étape, et une seule.
 
 ## Documentation technique (`documentation/`)
 

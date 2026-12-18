@@ -228,7 +228,7 @@ Ces conventions s'ajoutent à celles du CLI Angular, qui restent valables.
 | `SessionService` (`@Service()`) | Signals `token` et `user`, `computed` `isLoggedIn`. `start(token, user)` enregistre la session, `logout()` l'efface. Au démarrage, il relit la session dans le `localStorage` (AUTH-04). |
 | `localStorage` | Clés `mini-crm.token` et `mini-crm.user` (JSON). Écrites par `start()`, effacées par `logout()`. Seul `SessionService` y accède. |
 | `auth-model.ts` | `RegisterInput`, `LoginInput`, `AuthResponse`, `UserProfile` |
-| `authInterceptor` | Ajoute `Authorization: Bearer <token>` aux requêtes vers `environment.apiUrl` quand un token existe. Il est enregistré avec `provideHttpClient(withInterceptors([authInterceptor]))`. |
+| `authInterceptor` | Ajoute `Authorization: Bearer <token>` aux requêtes vers `environment.apiUrl` quand un token existe. Sur une réponse `401` ou `403`, sauf pour `/auth/login` et `/auth/register`, appelle `session.logout()` et navigue vers `/login` (AUTH-06), puis laisse passer l'erreur. Il est enregistré avec `provideHttpClient(withInterceptors([authInterceptor]))`. |
 | `authGuard` | `CanActivateFn`. Non connecté → `UrlTree` vers `/login`. |
 | `guestGuard` | `CanActivateFn`. Connecté → `UrlTree` vers `/opportunities`. Posé une seule fois, sur la route parente de `/login` et `/register`. |
 
