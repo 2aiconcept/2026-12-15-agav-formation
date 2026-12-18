@@ -457,8 +457,11 @@ Les tests E2E suivent le parcours d'un utilisateur dans un vrai navigateur, avec
 | AUTH-03 | visiteur renvoyé vers la connexion, utilisateur connecté renvoyé vers la liste |
 | AUTH-04 | session et page conservées après un rechargement |
 | AUTH-05 | déconnexion, puis liste inaccessible |
+| AUTH-06 | session refusée par l'API, simulée avec `page.route()` : retour à la connexion, puis liste inaccessible |
 
 Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que l'API ne permet pas de supprimer. Pour lancer les autres tests sans en créer : `npx playwright test --grep-invert AUTH-01`.
+
+**Simuler une erreur de l'API.** `page.route()` remplace la réponse d'une seule adresse, par exemple un `401` sur `/api/opportunites`, et `page.unroute()` retire la simulation. Elle est réservée aux cas d'erreur : les parcours nominaux utilisent la vraie API.
 
 **Session partagée.** Le projet `setup` (`e2e/auth.setup.ts`) se connecte une fois et enregistre le `localStorage` dans `playwright/.auth/user.json`. Les autres tests démarrent avec cette session. Un test de visiteur la remplace par un état vide, avec `test.use({ storageState: VISITOR })`.
 
@@ -716,4 +719,4 @@ L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le ti
 | 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts, leurs tests et les fabriques | voir l'historique Git, messages `Step 28: …` |
 | 29 | Modèles d'affichage, `formatRows()` et `computeStats()`, et leurs tests | voir l'historique Git, messages `Step 29: …` |
 | 30 | `@ngrx/signals` et `@ngrx/operators`, `OpportunitiesStore` fourni par les routes de la feature, et ses tests | voir l'historique Git, messages `Step 30: …` |
-| 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, et ses tests | voir l'historique Git, messages `Step 31: …` |
+| 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, ses tests et le test E2E AUTH-06 | voir l'historique Git, messages `Step 31: …` |

@@ -113,12 +113,24 @@ test.describe('log out', () => {
 });
 
 test.describe('expired session', () => {
-  test('AUTH-06 logs out when the API refuses the session', () => {
+  test('AUTH-06 logs out when the API refuses the session', async ({ page, listPage, loginPage }) => {
     // Préparer : le test démarre connecté. Avec page.route(), la requête vers /api/opportunites reçoit une réponse 401,
     //            comme avec un token expiré. Les autres requêtes vont vers la vraie API.
+    await page.route('**/api/opportunites', (route) => route.fulfill({ status: 401 }));
+
     // Agir : ouvrir la liste des opportunités.
+    await listPage.open();
+
     // Vérifier : le titre de la connexion s'affiche, à l'adresse /login.
+    await expect(loginPage.title).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+
     // Agir : retirer la simulation avec page.unroute(), puis rouvrir la liste.
+    await page.unroute('**/api/opportunites');
+    await listPage.open();
+
     // Vérifier : c'est encore la connexion qui s'affiche, à l'adresse /login : la session a bien été effacée.
+    await expect(loginPage.title).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
   });
 });
