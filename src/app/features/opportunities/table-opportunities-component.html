@@ -14,6 +14,8 @@
       </thead>
       <tbody>
         <!-- Une ligne par opportunité : celle-ci sera répétée -->
+        <!-- 1. @for sur rows(), avec track row.id, autour de cette ligne.
+             Interpolations de row.title, row.description, row.company et row.contact, à la place des textes d'exemple. -->
         <tr>
           <!-- Titre et description : le titre sert d'en-tête à la ligne -->
           <th scope="row" class="fw-normal">
@@ -21,13 +23,19 @@
             <div class="small text-secondary">Migration de l'infrastructure on-premise vers AWS</div>
           </th>
           <!-- Pastille de statut, aux couleurs du statut (COM-01) -->
+          <!-- 2. Liaison [class] avec statusClasses[row.status], à la place de bg-warning-subtle et text-warning-emphasis.
+               Interpolation de row.status avec le pipe statusLabel, à la place de En cours. -->
           <td><span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">En cours</span></td>
           <!-- Montant en euros (COM-02) -->
+          <!-- 3. Interpolation de row.amount avec le pipe currency:'EUR':'symbol':'1.0-0'. -->
           <td class="text-end fw-semibold text-nowrap">120 000 €</td>
           <!-- Client et contact : « — » quand le nom est absent -->
           <td>TechVision</td>
           <td>Marie Dupont</td>
           <!-- Boutons : des icônes, avec un nom lu par les lecteurs d'écran qui contient le titre de l'opportunité -->
+          <!-- 4. Lien Modifier : [routerLink] avec le tableau [row.id, 'edit'], à la place du href. Relatif à la page : /opportunities/1/edit.
+               Pour les deux boutons : le titre de la ligne dans aria-label, par interpolation. Composants app-icon, avec name edit et delete.
+               Supprimer n'a pas encore d'action : elle viendra avec la suppression (OPP-04). -->
           <td class="text-end text-nowrap">
             <a class="btn btn-sm btn-link text-secondary" href="#" aria-label="Modifier Migration Cloud AWS">
               <!-- Emplacement de l'icône « edit » (composant IconComponent) -->

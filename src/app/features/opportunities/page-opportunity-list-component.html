@@ -34,6 +34,8 @@
   <app-card-status-stats [stats]="store.stats()" />
 
   <!-- Emplacement du tableau des opportunités (composant TableOpportunitiesComponent), quand la liste n'est pas vide -->
+  <!-- 8. @if sur store.rows().length : app-table-opportunities, avec [rows] lié à store.rows(), à la place de ce commentaire.
+       @else : le message ci-dessous, qui remplace le tableau quand la liste est vide. -->
 
   <!-- Affiché à la place du tableau, quand il n'y a aucune opportunité -->
   <div class="card card-body text-center text-secondary py-5">Aucune opportunité pour le moment.</div>

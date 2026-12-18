@@ -4,6 +4,7 @@
 // 4. Importer CurrencyPipe depuis @angular/common, et le déclarer dans imports.
 // 5. Importer RouterLink depuis @angular/router et IconComponent depuis shared, et les déclarer dans imports.
 // 7. Importer CardStatusStatsComponent, et le déclarer dans imports.
+// 8. Importer TableOpportunitiesComponent, et le déclarer dans imports.
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
