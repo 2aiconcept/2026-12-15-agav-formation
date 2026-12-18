@@ -58,10 +58,10 @@ describe('PageOpportunityListComponent', () => {
   //    Les montants ne changent pas : le résumé reste « 4 opportunités · 260 000 € ».
   function createFourOpportunities(): Opportunity[] {
     return [
-      createOpportunity({ id: 1, montant: 85000 }),
-      createOpportunity({ id: 2, montant: 120000 }),
-      createOpportunity({ id: 3, montant: 35000 }),
-      createOpportunity({ id: 4, montant: 20000 }),
+      createOpportunity({ id: 1, statut: 'Prospect', montant: 85000 }),
+      createOpportunity({ id: 2, statut: 'En cours', montant: 120000 }),
+      createOpportunity({ id: 3, statut: 'En cours', montant: 35000 }),
+      createOpportunity({ id: 4, statut: 'Gagne', montant: 20000 }),
     ];
   }
 
@@ -147,33 +147,70 @@ describe('PageOpportunityListComponent', () => {
   describe('status cards', () => {
     // 2. Fonction d'aide : retrouver une carte par le texte de son titre h2, puis lire son nombre, son montant
     //    (avec normalizeSpaces) et sa part (aria-valuenow de l'élément de rôle progressbar). Renvoyer ces trois valeurs.
+    function readCard(screen: HTMLElement, title: string): { count: number; total: string; share: string | null } {
+      const heading = Array.from(screen.querySelectorAll('h2')).find((element) => element.textContent?.trim() === title);
+      const card = heading?.parentElement?.parentElement as HTMLElement;
+      return {
+        count: Number.parseInt(heading?.nextElementSibling?.textContent ?? '', 10),
+        total: normalizeSpaces(card.querySelector('p')?.textContent ?? ''),
+        share: card.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow') ?? null,
+      };
+    }
 
-    it('OPP-01 shows one card per status with its count and total', () => {
+    function readCardTitles(screen: HTMLElement): string[] {
+      return Array.from(screen.querySelectorAll('h2')).map((heading) => heading.textContent?.trim() ?? '');
+    }
+
+    it('OPP-01 shows one card per status with its count and total', async () => {
       // Préparer : rien à changer, les quatre opportunités par défaut.
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : les titres des cartes sont, dans l'ordre, Prospect, En cours, Gagné et Perdu.
+      expect(readCardTitles(screen)).toEqual(['Prospect', 'En cours', 'Gagné', 'Perdu']);
       // Vérifier : Prospect 1 et « 85 000 € », En cours 2 et « 155 000 € », Gagné 1 et « 20 000 € », Perdu 0 et « 0 € ».
+      expect(readCard(screen, 'Prospect')).toMatchObject({ count: 1, total: '85 000 €' });
+      expect(readCard(screen, 'En cours')).toMatchObject({ count: 2, total: '155 000 €' });
+      expect(readCard(screen, 'Gagné')).toMatchObject({ count: 1, total: '20 000 €' });
+      expect(readCard(screen, 'Perdu')).toMatchObject({ count: 0, total: '0 €' });
     });
 
-    it('COM-01 shows "Gagné" with an accent', () => {
+    it('COM-01 shows "Gagné" with an accent', async () => {
       // Préparer : rien à changer, une des quatre opportunités a le statut Gagne, sans accent.
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : une carte a le titre « Gagné », avec accent, et son nombre vaut 1.
+      expect(readCardTitles(screen)).toContain('Gagné');
+      expect(readCard(screen, 'Gagné').count).toBe(1);
     });
 
-    it('OPP-01 sizes each bar with the share of its status', () => {
+    it('OPP-01 sizes each bar with the share of its status', async () => {
       // Préparer : rien à changer.
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : la part vaut 25 pour Prospect, 50 pour En cours, 25 pour Gagné et 0 pour Perdu.
+      expect(readCard(screen, 'Prospect').share).toBe('25');
+      expect(readCard(screen, 'En cours').share).toBe('50');
+      expect(readCard(screen, 'Gagné').share).toBe('25');
+      expect(readCard(screen, 'Perdu').share).toBe('0');
     });
 
     it.each([
       { case: 'while loading', answer: 'pending' },
       { case: 'when the opportunities cannot be loaded', answer: 'error' },
-    ])('OPP-01 hides the cards $case', () => {
+    ])('OPP-01 hides the cards $case', async ({ answer }) => {
       // Préparer : la fausse API des opportunités ne répond pas (un Subject), ou échoue (throwError), selon le cas.
+      fakeOpportunityApi.getAll.mockReturnValue(
+        answer === 'pending' ? new Subject<Opportunity[]>() : throwError(() => new Error('API indisponible')),
+      );
+
       // Agir : ouvrir la page.
+      const screen = await openPage();
+
       // Vérifier : aucune carte : aucun élément de rôle progressbar.
+      expect(screen.querySelectorAll('[role="progressbar"]')).toHaveLength(0);
     });
   });
 });

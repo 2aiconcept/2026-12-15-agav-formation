@@ -139,7 +139,7 @@ src/
     │       ├── page-opportunity-list-component.ts, .html, .css     liste : en-tête, cartes, chargement et erreur
     │       ├── card-status-stats-component.ts, .html, .css         les quatre cartes par statut
     │       ├── status-classes-util.ts                      classes Bootstrap de chaque statut
-    │       ├── status-label-pipe.ts                        pipe statusLabel : « Gagne » affiché « Gagné »
+    │       ├── status-label-pipe.ts, .spec.ts              pipe statusLabel : « Gagne » affiché « Gagné », et ses tests
     │       ├── page-opportunity-list-component.spec.ts             ses tests
     │       ├── page-opportunity-create-component.ts, .html, .css   création
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
@@ -405,7 +405,8 @@ Aucun seuil de couverture n'est encore configuré.
 | --- | --- |
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
-| `features/opportunities/page-opportunity-list-component.spec.ts` | titre et lien vers la création, résumé au singulier et au pluriel avec le total en euros, chargement et erreur sans résumé (OPP-01, COM-02) |
+| `features/opportunities/page-opportunity-list-component.spec.ts` | titre et lien vers la création, résumé au singulier et au pluriel avec le total en euros, chargement et erreur sans résumé ; une carte par statut avec son nombre, son montant et sa part, « Gagné » accentué, cartes masquées pendant le chargement et après une erreur (OPP-01, COM-01, COM-02) |
+| `features/opportunities/status-label-pipe.spec.ts` | texte affiché de chaque statut, « Gagné » pour `Gagne` (COM-01) |
 | `features/opportunities/opportunities-store.spec.ts` | chargement des trois listes, état de chargement, message si les opportunités ne se chargent pas, lignes avec « — » si les clients ou les contacts ne se chargent pas, nouveau chargement après une erreur (OPP-01) |
 | `features/opportunities/format-rows-util.spec.ts` | noms du client et du contact, « — » pour un nom absent ou introuvable, listes de noms vides, aucune opportunité (OPP-01) |
 | `features/opportunities/compute-stats-util.spec.ts` | nombre et montant, au total et par statut, part de chaque statut non arrondie, quatre statuts à zéro sans opportunité (OPP-01) |
@@ -729,4 +730,4 @@ L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le ti
 | 29 | Modèles d'affichage, `formatRows()` et `computeStats()`, et leurs tests | voir l'historique Git, messages `Step 29: …` |
 | 30 | `@ngrx/signals` et `@ngrx/operators`, `OpportunitiesStore` fourni par les routes de la feature, et ses tests | voir l'historique Git, messages `Step 30: …` |
 | 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, ses tests et le test E2E AUTH-06 | voir l'historique Git, messages `Step 31: …` |
-| 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel` | voir l'historique Git, messages `Step 32: …` |
+| 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel`, et leurs tests | voir l'historique Git, messages `Step 32: …` |
