@@ -3,9 +3,13 @@ import { Routes } from '@angular/router';
 import { PageOpportunityCreateComponent } from './page-opportunity-create-component';
 import { PageOpportunityEditComponent } from './page-opportunity-edit-component';
 import { PageOpportunityListComponent } from './page-opportunity-list-component';
+// 5. Importer OpportunitiesStore.
 
 // OPPORTUNITIES_ROUTES : les chemins sont relatifs à 'opportunities', le segment que déclarera app.routes.ts.
 const OPPORTUNITIES_ROUTES: Routes = [
+  // 5. Entourer les trois routes d'une route parente : path vide, providers avec OpportunitiesStore, et children qui reçoit les trois routes.
+  //    Le store est créé à la première page de la feature qui l'injecte, et partagé par les trois : la même instance, les mêmes données.
+  //    Il disparaît quand on quitte la feature. Pas de providedIn: 'root' : il n'existe que là où il sert.
   // 2. Route de la liste : path vide, donc l'URL /opportunities elle-même.
   { path: '', component: PageOpportunityListComponent },
 

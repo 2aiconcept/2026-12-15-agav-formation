@@ -14,7 +14,8 @@ Fichiers liés :
 | Outil | Paquet npm | Version | Usage |
 | --- | --- | --- | --- |
 | Angular | `@angular/core`, `@angular/cli`, `@angular/build` | 22 | Standalone, zoneless |
-| NgRx Signals | `@ngrx/signals` | compatible Angular 22 | `signalStore`, `rxMethod`, `tapResponse` |
+| NgRx Signals | `@ngrx/signals` | compatible Angular 22 | `signalStore`, `rxMethod` |
+| NgRx Operators | `@ngrx/operators` | même version que `@ngrx/signals` | `tapResponse` |
 | RxJS | `rxjs` | fournie avec Angular | Appels HTTP et `rxMethod` uniquement |
 | Vitest | `vitest` | 5 | Lancé par `ng test` (`@angular/build:unit-test`) |
 | Playwright | `@playwright/test` | 1.65 | Tests E2E, dans `e2e/` |
