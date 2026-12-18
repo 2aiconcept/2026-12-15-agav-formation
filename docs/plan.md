@@ -42,7 +42,7 @@ Les composants de la liste n'ont pas de spec dédiée (`docs/TESTING.md`) : le t
 28. [x] `data-access/` : modèles et services API des opportunités, des clients et des contacts.
 29. [x] `opportunities-view-model.ts`, `format-rows-util.ts` et `compute-stats-util.ts` (OPP-01).
 30. [x] `@ngrx/signals` et `OpportunitiesStore` : état, `rows` et `stats` en `computed`, `load()` avec `forkJoin`, fourni par la route de la feature (OPP-01).
-31. [ ] Page liste, partie haute : `top-section-title` dans `shared/`, titre, résumé « N opportunités · total » et bouton « Nouvelle opportunité », locale `fr-FR`, états chargement et erreur (OPP-01, COM-02). `E2E : AUTH-06`, la session refusée par l'API au chargement de la liste.
+31. [x] Page liste, partie haute : `top-section-title` dans `shared/`, titre, résumé « N opportunités · total » et bouton « Nouvelle opportunité », locale `fr-FR`, états chargement et erreur (OPP-01, COM-02). `E2E : AUTH-06`, la session refusée par l'API au chargement de la liste.
 32. [ ] `card-status-stats` : les quatre cartes, `STATUS_CLASSES` et pipe `statusLabel` (OPP-01, COM-01).
 33. [ ] `table-opportunities` : le tableau, « — » pour un nom absent, message quand la liste est vide (OPP-01). Les boutons « Modifier » et « Supprimer » sont affichés, sans action.
 

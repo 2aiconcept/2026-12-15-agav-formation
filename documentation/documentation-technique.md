@@ -134,12 +134,13 @@ src/
     │       ├── opportunities-view-model.ts                 types d'affichage : lignes et statistiques
     │       ├── format-rows-util.ts, .spec.ts               lignes du tableau, avec les noms, et ses tests
     │       ├── compute-stats-util.ts, .spec.ts             nombre et montant, au total et par statut, et ses tests
-    │       ├── page-opportunity-list-component.ts, .html, .css     liste
+    │       ├── page-opportunity-list-component.ts, .html, .css     liste : en-tête, chargement et erreur
     │       ├── page-opportunity-create-component.ts, .html, .css   création
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
-        └── icons-names.ts
+        ├── icons-names.ts
+        └── top-section-title-component.ts, .html, .css     en-tête d'une page : titre, sous-titre et actions
 ```
 
 Le code de l'application est réparti en quatre zones, avec des imports qui ne vont que dans un sens. Pour l'instant, la zone `data-access/` n'existe pas encore.
@@ -283,6 +284,8 @@ Règles de mise en forme du projet :
 - on utilise les classes de Bootstrap (`btn`, `card`, `row`, `col-lg-6`…) plutôt que du CSS écrit à la main ;
 - les couleurs se règlent par les variables CSS de Bootstrap (`--bs-*`), dans `src/theme.css`, chargé en dernier pour passer après Bootstrap. Ce fichier redéfinit aussi les variables propres aux boutons (`--bs-btn-*`), que `--bs-primary` ne suffit pas à recolorer, le fond blanc des cartes et des champs, et les couleurs des onglets (`nav-pills`) ;
 - les fichiers `.css` des composants restent vides, sauf besoin précis.
+
+**Langue et montants (COM-02).** `app.config.ts` enregistre les règles du français avec `registerLocaleData(localeFr)`, et fournit `LOCALE_ID` avec la valeur `fr-FR`. Le pipe `currency` affiche ainsi `currency: 'EUR' : 'symbol' : '1.0-0'` sous la forme « 260 000 € », avec des espaces insécables. Dans un test, un montant se compare donc avec une expression régulière, ou après `normalizeSpaces()`.
 
 ## 6. Icônes : `IconComponent`
 
@@ -665,6 +668,17 @@ L'état ne contient que les données brutes de l'API : `rows` et `stats` se reca
 
 Le store est fourni par la route parente de `opportunities.routes.ts`, avec `providers: [OpportunitiesStore]`. La liste, la création et la modification partagent donc la même instance. Il est créé quand une page l'injecte pour la première fois, et chargé avec la feature, en lazy loading.
 
+**La page de liste.** `PageOpportunityListComponent` injecte `OpportunitiesStore`, ce qui crée le store et lance le chargement. Elle affiche :
+
+| Élément | Quand |
+| --- | --- |
+| l'en-tête « Opportunités » et le bouton « Nouvelle opportunité » | toujours |
+| le résumé, « 4 opportunités · 260 000 € » | une fois les opportunités chargées ; « opportunité » est au singulier pour 0 et 1 |
+| l'indicateur de chargement | pendant le chargement |
+| « Impossible de charger les opportunités. » | si les opportunités ne peuvent pas être chargées |
+
+L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le titre par son input `title`, et la page y projette son sous-titre et ses actions, marqués par les attributs `subtitle` et `actions`. Ce composant ne connaît rien des opportunités, et peut servir à toute page.
+
 ## 13. Journal des étapes
 
 | Étape | Contenu | Commit |
@@ -696,3 +710,4 @@ Le store est fourni par la route parente de `opportunities.routes.ts`, avec `pro
 | 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts, leurs tests et les fabriques | voir l'historique Git, messages `Step 28: …` |
 | 29 | Modèles d'affichage, `formatRows()` et `computeStats()`, et leurs tests | voir l'historique Git, messages `Step 29: …` |
 | 30 | `@ngrx/signals` et `@ngrx/operators`, `OpportunitiesStore` fourni par les routes de la feature, et ses tests | voir l'historique Git, messages `Step 30: …` |
+| 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française | voir l'historique Git, messages `Step 31: …` |
