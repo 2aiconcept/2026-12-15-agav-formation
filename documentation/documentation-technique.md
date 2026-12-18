@@ -136,7 +136,10 @@ src/
     │       ├── opportunities-view-model.ts                 types d'affichage : lignes et statistiques
     │       ├── format-rows-util.ts, .spec.ts               lignes du tableau, avec les noms, et ses tests
     │       ├── compute-stats-util.ts, .spec.ts             nombre et montant, au total et par statut, et ses tests
-    │       ├── page-opportunity-list-component.ts, .html, .css     liste : en-tête, chargement et erreur
+    │       ├── page-opportunity-list-component.ts, .html, .css     liste : en-tête, cartes, chargement et erreur
+    │       ├── card-status-stats-component.ts, .html, .css         les quatre cartes par statut
+    │       ├── status-classes-util.ts                      classes Bootstrap de chaque statut
+    │       ├── status-label-pipe.ts                        pipe statusLabel : « Gagne » affiché « Gagné »
     │       ├── page-opportunity-list-component.spec.ts             ses tests
     │       ├── page-opportunity-create-component.ts, .html, .css   création
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
@@ -686,6 +689,10 @@ Le store est fourni par la route parente de `opportunities.routes.ts`, avec `pro
 | l'indicateur de chargement | pendant le chargement |
 | « Impossible de charger les opportunités. » | si les opportunités ne peuvent pas être chargées |
 
+Une fois les opportunités chargées, la page affiche aussi `CardStatusStatsComponent`, qui reçoit `store.stats()` par son input `stats`. Il affiche une carte par statut, dans l'ordre de `OPPORTUNITY_STATUS` : le nom, le nombre dans une pastille, le montant total, et une barre dont la largeur est la part du statut. C'est un composant de présentation : il n'injecte rien.
+
+**Statuts à l'écran (COM-01).** `status-classes-util.ts` donne les classes Bootstrap de chaque statut : `STATUS_CLASSES` pour les pastilles (fond `-subtle`, texte `-emphasis`), `STATUS_BAR_CLASSES` pour les barres (couleur pleine). Ce sont des `Record<OpportunityStatus, string>` : un statut oublié ne compile pas. Le pipe `statusLabel` affiche le texte d'un statut ; seul `Gagne` change, en « Gagné ». La valeur de l'API n'est jamais modifiée par l'affichage.
+
 L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le titre par son input `title`, et la page y projette son sous-titre et ses actions, marqués par les attributs `subtitle` et `actions`. Ce composant ne connaît rien des opportunités, et peut servir à toute page.
 
 ## 13. Journal des étapes
@@ -720,3 +727,4 @@ L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le ti
 | 29 | Modèles d'affichage, `formatRows()` et `computeStats()`, et leurs tests | voir l'historique Git, messages `Step 29: …` |
 | 30 | `@ngrx/signals` et `@ngrx/operators`, `OpportunitiesStore` fourni par les routes de la feature, et ses tests | voir l'historique Git, messages `Step 30: …` |
 | 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, ses tests et le test E2E AUTH-06 | voir l'historique Git, messages `Step 31: …` |
+| 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel` | voir l'historique Git, messages `Step 32: …` |

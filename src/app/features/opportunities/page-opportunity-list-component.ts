@@ -9,11 +9,12 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icon-component';
 import { TopSectionTitleComponent } from '../../shared/top-section-title-component';
+import { CardStatusStatsComponent } from './card-status-stats-component';
 import { OpportunitiesStore } from './opportunities-store';
 
 // Page liste : une page intelligente. Elle lit le store et passe les données à l'affichage (OPP-01).
 @Component({
-  imports: [CurrencyPipe, IconComponent, RouterLink, TopSectionTitleComponent],
+  imports: [CardStatusStatsComponent, CurrencyPipe, IconComponent, RouterLink, TopSectionTitleComponent],
   selector: 'app-page-opportunity-list',
   styleUrl: './page-opportunity-list-component.css',
   templateUrl: './page-opportunity-list-component.html',

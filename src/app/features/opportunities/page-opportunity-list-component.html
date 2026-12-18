@@ -28,7 +28,8 @@
 } @else if (store.error()) {
   <!-- Affiché si les opportunités ne peuvent pas être chargées -->
   <div class="alert alert-danger" role="alert">{{ store.error() }}</div>
+} @else {
+  <!-- Cartes par statut, affichées seulement une fois les opportunités chargées -->
+  <!-- 7. @else au @if du bloc 6. Dedans : app-card-status-stats, avec [stats] lié à store.stats(). -->
+  <app-card-status-stats [stats]="store.stats()" />
 }
-
-<!-- Emplacement des cartes par statut (composant CardStatusStatsComponent), affichées seulement une fois les opportunités chargées -->
-<!-- 7. Ajouter un @else au @if du bloc 6, à la place de ce commentaire. Dedans : app-card-status-stats, avec [stats] lié à store.stats(). -->
