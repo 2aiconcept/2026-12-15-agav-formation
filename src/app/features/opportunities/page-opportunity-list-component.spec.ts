@@ -213,4 +213,44 @@ describe('PageOpportunityListComponent', () => {
       expect(screen.querySelectorAll('[role="progressbar"]')).toHaveLength(0);
     });
   });
+
+  describe('opportunities table', () => {
+    // 3. Fonction d'aide : lire les lignes du tableau, chacune sous forme d'un tableau de textes, une case par colonne,
+    //    lus avec normalizeSpaces(). Renvoyer un tableau vide s'il n'y a pas de tableau.
+
+    it('OPP-01 shows one row per opportunity with its details and its buttons', () => {
+      // Préparer : rien à changer, les quatre opportunités par défaut, avec le client TechVision et le contact Marie Dupont.
+      // Agir : ouvrir la page.
+      // Vérifier : le tableau a quatre lignes.
+      // Vérifier : la première ligne commence par « Migration Cloud AWS », puis « Prospect », « 85 000 € », « TechVision » et « Marie Dupont ».
+      // Vérifier : elle a un lien « Modifier Migration Cloud AWS » et un bouton « Supprimer Migration Cloud AWS », retrouvés par aria-label.
+    });
+
+    it('OPP-01 shows "—" when the company or the contact is missing', () => {
+      // Préparer : une seule opportunité, sans client (entreprise_id à null) et avec un contact introuvable (contact_id à 99).
+      // Agir : ouvrir la page.
+      // Vérifier : dans sa ligne, les cases Client et Contact valent « — ».
+    });
+
+    it('OPP-01 links "Modifier" to the edit page of the opportunity', () => {
+      // Préparer : rien à changer.
+      // Agir : ouvrir la page.
+      // Vérifier : le lien « Modifier Migration Cloud AWS » a l'adresse /opportunities/1/edit.
+    });
+
+    it('OPP-01 shows "Aucune opportunité pour le moment." instead of the table when there is no opportunity', () => {
+      // Préparer : la fausse API des opportunités répond avec une liste vide.
+      // Agir : ouvrir la page.
+      // Vérifier : le message « Aucune opportunité pour le moment. » est affiché, et il n'y a aucun tableau.
+    });
+
+    it.each([
+      { case: 'while loading', answer: 'pending' },
+      { case: 'when the opportunities cannot be loaded', answer: 'error' },
+    ])('OPP-01 hides the table $case', () => {
+      // Préparer : la fausse API des opportunités ne répond pas (un Subject), ou échoue (throwError), selon le cas.
+      // Agir : ouvrir la page.
+      // Vérifier : il n'y a ni tableau, ni message de liste vide.
+    });
+  });
 });
