@@ -1,1 +1,21 @@
-<h1>Opportunités</h1>
+<!-- Emplacement de l'en-tête de page (composant TopSectionTitleComponent), avec le titre « Opportunités ».
+     Le sous-titre et le bouton ci-dessous sont placés à l'intérieur de ce composant. -->
+
+<!-- Sous-titre : le résumé, affiché seulement une fois les opportunités chargées (OPP-01, COM-02) -->
+<p class="text-secondary mb-0">4 opportunités · 260 000 €</p>
+
+<!-- Action : le bouton « Nouvelle opportunité », toujours affiché -->
+<a class="btn btn-primary d-inline-flex align-items-center gap-2" href="#">
+  <!-- Emplacement de l'icône « add » (composant IconComponent) -->
+  Nouvelle opportunité
+</a>
+
+<!-- Affiché pendant le chargement -->
+<div class="d-flex justify-content-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Chargement des opportunités…</span>
+  </div>
+</div>
+
+<!-- Affiché si les opportunités ne peuvent pas être chargées -->
+<div class="alert alert-danger" role="alert">Impossible de charger les opportunités.</div>
