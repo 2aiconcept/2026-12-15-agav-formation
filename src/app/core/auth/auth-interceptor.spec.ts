@@ -12,6 +12,8 @@ describe('authInterceptor (specs techniques, section 6)', () => {
   let http: HttpTestingController;
   let session: SessionService;
 
+  // Composant vide et routeur : ajouter provideRouter, avec une route login vers ce composant, pour les tests d'AUTH-06.
+  //              Récupérer aussi le Router. Les tests de l'étape 26 n'en dépendent pas.
   // beforeEach : fournir provideHttpClient avec withInterceptors et authInterceptor, puis provideHttpClientTesting.
   //              Récupérer HttpClient, HttpTestingController et SessionService. Le stockage est vidé avant chaque test : pas de session au départ.
   beforeEach(() => {
@@ -66,5 +68,39 @@ describe('authInterceptor (specs techniques, section 6)', () => {
     // Vérifier : la requête reçue n'a pas d'en-tête Authorization, alors qu'un token existe.
     const request = http.expectOne('https://example.com/data');
     expect(request.request.headers.has('Authorization')).toBe(false);
+  });
+
+  describe('when the API answers with an error', () => {
+    // Fonction d'aide : envoyer un GET vers l'adresse reçue avec firstValueFrom(), comme un service, puis faire répondre
+    //                   HttpTestingController avec flush(), sans contenu, et le statut reçu. Renvoyer la Promise de la requête.
+
+    it.each([
+      { status: 401, statusText: 'Unauthorized' },
+      { status: 403, statusText: 'Forbidden' },
+    ])('AUTH-06 logs out and goes to the login page when the API answers $status', () => {
+      // Préparer : ouvrir la session, et espionner navigateByUrl du Router avec vi.spyOn().
+      // Agir : envoyer une requête vers https://mini-crm-api-jwt-production.up.railway.app/api/opportunites, à laquelle l'API répond le statut du cas.
+      //        Attendre que sa Promise échoue, avec rejects, pour que la réponse soit traitée.
+      // Vérifier : la session est fermée, isLoggedIn vaut faux et user vaut null.
+      // Vérifier : navigateByUrl a été appelé avec /login.
+    });
+
+    it('AUTH-06 still passes the error to the service', () => {
+      // Préparer : ouvrir la session.
+      // Agir : envoyer une requête vers la même adresse de l'API, à laquelle l'API répond 401.
+      // Vérifier : la Promise échoue avec une HttpErrorResponse de statut 401 : le service sait que sa requête a échoué.
+    });
+
+    it.each([
+      { url: 'https://mini-crm-api-jwt-production.up.railway.app/api/opportunites', status: 500 },
+      { url: 'https://mini-crm-api-jwt-production.up.railway.app/api/auth/login', status: 401 },
+      { url: 'https://mini-crm-api-jwt-production.up.railway.app/api/auth/register', status: 401 },
+      { url: 'https://example.com/data', status: 401 },
+    ])('AUTH-06 keeps the session when $url answers $status', () => {
+      // Préparer : ouvrir la session, et espionner navigateByUrl.
+      // Agir : envoyer une requête vers l'adresse du cas, à laquelle l'API répond le statut du cas. Attendre que sa Promise échoue.
+      // Vérifier : la session est toujours ouverte, et navigateByUrl n'a pas été appelé.
+      //            Pour /auth/login, c'est AUTH-02 : un mauvais mot de passe laisse l'utilisateur sur la page avec son message.
+    });
   });
 });
