@@ -16,7 +16,8 @@ Les règles du projet (ce que l'application doit faire, comment nommer et ranger
 8. Tests
 9. Qualité du code : ESLint
 10. Authentification (`core/auth/`)
-11. Journal des étapes
+11. Accès aux données (`data-access/`)
+12. Journal des étapes
 
 ## 1. Démarrer le projet
 
@@ -106,6 +107,10 @@ src/
     │       ├── nav-component.ts, .html, .css               menu
     │       ├── page-not-found-component.ts, .html, .css    page des URL inconnues
     │       └── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
+    ├── data-access/    accès à l'API, un dossier par ressource, sans état
+    │   ├── opportunities/  opportunity-model.ts, opportunity-api-service.ts
+    │   ├── companies/      company-model.ts, company-api-service.ts
+    │   └── contacts/       contact-model.ts, contact-api-service.ts
     ├── features/       une fonctionnalité par dossier
     │   ├── auth/
     │   │   ├── auth.routes.ts                              routes de la feature
@@ -602,7 +607,21 @@ Les différences :
 
 Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de supprimer. Pour voir le message d'e-mail déjà utilisé, il suffit d'utiliser celui du compte de démo.
 
-## 11. Journal des étapes
+## 11. Accès aux données (`data-access/`)
+
+Chaque ressource de l'API a son dossier, avec son modèle et son service. Les services sont sans état : chaque méthode renvoie un `Observable`, et la requête ne part que lorsqu'on s'y abonne. Ils ne gèrent pas les erreurs, et n'ajoutent pas le token : `authInterceptor` s'en charge. `data-access/` n'importe donc rien des autres zones, ce que vérifie `ng lint`.
+
+| Service | Méthodes | Adresse |
+| --- | --- | --- |
+| `OpportunityApiService` | `getAll()`, `getById(id)`, `create(input)`, `update(id, input)`, `delete(id)` | `/opportunites` |
+| `CompanyApiService` | `getAll()` | `/entreprises` |
+| `ContactApiService` | `getAll()` | `/contacts` |
+
+**Modèles.** Les noms des types sont en anglais (`Opportunity`, `Company`, `Contact`), mais les champs gardent les noms de l'API (`titre`, `montant`, `entreprise_id`). `OpportunityInput` reprend `Opportunity` sans l'`id`, avec `Omit`. Un champ `?` peut être absent de la réponse ; un champ `number | null`, comme `contact_id`, est toujours présent mais peut valoir `null`.
+
+**Statuts.** `OPPORTUNITY_STATUS` est un objet `as const`, et `OpportunityStatus` le type qui en est déduit : `'Prospect' | 'En cours' | 'Gagne' | 'Perdu'`. `Gagne` n'a pas d'accent, comme dans l'API : l'accent ne sera ajouté qu'à l'affichage. Le projet n'utilise pas d'`enum`.
+
+## 12. Journal des étapes
 
 | Étape | Contenu | Commit |
 | --- | --- | --- |
@@ -630,3 +649,4 @@ Chaque inscription réussie crée un vrai compte, que l'API ne permet pas de sup
 | 25 | Tests E2E de l'authentification : projet `setup`, page objects, fixtures et cinq parcours | voir l'historique Git, messages `Step 25: …` |
 | 26 | `authInterceptor` : le token ajouté aux requêtes vers l'API, et ses tests | voir l'historique Git, messages `Step 26: …` |
 | 27 | Session refusée par l'API : déconnexion et retour à `/login` (AUTH-06), et ses tests | voir l'historique Git, messages `Step 27: …` |
+| 28 | `data-access/` : modèles et services API des opportunités, des clients et des contacts | voir l'historique Git, messages `Step 28: …` |
