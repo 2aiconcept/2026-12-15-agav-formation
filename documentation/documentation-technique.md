@@ -149,8 +149,9 @@ src/
         ├── icon-component.ts, .html, .css
         ├── icons-names.ts
         ├── top-section-title-component.ts, .html, .css     en-tête d'une page : titre, sous-titre et actions
-        ├── confirm-dialog-service.ts                       pose une question et renvoie la réponse dans une Promise
+        ├── confirm-dialog-service.ts, .spec.ts             pose une question et renvoie la réponse dans une Promise, et ses tests
         └── confirm-dialog-component.ts, .html, .css        boîte de dialogue de confirmation, placée dans AppComponent
+            confirm-dialog-component.spec.ts                ses tests
 ```
 
 Le code de l'application est réparti en quatre zones, avec des imports qui ne vont que dans un sens. Pour l'instant, la zone `data-access/` n'existe pas encore.
@@ -415,6 +416,8 @@ Aucun seuil de couverture n'est encore configuré.
 | `features/opportunities/format-rows-util.spec.ts` | noms du client et du contact, « — » pour un nom absent ou introuvable, listes de noms vides, aucune opportunité (OPP-01) |
 | `features/opportunities/compute-stats-util.spec.ts` | nombre et montant, au total et par statut, part de chaque statut non arrondie, quatre statuts à zéro sans opportunité (OPP-01) |
 | `data-access/*/*-api-service.spec.ts` | adresse, verbe HTTP, données envoyées et réponse de chaque méthode des trois services API (OPP-01 à OPP-04), statut « Gagné » lu comme « Gagne » (COM-01) |
+| `shared/confirm-dialog-service.spec.ts` | la question gardée jusqu'à la réponse, la réponse renvoyée à l'appelant, une réponse sans question ignorée (OPP-04) |
+| `shared/confirm-dialog-component.spec.ts` | ouverture avec la question, réponse de chaque bouton, Échap comme annulation, bouton rouge ou bleu selon `danger` (OPP-04, OPP-05) |
 | `core/auth/auth-interceptor.spec.ts` | token ajouté aux requêtes vers l'API, absent sans session, jamais envoyé vers un autre site (specs techniques, section 6) ; session fermée et retour à `/login` sur un `401` ou un `403` de l'API, erreur transmise au service, session conservée pour les autres erreurs (AUTH-06) |
 | `core/auth/auth-guard.spec.ts` | un utilisateur connecté passe, un visiteur est renvoyé vers `/login` (AUTH-03) |
 | `core/auth/guest-guard.spec.ts` | un visiteur passe, un utilisateur connecté est renvoyé vers `/opportunities` (AUTH-03) |
@@ -433,6 +436,8 @@ Quand une requête part à la mauvaise adresse, `http.verify()` échoue à son t
 **Tester le store.** Le vrai store est fourni au `TestBed`, avec de fausses API. L'injecter lance le chargement (`onInit`) : les réponses des fausses API se préparent donc avant `TestBed.inject()`. Une réponse en attente se simule avec un `Subject`, qu'il faut terminer avec `complete()`, car `forkJoin` attend la fin de chaque requête.
 
 **Tester une fonction pure.** Pas de `TestBed` : le test appelle la fonction avec des données des fabriques, puis compare le résultat à des valeurs écrites en dur. Un nombre à virgule se compare avec `toBeCloseTo()`, pas avec `toBe()`.
+
+**Tester une `Promise` qui attend l'utilisateur.** Le test garde la `Promise` de `confirm()` sans l'attendre, clique, puis vérifie avec `await expect(promise).resolves`. Une fonction d'aide `async` ne doit pas renvoyer directement cette `Promise` : elle l'attendrait avant de se terminer, et le test resterait bloqué. On la renvoie dans un objet, `{ response }`.
 
 **Tester un intercepteur.** Le test l'enregistre comme `app.config.ts`, avec `provideHttpClient(withInterceptors([authInterceptor]))`, puis `provideHttpClientTesting()`. Il envoie une vraie requête avec `HttpClient`, et lit ses en-têtes dans `HttpTestingController`. Pour simuler une réponse en erreur : `flush(null, { status: 401, statusText: 'Unauthorized' })`. La requête est envoyée avec `firstValueFrom()`, et le test attend l'échec de sa `Promise` avec `await expect(…).rejects` : la réaction de l'intercepteur est alors terminée.
 
@@ -760,4 +765,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, ses tests et le test E2E AUTH-06 | voir l'historique Git, messages `Step 31: …` |
 | 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel`, et leurs tests | voir l'historique Git, messages `Step 32: …` |
 | 33 | Tableau des opportunités et message de liste vide, et leurs tests : la page de liste est complète | voir l'historique Git, messages `Step 33: …` |
-| 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests | voir l'historique Git, messages `Step 34: …` |
+| 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests, et leurs tests | voir l'historique Git, messages `Step 34: …` |
