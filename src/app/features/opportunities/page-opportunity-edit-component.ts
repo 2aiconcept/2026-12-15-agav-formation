@@ -1,12 +1,20 @@
 // 1. Importer input et numberAttribute, à côté de Component.
-import { Component, input, numberAttribute } from '@angular/core';
+import { Component, inject, input, numberAttribute, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { Layout2Component } from '../../core/layout/layout-2-component';
+import { OpportunityApiService } from '../../data-access/opportunities/opportunity-api-service';
+import { OpportunityInput } from '../../data-access/opportunities/opportunity-model';
+import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
+import { FormOpportunityComponent } from './form-opportunity-component';
+import { OpportunitiesStore } from './opportunities-store';
 
 // Page de modification : un composant routé, affiché par le routeur dans le <router-outlet /> du shell.
 // Elle charge l'opportunité de l'adresse, affiche le formulaire prérempli, enregistre les modifications ou revient à la liste (OPP-03).
 // 3. Importer TopSectionReturnComponent (shared/) et l'ajouter dans imports : l'en-tête de la page (bloc 4).
 // 7. Importer Layout2Component (core/layout/) et FormOpportunityComponent, et les ajouter dans imports : les colonnes et le formulaire (bloc 8).
 @Component({
-  imports: [],
+  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent],
   selector: 'app-page-opportunity-edit',
   styleUrl: './page-opportunity-edit-component.css',
   templateUrl: './page-opportunity-edit-component.html',
@@ -20,14 +28,36 @@ export class PageOpportunityEditComponent {
   //    Propriété privée opportunityApi, en lecture seule, avec inject(OpportunityApiService).
   //    Propriété opportunity, en lecture seule : un rxResource avec params, qui lit id(), et stream, qui appelle opportunityApi.getById() avec cet id.
   //    Il se charge à l'ouverture, et à nouveau si l'id change. Ses états isLoading(), error() et hasValue() sont lus au bloc 6.
+  private readonly opportunityApi = inject(OpportunityApiService);
+  readonly opportunity = rxResource({
+    params: () => this.id(),
+    stream: ({ params: id }) => this.opportunityApi.getById(id),
+  });
 
   // 7. Importer OpportunitiesStore. Propriété store, en lecture seule, avec inject(OpportunitiesStore) :
   //    ses listes companies et contacts sont passées au formulaire (bloc 8).
+  readonly store = inject(OpportunitiesStore);
 
   // 9. Importer Router. Propriété privée router, en lecture seule, avec inject(Router).
   //    Méthode cancelEdit : naviguer vers /opportunities, précédé de void. Appelée quand le formulaire émet cancelled (bloc 10).
+  private readonly router = inject(Router);
+
+  cancelEdit(): void {
+    void this.router.navigateByUrl('/opportunities');
+  }
 
   // 11. Importer signal et le type OpportunityInput. Propriété saveError, en lecture seule : un signal<string | null>(null).
   //     Méthode saveOpportunity, async : effacer saveError ; dans un try, attendre store.update() avec id() et la saisie,
   //     puis naviguer vers /opportunities avec await ; dans le catch, remplir saveError avec « L'enregistrement a échoué. ».
+  readonly saveError = signal<string | null>(null);
+
+  async saveOpportunity(input: OpportunityInput): Promise<void> {
+    this.saveError.set(null);
+    try {
+      await this.store.update(this.id(), input);
+      await this.router.navigateByUrl('/opportunities');
+    } catch {
+      this.saveError.set("L'enregistrement a échoué.");
+    }
+  }
 }

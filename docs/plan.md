@@ -52,7 +52,7 @@ Les composants de la liste n'ont pas de spec dédiée (`docs/TESTING.md`) : le t
 37. [x] `form-opportunity` : titre, description, montant et statut en Signal Forms, validations, boutons « Annuler » et « Enregistrer », outputs `save` et `cancelled` (OPP-02).
 38. [x] Listes Client et Contact dépendantes : `linkedSignal`, `computed` des contacts du client, `[ngValue]`, textes d'aide (OPP-02).
 39. [x] Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. » (OPP-02). `E2E : OPP-02`.
-40. [ ] Page de modification : `rxResource` sur `getById`, formulaire prérempli, `store.update()`, retour à la liste, message « Impossible de charger l'opportunité. » (OPP-03).
+40. [x] Page de modification : `rxResource` sur `getById`, formulaire prérempli, `store.update()`, retour à la liste, message « Impossible de charger l'opportunité. » (OPP-03).
 41. [ ] Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]` (OPP-03). `E2E : OPP-03`.
 42. [ ] Bandeau « Saisie en cours, non enregistrée » et « Modifications non enregistrées », avec `dirty()` des Signal Forms (OPP-02, OPP-03).
 43. [ ] `unsavedChangesGuard` sur la création et la modification, avec la boîte de dialogue de l'étape 34 (OPP-05). `E2E : OPP-05`.

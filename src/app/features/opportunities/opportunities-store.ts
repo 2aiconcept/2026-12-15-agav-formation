@@ -107,6 +107,12 @@ export const OpportunitiesStore = signalStore(
       //    Avec await et firstValueFrom, attendre l'opportunité modifiée renvoyée par opportunityApi.update().
       //    Puis patchState avec une fonction : opportunities devient la même liste, où map() remplace l'élément de cet id par la réponse.
       //    Si l'API échoue, la Promise est rejetée et la liste ne change pas.
+      async update(id: number, input: OpportunityInput): Promise<void> {
+        const updated = await firstValueFrom(opportunityApi.update(id, input));
+        patchState(store, (state) => ({
+          opportunities: state.opportunities.map((opportunity) => (opportunity.id === id ? updated : opportunity)),
+        }));
+      },
     }),
   ),
 
