@@ -81,6 +81,7 @@ export const test = base.extend<{
 
   // 7. Fixture opportunity, qui dépend de api et reçoit testInfo : crée l'opportunité du test avant lui, et la supprime après.
   //    - titre unique : « E2E suppression », Date.now() et testInfo.workerIndex, car les tests tournent en parallèle ;
+  // 10. Remplacer « E2E suppression » par « E2E opportunité » dans ce titre : la fixture sert maintenant à la suppression et à la modification.
   //    - POST opportunites avec titre, montant et statut Prospect ; l'API répond 201 avec l'opportunité créée, dont l'id ;
   //    - use() avec l'id et le titre ;
   //    - après use(), DELETE opportunites/<id>, sans vérifier le statut : si le test l'a déjà supprimée, l'API répond 404, et ce n'est pas une erreur.

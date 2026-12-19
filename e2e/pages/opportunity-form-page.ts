@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-// OpportunityFormPage : la création d'une opportunité. Les tests des opportunités la compléteront.
+// OpportunityFormPage : le formulaire d'une opportunité, le même en création et en modification.
 export class OpportunityFormPage {
   // 1. Locator title : rôle heading, « Nouvelle opportunité ».
   readonly title: Locator;
@@ -29,6 +29,12 @@ export class OpportunityFormPage {
     await this.statusGroup.getByText(opportunity.status, { exact: true }).click();
     await this.saveButton.click();
   }
+
+  // 5. Locator editHeading, initialisé dans le constructeur : rôle heading, « Modifier l'opportunité ». Le même page object sert
+  //    à la création et à la modification : c'est le même formulaire (OPP-03).
+
+  // 6. Action updateOpportunity, qui reçoit title et amount : remplacer le titre et le montant avec fill(), qui vide le champ avant
+  //    d'écrire, puis cliquer sur « Enregistrer ».
 
   // 2. Action open : ouvrir /opportunities/new.
   async open(): Promise<void> {

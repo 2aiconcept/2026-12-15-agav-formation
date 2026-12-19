@@ -22,6 +22,19 @@ test.describe('create an opportunity', () => {
   });
 });
 
+test.describe('edit an opportunity', () => {
+  test('OPP-03 edits an opportunity and shows the new values in the list', () => {
+    // Préparer : la fixture opportunity a créé une opportunité au titre unique. Ouvrir la liste.
+    //            Le nouveau titre est « E2E modifiée » suivi de Date.now() : unique, et il ne contient pas l'ancien titre,
+    //            sinon rowOf(ancien titre) trouverait aussi la nouvelle ligne.
+    // Agir : cliquer sur « Modifier » dans sa ligne.
+    // Vérifier : le titre « Modifier l'opportunité » est affiché, et le champ Titre contient le titre d'origine (formulaire prérempli).
+    // Agir : remplacer le titre par le nouveau, le montant par 2500, puis enregistrer.
+    // Vérifier : l'adresse se termine par /opportunities ; la ligne du nouveau titre est visible et contient « 2 500 € » (regex) ;
+    //            la ligne de l'ancien titre a disparu.
+  });
+});
+
 test.describe('delete an opportunity', () => {
   test('OPP-04 deletes an opportunity after confirmation', async ({ listPage, confirmDialog, opportunity }) => {
     // Préparer : la fixture opportunity a créé une opportunité au titre unique. Ouvrir la liste, et attendre sa ligne.
