@@ -148,6 +148,7 @@ src/
     │       ├── page-opportunity-create-component.ts, .html, .css   création : en-tête, formulaire et encadré « À savoir »
     │       ├── form-opportunity-component.ts, .html, .css          formulaire d'une opportunité : champs, validations, Annuler et Enregistrer
     │       ├── form-opportunity-component.spec.ts                  ses tests
+    │       ├── card-opportunity-summary-component.ts, .html, .css  récapitulatif en direct de la modification
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
@@ -771,7 +772,7 @@ La colonne `aside` contient l'encadré « À savoir », une `card` Bootstrap éc
 
 Le formulaire a son propre modèle, `OpportunityFormModel`, distinct d'`OpportunityInput` : un champ nombre vide vaut `null`, donc `montant` y est de type `number | null`. Les validations sont déclarées dans `form()`, avec leur message : `required()` et `min()`, fournies par Angular, et `validate()` pour une règle propre au projet, le montant entier. Une fonction passée à `validate()` lit la valeur du champ et renvoie une erreur `{ kind, message }`, ou `null` si la valeur est valide. Un message s'affiche quand le champ est `touched()` et `invalid()` : après que l'utilisateur l'a quitté, ou après un envoi, jamais à l'ouverture de la page.
 
-À l'envoi, `[formRoot]` lance l'option `submission` de `form()` seulement si la saisie est valide. Son action convertit le modèle en `OpportunityInput` (montant vide remplacé par 0, `entreprise_id` et `contact_id` lus dans `companyId()` et `contactId()`), puis émet l'output `save`.
+À l'envoi, `[formRoot]` lance l'option `submission` de `form()` seulement si la saisie est valide. Son action émet l'output `save` avec `currentInput()`, un `computed` qui convertit la saisie en `OpportunityInput` : montant vide remplacé par 0, `entreprise_id` et `contact_id` lus dans `companyId()` et `contactId()`.
 
 Les radios du statut sont liés au même champ avec `[formField]`, chacun avec sa valeur dans `[value]`. Signal Forms leur donne un `name` commun ; un attribut `name` écrit à la main est refusé (erreur NG8022). Les libellés passent par le pipe `statusLabel`, les pastilles par `STATUS_BAR_CLASSES`.
 
@@ -814,7 +815,19 @@ L'output s'appelle `cancelled` et non `cancel` : la règle ESLint `@angular-esli
 | `error()` | « Impossible de charger l'opportunité. », à la place du formulaire |
 | `hasValue()` | le formulaire, avec `[opportunity]="opportunity.value()"` et les listes du store |
 
-L'en-tête `top-section-return`, avec « Modifier l'opportunité » et le lien « Retour à la liste », reste affiché dans tous les états. `value()` n'est lu qu'après `hasValue()` : en cas d'erreur, le lire lèverait une exception. L'enregistrement suit la page de création : `saveOpportunity()` attend `store.update()`, puis navigue vers `/opportunities`, ou affiche « L'enregistrement a échoué. » ; `cancelEdit()` revient à la liste. La colonne de droite reste vide : elle accueillera le récapitulatif.
+L'en-tête `top-section-return`, avec « Modifier l'opportunité » et le lien « Retour à la liste », reste affiché dans tous les états. `value()` n'est lu qu'après `hasValue()` : en cas d'erreur, le lire lèverait une exception. L'enregistrement suit la page de création : `saveOpportunity()` attend `store.update()`, puis navigue vers `/opportunities`, ou affiche « L'enregistrement a échoué. » ; `cancelEdit()` revient à la liste. La colonne de droite affiche le récapitulatif.
+
+**Le récapitulatif en direct (OPP-03).** Trois liaisons, chacune à sa place :
+
+| Liaison | Entre | Rôle |
+| --- | --- | --- |
+| `[formField]` | un champ et le modèle du formulaire | la saisie arrive dans `formModel` à chaque frappe |
+| `[(draft)]` | le formulaire et la page | `draft` est un `model<OpportunityInput \| undefined>()` du formulaire ; un `effect()` y recopie `currentInput()` à chaque changement, et la page reçoit la valeur dans son signal `draft` |
+| `[opportunity]="currentDraft"` | la page et `CardOpportunitySummaryComponent` | le récapitulatif lit la saisie, et en déduit l'affichage avec des `computed` |
+
+`CardOpportunitySummaryComponent` est un composant de présentation : inputs `opportunity`, `companies` et `contacts`, `computed` `companyName` et `contactName` (« — » si absent), pastille avec `STATUS_CLASSES` et le pipe `statusLabel`, montant avec `currency`. La page ne l'affiche qu'une fois `draft()` disponible, avec `@if (draft(); as currentDraft)`.
+
+L'`effect()` du formulaire est un écart assumé : la documentation d'Angular le réserve aux API non réactives. Il fait ici le pont entre la saisie et `model()`, que prévoit la décision 13.
 
 ## 13. Boîte de dialogue de confirmation (`shared/`)
 
@@ -879,3 +892,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 38 | Listes Client et Contact dépendantes : `[(ngModel)]` et `[ngValue]`, `linkedSignal`, `computed`, textes d'aide, et leurs tests | voir l'historique Git, messages `Step 38: …` |
 | 39 | Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. », leurs tests, la fixture `newOpportunityTitle` et le test E2E OPP-02 | voir l'historique Git, messages `Step 39: …` |
 | 40 | Page de modification : `rxResource` sur `getById`, formulaire prérempli avec `linkedSignal`, `store.update()`, message « Impossible de charger l'opportunité. », et leurs tests | voir l'historique Git, messages `Step 40: …` |
+| 41 | Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]` | voir l'historique Git, messages `Step 41: …` |

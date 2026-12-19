@@ -6,6 +6,7 @@ import { Layout2Component } from '../../core/layout/layout-2-component';
 import { OpportunityApiService } from '../../data-access/opportunities/opportunity-api-service';
 import { OpportunityInput } from '../../data-access/opportunities/opportunity-model';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
+import { CardOpportunitySummaryComponent } from './card-opportunity-summary-component';
 import { FormOpportunityComponent } from './form-opportunity-component';
 import { OpportunitiesStore } from './opportunities-store';
 
@@ -15,7 +16,7 @@ import { OpportunitiesStore } from './opportunities-store';
 // 7. Importer Layout2Component (core/layout/) et FormOpportunityComponent, et les ajouter dans imports : les colonnes et le formulaire (bloc 8).
 // 13. Importer CardOpportunitySummaryComponent, et l'ajouter dans imports : le récapitulatif (bloc 15).
 @Component({
-  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent],
+  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent, CardOpportunitySummaryComponent],
   selector: 'app-page-opportunity-edit',
   styleUrl: './page-opportunity-edit-component.css',
   templateUrl: './page-opportunity-edit-component.html',
@@ -54,6 +55,7 @@ export class PageOpportunityEditComponent {
 
   // 13. Propriété draft, en lecture seule : un signal<OpportunityInput | undefined>(undefined), la saisie en cours.
   //     Le formulaire l'écrit par [(draft)] (bloc 14), et le récapitulatif le lit (bloc 15).
+  readonly draft = signal<OpportunityInput | undefined>(undefined);
 
   async saveOpportunity(input: OpportunityInput): Promise<void> {
     this.saveError.set(null);

@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, FormRoot, min, required, validate } from '@angular/forms/signals';
 import {
@@ -119,13 +119,7 @@ export class FormOpportunityComponent {
     // 27. Remplacer l'objet construit ici par currentInput() (bloc 26) : la même conversion sert à l'envoi et au récapitulatif.
     {
       submission: {
-        action: async () =>
-          this.save.emit({
-            ...this.formModel(),
-            montant: this.formModel().montant ?? 0,
-            entreprise_id: this.companyId(),
-            contact_id: this.contactId(),
-          }),
+        action: async () => this.save.emit(this.currentInput()),
       },
     },
   );
@@ -136,14 +130,24 @@ export class FormOpportunityComponent {
   // 26. Propriété currentInput, en lecture seule : un computed qui rassemble la saisie en OpportunityInput, comme l'action d'envoi :
   //     les champs de formModel(), le montant remplacé par 0 s'il est null, entreprise_id avec companyId() et contact_id avec contactId().
   //     Il se recalcule à chaque frappe. Lu par l'envoi (bloc 27) et recopié dans draft (bloc 29).
+  readonly currentInput = computed<OpportunityInput>(() => ({
+    ...this.formModel(),
+    montant: this.formModel().montant ?? 0,
+    entreprise_id: this.companyId(),
+    contact_id: this.contactId(),
+  }));
 
   // 28. Compléter l'import de @angular/core avec model.
   //     Propriété draft, en lecture seule : model<OpportunityInput | undefined>(), un input que le formulaire peut aussi modifier.
   //     La page le lie dans les deux sens avec [(draft)] : elle reçoit la saisie en cours, pour le récapitulatif (OPP-03).
+  readonly draft = model<OpportunityInput | undefined>();
 
   // 29. Compléter l'import de @angular/core avec effect.
   //     Constructeur : un effect() qui recopie currentInput() dans draft avec set(), à chaque changement de la saisie.
   //     Écart à signaler : la documentation d'Angular réserve effect() aux API non réactives ; ici, il fait le lien avec model() (décision 13).
+  constructor() {
+    effect(() => this.draft.set(this.currentInput()));
+  }
 
   readonly statuses = Object.values(OPPORTUNITY_STATUS);
   readonly barClasses = STATUS_BAR_CLASSES;
