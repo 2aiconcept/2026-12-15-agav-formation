@@ -181,7 +181,7 @@ Ces conventions s'ajoutent à celles du CLI Angular, qui restent valables.
 - **Autres noms.**
   - Booléens : préfixe `is`, `has` ou `can`.
   - Signals : nom de leur contenu.
-  - Outputs : nom de l'événement, sans `on`.
+  - Outputs : nom de l'événement, sans `on`, et jamais le nom d'un événement natif du navigateur (`click`, `cancel`, `close`, `submit`…), que la règle ESLint `@angular-eslint/no-output-native` refuse : `cancelled` plutôt que `cancel`.
   - Constantes : en `UPPER_SNAKE_CASE` (`ICONS`, `STATUS_CLASSES`, `OPPORTUNITY_STATUS`, `AUTH_ROUTES`).
   - Variantes de forme : deux composants plutôt qu'un input d'option. Un input porte du contenu, jamais une forme.
 
@@ -303,7 +303,7 @@ Les pages de création et de modification implémentent `HasUnsavedChanges { has
 | --- | --- | --- | --- |
 | `CardStatusStatsComponent` | `stats: OpportunitiesStats` | — | Quatre cartes par statut |
 | `TableOpportunitiesComponent` | `rows: OpportunityRow[]` | `remove: OpportunityRow` | Tableau. Le lien Modifier pointe vers `[row.id, 'edit']`. |
-| `FormOpportunityComponent` | `opportunity?`, `companies`, `contacts`, `draft = model<OpportunityInput>()` | `save: OpportunityInput`, `cancel` | Formulaire Signal Forms, signal public `isDirty` |
+| `FormOpportunityComponent` | `opportunity?`, `companies`, `contacts`, `draft = model<OpportunityInput>()` | `save: OpportunityInput`, `cancelled` | Formulaire Signal Forms, signal public `isDirty` |
 | `CardOpportunitySummaryComponent` | `opportunity: OpportunityInput`, `companies`, `contacts` | — | Récapitulatif en direct (OPP-03) : noms du client et du contact (`'—'` si absent), pastille de statut et montant en `computed` |
 | `AuthPresentationComponent` (feature Auth) | — | — | Panneau `bg-dark text-white` : nom de l'application et texte de présentation |
 | `AuthTabsComponent` (feature Auth) | — | — | Onglets « Connexion » / « Inscription » en `routerLink` / `routerLinkActive` vers `/login` et `/register`, placés dans la `card` du formulaire des deux pages |

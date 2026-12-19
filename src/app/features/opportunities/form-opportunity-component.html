@@ -73,8 +73,8 @@
 
   <!-- Boutons : « Annuler » revient à la liste, « Enregistrer » envoie le formulaire -->
   <div class="card-footer d-flex justify-content-end gap-2">
-    <!-- 3. Liaison (click) sur « Annuler » : émettre l'output cancel. « Enregistrer », de type submit, envoie le formulaire (bloc 8). -->
-    <button class="btn btn-outline-secondary" type="button">Annuler</button>
+    <!-- 3. Liaison (click) sur « Annuler » : émettre l'output cancelled. « Enregistrer », de type submit, envoie le formulaire (bloc 8). -->
+    <button class="btn btn-outline-secondary" type="button" (click)="cancelled.emit()">Annuler</button>
     <button class="btn btn-primary" type="submit">Enregistrer</button>
   </div>
 </form>

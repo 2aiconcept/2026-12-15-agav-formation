@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, output } from '@angular/core';
+import { OpportunityInput, OpportunityStatus } from '../../data-access/opportunities/opportunity-model';
 
 // FormOpportunityComponent : le formulaire d'une opportunité (OPP-02). Il vérifie la saisie et la renvoie à la page, sans appeler l'API.
 // Composant de présentation : il n'injecte ni store ni routeur. C'est la page qui enregistre, et qui décide où aller.
@@ -9,6 +10,12 @@ import { Component } from '@angular/core';
 // 1. Importer le type OpportunityStatus depuis data-access.
 //    Interface OpportunityFormModel : le modèle du formulaire, proche de ce que l'utilisateur voit. titre et description (textes),
 //    montant (nombre ou null : un champ nombre vide vaut null), statut (OpportunityStatus). Il sera converti en OpportunityInput à l'envoi (bloc 7).
+interface OpportunityFormModel {
+  titre: string;
+  description: string;
+  montant: number | null;
+  statut: OpportunityStatus;
+}
 
 @Component({
   imports: [],
@@ -18,10 +25,13 @@ import { Component } from '@angular/core';
 })
 export class FormOpportunityComponent {
   // 2. Compléter l'import de @angular/core avec output.
-  //    Output cancel, avec output() sans type : il prévient la page que l'utilisateur abandonne. Émis par le bouton « Annuler » (bloc 3).
+  //    Output cancelled, avec output() sans type : il prévient la page que l'utilisateur abandonne. Émis par le bouton « Annuler » (bloc 3).
+  //    Pas « cancel » : c'est le nom d'un événement natif du navigateur, et ESLint l'interdit (no-output-native).
+  readonly cancelled = output();
 
   // 4. Importer le type OpportunityInput depuis data-access.
   //    Output save, avec output<OpportunityInput>() : envoie à la page une opportunité prête pour l'API. Émis seulement si la saisie est valide (bloc 7).
+  readonly save = output<OpportunityInput>();
 
   // 5. Compléter l'import de @angular/core avec signal.
   //    Propriété formModel, en lecture seule : un signal() de type OpportunityFormModel. Titre et description vides, montant null,

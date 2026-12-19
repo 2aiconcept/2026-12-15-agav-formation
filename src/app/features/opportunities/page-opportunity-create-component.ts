@@ -18,5 +18,5 @@ export class PageOpportunityCreateComponent {
   //    Propriété privée router, en lecture seule, avec inject(Router) : la page décide où aller.
 
   // 8. Méthode cancelCreation : naviguer vers /opportunities avec navigateByUrl(), précédé de void, car la Promise n'est pas attendue.
-  //    Appelée quand le formulaire émet cancel (bloc 9).
+  //    Appelée quand le formulaire émet cancelled (bloc 9).
 }
