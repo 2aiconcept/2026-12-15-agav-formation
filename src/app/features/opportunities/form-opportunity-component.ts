@@ -62,11 +62,13 @@ export class FormOpportunityComponent {
   // 17. Compléter l'import de @angular/core avec linkedSignal.
   //     Propriété contactId, en lecture seule : un linkedSignal<number | null, number | null>, avec source companyId et une computation
   //     qui renvoie null. On peut choisir un contact, mais changer de client le remet à null (OPP-02). Lié au select Contact (bloc 19).
-  // 25. La computation reçoit aussi previous, la valeur précédente. Au premier calcul, previous n'existe pas : renvoyer le contact_id
-  //     de l'opportunité, ou null en création. Ensuite, renvoyer null : changer de client vide toujours le contact (OPP-02, OPP-03).
-  readonly contactId = linkedSignal<number | null, number | null>({
-    source: this.companyId,
-    computation: (_companyId, previous) => (previous ? null : (this.opportunity()?.contact_id ?? null)),
+  // 25. La source lit opportunity() et companyId(). La computation reçoit aussi previous, la valeur précédente :
+  //     si l'opportunité a changé (ou au premier calcul, sans previous), renvoyer son contact_id, ou null en création ;
+  //     sinon, c'est le client qui a changé : renvoyer null, car changer de client vide toujours le contact (OPP-02, OPP-03).
+  readonly contactId = linkedSignal({
+    source: () => ({ opportunity: this.opportunity(), companyId: this.companyId() }),
+    computation: ({ opportunity }, previous): number | null =>
+      previous?.source.opportunity === opportunity ? null : (opportunity?.contact_id ?? null),
   });
 
   // 18. Compléter l'import de @angular/core avec computed.

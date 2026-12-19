@@ -195,6 +195,11 @@ describe('FormOpportunityComponent', () => {
       return Array.from(select.options).map((option) => option.textContent?.trim() ?? '');
     }
 
+    function getSelectedOption(label: string): string | undefined {
+      const select = getField(label) as unknown as HTMLSelectElement;
+      return select.selectedOptions[0]?.textContent?.trim();
+    }
+
     async function chooseOption(label: string, text: string): Promise<void> {
       const select = getField(label) as unknown as HTMLSelectElement;
       select.selectedIndex = Array.from(select.options).findIndex((option) => option.textContent?.trim() === text);
@@ -287,18 +292,55 @@ describe('FormOpportunityComponent', () => {
         // Préparer et agir : rien à faire, le formulaire vient de recevoir l'opportunité.
         // Vérifier : Titre, Description et Montant contiennent ses valeurs ; « Gagné » est coché ;
         //            le select Client affiche TechVision, et le select Contact Thomas Nguyen.
+        expect(getField('Titre').value).toBe('Migration Cloud AWS');
+        expect(getField('Description').value).toBe("Migration de l'infrastructure vers AWS");
+        expect(getField('Montant').value).toBe('120000');
+        expect(getField('Gagné').checked).toBe(true);
+        expect(getSelectedOption('Client')).toBe('TechVision');
+        expect(getSelectedOption('Contact')).toBe('Thomas Nguyen');
       });
 
       it('OPP-03 sends the values of the opportunity when nothing changes', async () => {
         // Préparer : rien.
         // Agir : cliquer sur « Enregistrer ».
+        await submitForm();
+
         // Vérifier : save a reçu les valeurs de l'opportunité, avec entreprise_id 1 et contact_id 12.
+        expect(saveSpy).toHaveBeenCalledExactlyOnceWith({
+          titre: 'Migration Cloud AWS',
+          description: "Migration de l'infrastructure vers AWS",
+          montant: 120000,
+          statut: 'Gagne',
+          entreprise_id: 1,
+          contact_id: 12,
+        });
+      });
+
+      it('OPP-03 prefills an opportunity without client or contact', async () => {
+        // Préparer : donner au formulaire une autre opportunité, sans client ni contact (entreprise_id et contact_id à null).
+        fixture.componentRef.setInput(
+          'opportunity',
+          createOpportunityInput({ titre: 'Audit sécurité', entreprise_id: null, contact_id: null }),
+        );
+        await fixture.whenStable();
+
+        // Agir : rien de plus, le formulaire vient de recevoir l'opportunité.
+        // Vérifier : le champ Titre contient « Audit sécurité » ; le select Client est sur sa première option ;
+        //            le select Contact est désactivé, avec « Choisissez d'abord un client ».
+        expect(getField('Titre').value).toBe('Audit sécurité');
+        expect(getSelectedOption('Client')).toBe('Choisir un client…');
+        expect(getField('Contact').disabled).toBe(true);
+        expect(getSelectedOption('Contact')).toBe("Choisissez d'abord un client");
       });
 
       it('OPP-03 clears the prefilled contact when the client changes', async () => {
         // Préparer : rien, Thomas Nguyen est prérempli.
         // Agir : choisir StratConseil, puis cliquer sur « Enregistrer ».
+        await chooseOption('Client', 'StratConseil');
+        await submitForm();
+
         // Vérifier : save a reçu entreprise_id 2 et contact_id null.
+        expect(saveSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ entreprise_id: 2, contact_id: null }));
       });
     });
   });
