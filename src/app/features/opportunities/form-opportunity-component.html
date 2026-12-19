@@ -60,6 +60,36 @@
       </div>
     </div>
 
+    <!-- Client et contact, côte à côte sur grand écran : le contact dépend du client choisi (OPP-02) -->
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold" for="company">Client</label>
+        <select id="company" class="form-select" aria-describedby="company-help">
+          <option>Choisir un client…</option>
+          <!-- Une option par entreprise : seule la première est montrée ici -->
+          <option>StratConseil</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold" for="contact">Contact</label>
+        <!-- Désactivé tant qu'aucun client n'est choisi -->
+        <select id="contact" class="form-select" disabled>
+          <!-- Première option, affichée tant qu'aucun client n'est choisi -->
+          <option>Choisissez d'abord un client</option>
+          <!-- Première option, affichée une fois un client choisi -->
+          <option>Choisir un contact…</option>
+          <!-- Une option par contact du client choisi, « Prénom Nom » : seule la première est montrée ici -->
+          <option>Sophie Martin</option>
+        </select>
+      </div>
+      <div class="col-12 mt-2">
+        <!-- Texte d'aide, affiché tant qu'aucun client n'est choisi -->
+        <p id="company-help" class="form-text mb-0">La liste des contacts s'affiche après le choix du client.</p>
+        <!-- Texte d'aide, affiché une fois un client choisi -->
+        <p class="form-text mb-0">Seuls les contacts de ce client sont proposés.</p>
+      </div>
+    </div>
+
     <!-- Statut : quatre boutons radio, « Prospect » choisi par défaut (COM-01) -->
     <fieldset>
       <legend class="form-label fw-semibold fs-6">Statut</legend>
