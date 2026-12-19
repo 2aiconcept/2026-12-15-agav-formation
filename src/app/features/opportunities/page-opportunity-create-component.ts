@@ -13,6 +13,8 @@ import { OpportunitiesStore } from './opportunities-store';
 // 3. Ajouter Layout2Component (core/layout/) dans imports : les deux colonnes de la page (bloc 4).
 // 5. Ajouter FormOpportunityComponent dans imports : le formulaire de la page (bloc 6).
 // 18. Importer IconComponent (shared/), et l'ajouter dans imports : l'icône du bandeau (bloc 18 du template).
+// 19. Importer l'interface HasUnsavedChanges depuis unsaved-changes-guard, et ajouter implements HasUnsavedChanges à la classe :
+//     TypeScript vérifie que la page fournit hasUnsavedChanges(), la méthode qu'appelle le guard (bloc 21).
 @Component({
   imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent, IconComponent],
   selector: 'app-page-opportunity-create',
@@ -60,4 +62,10 @@ export class PageOpportunityCreateComponent {
   // 17. Compléter l'import de @angular/core avec computed. Propriété isDirty, en lecture seule : un computed qui lit form().isDirty().
   //     Affiché au bloc 18 ; il servira aussi au guard de sortie (étape 43).
   readonly isDirty = computed(() => this.form().isDirty());
+
+  // 20. Propriété privée isSaved, en lecture seule : un signal(false). Dans saveOpportunity(), juste après store.add() réussi
+  //     et avant la navigation, le passer à true : la saisie est enregistrée, le guard ne doit pas poser la question (OPP-05).
+  //     En cas d'échec, isSaved reste false.
+
+  // 21. Méthode hasUnsavedChanges, qui renvoie un booléen : vrai si isDirty() est vrai et isSaved() faux. Appelée par le guard.
 }

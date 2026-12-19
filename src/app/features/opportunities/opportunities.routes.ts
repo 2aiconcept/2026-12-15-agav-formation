@@ -19,6 +19,8 @@ const OPPORTUNITIES_ROUTES: Routes = [
       { path: '', component: PageOpportunityListComponent },
 
       // 3. Route de création : l'URL /opportunities/new.
+      // 6. Importer unsavedChangesGuard. Sur les routes de création et de modification : canDeactivate avec un tableau qui le contient.
+      //    Le router l'appelle avant de quitter ces pages, quel que soit le chemin : lien, bouton, retour arrière du navigateur (OPP-05).
       { path: 'new', component: PageOpportunityCreateComponent },
 
       // 4. Route de modification : une URL comme /opportunities/42/edit. Les deux-points devant id en font un paramètre de route.

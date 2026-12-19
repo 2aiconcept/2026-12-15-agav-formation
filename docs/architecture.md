@@ -117,12 +117,12 @@ Les données descendent de l'API vers les composants. Les actions de l'utilisate
 
 ### 14. Le guard « modifications non enregistrées »
 
-- **Décision** : un seul `CanDeactivateFn<HasUnsavedChanges>`, appliqué aux routes de création et de modification. Les deux pages implémentent `hasUnsavedChanges()` avec la même condition, `f().dirty()`.
+- **Décision** : un seul `CanDeactivateFn<HasUnsavedChanges>`, appliqué aux routes de création et de modification. Les deux pages implémentent `hasUnsavedChanges()` avec la même condition, `isDirty() && !isSaved()` : `isDirty` du formulaire part de `f().dirty()`.
 - **Bandeau** : « Saisie en cours, non enregistrée » en création, « Modifications non enregistrées » en modification.
 - **Boîte de dialogue** : celle de `ConfirmDialogService`, jamais `alert()` ni `confirm()` du navigateur.
 - **Emplacement** : dans `features/opportunities/`, car il dépend des pages de la feature. `authGuard` protège toute l'application, il va dans `core/`. Aucun guard dans `data-access/`.
 - **Pièges** :
-  - remets l'état « modifié » à `false` avant de naviguer après un enregistrement réussi, sinon le guard s'ouvre (OPP-05) ;
+  - après un enregistrement réussi, passe le signal `isSaved` de la page à `true` avant de naviguer, sinon le guard s'ouvre (OPP-05). `hasUnsavedChanges()` renvoie `isDirty() && !isSaved()` : `isDirty` combine `dirty()` et le client et le contact, hors du formulaire, et un `reset()` du formulaire ne suffirait pas ;
   - garde `canceledNavigationResolution: 'computed'` dans `provideRouter`, pour que l'historique reste correct quand l'utilisateur reste sur la page ;
   - la fermeture d'onglet et le rechargement ne passent pas par le router. Ne les gère pas : seul `beforeunload` les couvre, et ce n'est pas demandé par la spec.
 

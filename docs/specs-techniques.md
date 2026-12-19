@@ -316,8 +316,8 @@ Les pages de création et de modification implémentent `HasUnsavedChanges { has
 - Le `<select>` Contact est désactivé tant qu'aucun client n'est choisi.
 - `companyContacts` est un `computed` qui filtre les contacts sur `entreprise_id`.
 - Les `<select>` utilisent `[ngValue]`, pour que l'`id` reste un `number`.
-- Les pages implémentent `hasUnsavedChanges()` avec la condition « formulaire modifié » (`f().dirty()`). Le bandeau affiche « Saisie en cours, non enregistrée » en création et « Modifications non enregistrées » en modification.
-- Après un enregistrement réussi, la page remet `isDirty` à `false` avant de naviguer, sinon le guard s'ouvre.
+- Les pages implémentent `hasUnsavedChanges()` avec la condition « formulaire modifié » : `isDirty` du formulaire, qui part de `f().dirty()` et compare aussi le client et le contact. Le bandeau affiche « Saisie en cours, non enregistrée » en création et « Modifications non enregistrées » en modification.
+- Après un enregistrement réussi, la page passe son signal `isSaved` à `true` avant de naviguer : `hasUnsavedChanges()` renvoie `isDirty() && !isSaved()`, sinon le guard s'ouvrirait.
 
 ### Cadre et composants partagés
 
