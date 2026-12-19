@@ -26,6 +26,14 @@ export class PageOpportunityCreateComponent {
   //     Ses listes companies et contacts sont passées au formulaire (bloc 11). Publique : le template la lit.
   readonly store = inject(OpportunitiesStore);
 
+  // 12. Compléter l'import de @angular/core avec signal.
+  //     Propriété saveError, en lecture seule : un signal<string | null>(null), le message d'un enregistrement raté. Affiché au bloc 15.
+
+  // 13. Importer le type OpportunityInput depuis data-access.
+  //     Méthode saveOpportunity, async, qui reçoit l'OpportunityInput émis par le formulaire :
+  //     effacer saveError, puis dans un try, attendre store.add(input) et naviguer vers /opportunities avec await navigateByUrl() ;
+  //     dans le catch, remplir saveError avec « L'enregistrement a échoué. ». La page ne navigue pas : la saisie reste dans le formulaire.
+
   // 8. Méthode cancelCreation : naviguer vers /opportunities avec navigateByUrl(), précédé de void, car la Promise n'est pas attendue.
   //    Appelée quand le formulaire émet cancelled (bloc 9).
   cancelCreation(): void {

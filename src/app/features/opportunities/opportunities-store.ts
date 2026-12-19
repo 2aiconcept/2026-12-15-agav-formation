@@ -92,6 +92,12 @@ export const OpportunitiesStore = signalStore(
           ),
         ),
       ),
+
+      // 7. Importer firstValueFrom depuis rxjs et le type OpportunityInput depuis data-access.
+      //    Méthode add, async, qui reçoit un OpportunityInput et renvoie une Promise<void> : la page l'attend avant de naviguer (OPP-02).
+      //    Avec await et firstValueFrom, attendre l'opportunité créée par opportunityApi.create(), avec son id.
+      //    Puis patchState avec une fonction : opportunities devient l'ancienne liste suivie de l'opportunité créée.
+      //    rows et stats se recalculent seuls. Si l'API échoue, la Promise est rejetée et la liste ne change pas : c'est la page qui affiche l'erreur.
     }),
   ),
 

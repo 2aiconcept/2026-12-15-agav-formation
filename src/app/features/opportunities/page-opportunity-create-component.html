@@ -4,6 +4,7 @@
 <app-top-section-return title="Nouvelle opportunité" returnUrl="/opportunities" />
 
 <!-- Message d'erreur, affiché seulement après un enregistrement qui a échoué : la saisie reste dans le formulaire (OPP-02) -->
+<!-- 15. @if sur saveError() autour du message. Interpolation de saveError() à la place du texte d'exemple. -->
 <div class="alert alert-danger" role="alert">L'enregistrement a échoué.</div>
 
 <!-- Deux colonnes : le formulaire, puis l'encadré « À savoir » ; l'un sous l'autre en dessous de 992 px (COM-03) -->
@@ -14,6 +15,7 @@
   <!-- 6. Balise app-form-opportunity, à la place du commentaire d'emplacement, avec l'attribut main : elle va dans la colonne large. -->
   <!-- 9. Liaison (cancelled) sur cette balise : appeler cancelCreation(). -->
   <!-- 11. Liaisons [companies] et [contacts] sur cette balise, avec store.companies() et store.contacts(). -->
+  <!-- 14. Liaison (save) sur cette balise : appeler saveOpportunity() avec $event, l'opportunité émise par le formulaire. -->
   <app-form-opportunity
     main
     [companies]="store.companies()"
