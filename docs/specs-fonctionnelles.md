@@ -118,7 +118,11 @@ Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et
 - Tant qu'aucun client n'est choisi, le contact est désactivé et affiche le texte « Choisissez d'abord un client ». Ensuite, il ne propose que les contacts de ce client. Changer de client vide le contact.
 - Sous le client, un texte d'aide affiche « La liste des contacts s'affiche après le choix du client. » tant qu'aucun client n'est choisi, puis « Seuls les contacts de ce client sont proposés. ».
 - Le formulaire se termine par les boutons « Annuler » et « Enregistrer ».
-- À côté du formulaire, un encadré « À savoir » donne des conseils de saisie.
+- À côté du formulaire, un encadré « À savoir » donne des conseils de saisie :
+  - « Seul le titre est obligatoire. » ;
+  - « Le montant est en euros, sans décimales. » ;
+  - « Une nouvelle opportunité démarre en général au statut Prospect. » ;
+  - « Le contact se choisit parmi les contacts du client sélectionné. ».
 - Dès qu'un champ est rempli, le bandeau « Saisie en cours, non enregistrée » s'affiche.
 - Après « Enregistrer », l'utilisateur revient sur la liste : la nouvelle opportunité y figure et les totaux sont à jour.
 - En cas d'échec, le message « L'enregistrement a échoué. » s'affiche et la saisie est conservée.
