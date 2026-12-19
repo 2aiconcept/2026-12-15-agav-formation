@@ -114,23 +114,51 @@ describe('OpportunitiesStore', () => {
 
   describe('remove', () => {
     // Avant chaque test : la fausse API répond à delete tout de suite avec of(undefined), comme une suppression réussie.
+    beforeEach(() => {
+      fakeOpportunityApi.delete.mockReturnValue(of(undefined));
+    });
 
     it('OPP-04 removes the opportunity from the list after the API deletes it', () => {
       // Préparer : injecter le store, qui charge les deux opportunités par défaut, avec les id 1 et 2.
+      const store = TestBed.inject(OpportunitiesStore);
+
       // Agir : appeler remove(1).
+      store.remove(1);
+
       // Vérifier : la fausse API delete a été appelée avec 1 ; rows n'a plus qu'une ligne, celle de l'id 2, et stats.count vaut 1.
+      expect(fakeOpportunityApi.delete).toHaveBeenCalledExactlyOnceWith(1);
+      expect(store.rows().map((row) => row.id)).toEqual([2]);
+      expect(store.stats().count).toBe(1);
     });
 
     it('OPP-04 keeps the opportunity and sets an error when the deletion fails', () => {
       // Préparer : la fausse API delete échoue avec throwError(). Injecter le store.
+      fakeOpportunityApi.delete.mockReturnValue(throwError(() => new Error('API indisponible')));
+      const store = TestBed.inject(OpportunitiesStore);
+
       // Agir : appeler remove(1).
+      store.remove(1);
+
       // Vérifier : rows a toujours deux lignes, removeError vaut « La suppression a échoué. », et error vaut toujours null.
+      expect(store.rows()).toHaveLength(2);
+      expect(store.removeError()).toBe('La suppression a échoué.');
+      expect(store.error()).toBeNull();
     });
 
     it('OPP-04 clears the previous error when deleting again', () => {
       // Préparer : la fausse API delete échoue au premier appel, puis réussit au second. Injecter le store, puis appeler remove(1).
+      fakeOpportunityApi.delete
+        .mockReturnValueOnce(throwError(() => new Error('API indisponible')))
+        .mockReturnValueOnce(of(undefined));
+      const store = TestBed.inject(OpportunitiesStore);
+      store.remove(1);
+
       // Agir : appeler remove(1) une seconde fois.
+      store.remove(1);
+
       // Vérifier : removeError vaut null, et rows n'a plus qu'une ligne.
+      expect(store.removeError()).toBeNull();
+      expect(store.rows()).toHaveLength(1);
     });
   });
 });

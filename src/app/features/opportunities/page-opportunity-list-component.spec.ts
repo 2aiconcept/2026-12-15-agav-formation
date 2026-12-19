@@ -11,6 +11,7 @@ import { normalizeSpaces } from '../../../testing/normalize-spaces-util';
 import { createOpportunityApiFakes } from '../../../testing/opportunity-api-fakes';
 import { createOpportunity } from '../../../testing/opportunity-factory';
 import { Opportunity } from '../../data-access/opportunities/opportunity-model';
+import { ConfirmDialogService } from '../../shared/confirm-dialog-service';
 import { OpportunitiesStore } from './opportunities-store';
 import { PageOpportunityListComponent } from './page-opportunity-list-component';
 
@@ -54,14 +55,15 @@ describe('PageOpportunityListComponent', () => {
   });
 
   // Quatre opportunités : 85 000, 120 000, 35 000 et 20 000, soit 260 000 au total.
+  // Chacune a son propre titre : après une suppression, on vérifie que le titre supprimé a disparu.
   // 1. Donner un statut à chacune : Prospect pour 85 000, En cours pour 120 000 et 35 000, Gagne pour 20 000. Aucune n'est Perdu.
   //    Les montants ne changent pas : le résumé reste « 4 opportunités · 260 000 € ».
   function createFourOpportunities(): Opportunity[] {
     return [
       createOpportunity({ id: 1, statut: 'Prospect', montant: 85000 }),
-      createOpportunity({ id: 2, statut: 'En cours', montant: 120000 }),
-      createOpportunity({ id: 3, statut: 'En cours', montant: 35000 }),
-      createOpportunity({ id: 4, statut: 'Gagne', montant: 20000 }),
+      createOpportunity({ id: 2, titre: 'Plateforme data et IA', statut: 'En cours', montant: 120000 }),
+      createOpportunity({ id: 3, titre: 'Refonte site e-commerce', statut: 'En cours', montant: 35000 }),
+      createOpportunity({ id: 4, titre: 'Application mobile terrain', statut: 'Gagne', montant: 20000 }),
     ];
   }
 
@@ -296,33 +298,80 @@ describe('PageOpportunityListComponent', () => {
   describe('deleting an opportunity', () => {
     // 4. Avant chaque test : la fausse API répond à delete tout de suite avec of(undefined). Récupérer ConfirmDialogService avec TestBed.inject() :
     //    le test lit la question avec request(), et répond comme l'utilisateur avec answer(). La boîte elle-même est dans AppComponent.
+    let confirmDialog: ConfirmDialogService;
+
+    beforeEach(() => {
+      fakeOpportunityApi.delete.mockReturnValue(of(undefined));
+      confirmDialog = TestBed.inject(ConfirmDialogService);
+    });
 
     // 5. Fonction d'aide : ouvrir la page, puis cliquer sur le bouton « Supprimer Migration Cloud AWS », retrouvé par aria-label.
+    async function openPageAndClickDelete(): Promise<HTMLElement> {
+      const screen = await openPage();
+      (screen.querySelector('[aria-label="Supprimer Migration Cloud AWS"]') as HTMLButtonElement).click();
+      return screen;
+    }
 
-    it('OPP-04 asks for confirmation with the title of the opportunity', () => {
+    function countRows(screen: HTMLElement): number {
+      return screen.querySelectorAll('tbody tr').length;
+    }
+
+    it('OPP-04 asks for confirmation with the title of the opportunity', async () => {
       // Préparer : rien à changer.
       // Agir : ouvrir la page et cliquer sur « Supprimer Migration Cloud AWS ».
+      await openPageAndClickDelete();
+
       // Vérifier : la question en cours a le titre « Supprimer l'opportunité ? », le message « Migration Cloud AWS »,
       //            les boutons « Supprimer » et « Annuler », et danger à vrai. Rien n'est encore supprimé.
+      expect(confirmDialog.request()).toMatchObject({
+        title: "Supprimer l'opportunité ?",
+        message: 'Migration Cloud AWS',
+        confirmLabel: 'Supprimer',
+        cancelLabel: 'Annuler',
+        danger: true,
+      });
+      expect(fakeOpportunityApi.delete).not.toHaveBeenCalled();
     });
 
-    it('OPP-04 removes the row and updates the summary after confirmation', () => {
+    it('OPP-04 removes the row and updates the summary after confirmation', async () => {
       // Préparer : rien à changer.
       // Agir : cliquer sur « Supprimer Migration Cloud AWS », puis répondre oui avec answer(true), et attendre l'affichage.
+      // vi.waitFor : réessaie jusqu'à ce que l'écran soit à jour, car la page attend la réponse dans une Promise.
+      const screen = await openPageAndClickDelete();
+      confirmDialog.answer(true);
+      await vi.waitFor(() => expect(countRows(screen)).toBe(3));
+
       // Vérifier : delete a été appelée avec 1, le tableau a trois lignes sans « Migration Cloud AWS »,
       //            et le résumé vaut « 3 opportunités · 175 000 € ».
+      expect(fakeOpportunityApi.delete).toHaveBeenCalledExactlyOnceWith(1);
+      expect(screen.querySelector('tbody')?.textContent).not.toContain('Migration Cloud AWS');
+      expect(getSummary(screen)).toBe('3 opportunités · 175 000 €');
     });
 
-    it('OPP-04 keeps the row when the user cancels', () => {
+    it('OPP-04 keeps the row when the user cancels', async () => {
       // Préparer : rien à changer.
       // Agir : cliquer sur « Supprimer Migration Cloud AWS », puis répondre non avec answer(false), et attendre l'affichage.
+      const screen = await openPageAndClickDelete();
+      confirmDialog.answer(false);
+      await new Promise((resolve) => setTimeout(resolve));
+
       // Vérifier : delete n'a jamais été appelée, et le tableau a toujours quatre lignes.
+      expect(fakeOpportunityApi.delete).not.toHaveBeenCalled();
+      expect(countRows(screen)).toBe(4);
     });
 
-    it('OPP-04 shows an error and keeps the row when the deletion fails', () => {
+    it('OPP-04 shows an error and keeps the row when the deletion fails', async () => {
       // Préparer : la fausse API delete échoue avec throwError().
+      fakeOpportunityApi.delete.mockReturnValue(throwError(() => new Error('API indisponible')));
+
       // Agir : cliquer sur « Supprimer Migration Cloud AWS », puis répondre oui, et attendre l'affichage.
+      const screen = await openPageAndClickDelete();
+      confirmDialog.answer(true);
+      await vi.waitFor(() => expect(screen.textContent).toContain('La suppression a échoué.'));
+
       // Vérifier : « La suppression a échoué. » est affiché, et le tableau a toujours quatre lignes.
+      expect(screen.querySelector('[role="alert"]')?.textContent?.trim()).toBe('La suppression a échoué.');
+      expect(countRows(screen)).toBe(4);
     });
   });
 });
