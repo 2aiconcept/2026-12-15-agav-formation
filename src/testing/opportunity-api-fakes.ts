@@ -8,6 +8,7 @@ import { OpportunityApiService } from '../app/data-access/opportunities/opportun
 // 2. Fonction createOpportunityApiFakes, exportée : crée les trois fausses API (opportunités, clients, contacts),
 //    chacune avec une fausse méthode getAll, typée avec satisfies Partial<…>.
 //    Elle renvoie ces trois objets, et providers : le tableau qui les fournit au TestBed à la place des vrais services.
+// 3. Ajouter à la fausse API des opportunités une fausse méthode delete, pour les tests de la suppression (OPP-04).
 export function createOpportunityApiFakes() {
   const opportunityApi = { getAll: vi.fn<OpportunityApiService['getAll']>() } satisfies Partial<OpportunityApiService>;
   const companyApi = { getAll: vi.fn<CompanyApiService['getAll']>() } satisfies Partial<CompanyApiService>;

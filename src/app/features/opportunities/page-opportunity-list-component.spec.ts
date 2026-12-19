@@ -292,4 +292,37 @@ describe('PageOpportunityListComponent', () => {
       expect(screen.textContent).not.toContain('Aucune opportunité pour le moment.');
     });
   });
+
+  describe('deleting an opportunity', () => {
+    // 4. Avant chaque test : la fausse API répond à delete tout de suite avec of(undefined). Récupérer ConfirmDialogService avec TestBed.inject() :
+    //    le test lit la question avec request(), et répond comme l'utilisateur avec answer(). La boîte elle-même est dans AppComponent.
+
+    // 5. Fonction d'aide : ouvrir la page, puis cliquer sur le bouton « Supprimer Migration Cloud AWS », retrouvé par aria-label.
+
+    it('OPP-04 asks for confirmation with the title of the opportunity', () => {
+      // Préparer : rien à changer.
+      // Agir : ouvrir la page et cliquer sur « Supprimer Migration Cloud AWS ».
+      // Vérifier : la question en cours a le titre « Supprimer l'opportunité ? », le message « Migration Cloud AWS »,
+      //            les boutons « Supprimer » et « Annuler », et danger à vrai. Rien n'est encore supprimé.
+    });
+
+    it('OPP-04 removes the row and updates the summary after confirmation', () => {
+      // Préparer : rien à changer.
+      // Agir : cliquer sur « Supprimer Migration Cloud AWS », puis répondre oui avec answer(true), et attendre l'affichage.
+      // Vérifier : delete a été appelée avec 1, le tableau a trois lignes sans « Migration Cloud AWS »,
+      //            et le résumé vaut « 3 opportunités · 175 000 € ».
+    });
+
+    it('OPP-04 keeps the row when the user cancels', () => {
+      // Préparer : rien à changer.
+      // Agir : cliquer sur « Supprimer Migration Cloud AWS », puis répondre non avec answer(false), et attendre l'affichage.
+      // Vérifier : delete n'a jamais été appelée, et le tableau a toujours quatre lignes.
+    });
+
+    it('OPP-04 shows an error and keeps the row when the deletion fails', () => {
+      // Préparer : la fausse API delete échoue avec throwError().
+      // Agir : cliquer sur « Supprimer Migration Cloud AWS », puis répondre oui, et attendre l'affichage.
+      // Vérifier : « La suppression a échoué. » est affiché, et le tableau a toujours quatre lignes.
+    });
+  });
 });

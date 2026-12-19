@@ -111,4 +111,26 @@ describe('OpportunitiesStore', () => {
       expect(store.rows()).toHaveLength(1);
     });
   });
+
+  describe('remove', () => {
+    // Avant chaque test : la fausse API répond à delete tout de suite avec of(undefined), comme une suppression réussie.
+
+    it('OPP-04 removes the opportunity from the list after the API deletes it', () => {
+      // Préparer : injecter le store, qui charge les deux opportunités par défaut, avec les id 1 et 2.
+      // Agir : appeler remove(1).
+      // Vérifier : la fausse API delete a été appelée avec 1 ; rows n'a plus qu'une ligne, celle de l'id 2, et stats.count vaut 1.
+    });
+
+    it('OPP-04 keeps the opportunity and sets an error when the deletion fails', () => {
+      // Préparer : la fausse API delete échoue avec throwError(). Injecter le store.
+      // Agir : appeler remove(1).
+      // Vérifier : rows a toujours deux lignes, removeError vaut « La suppression a échoué. », et error vaut toujours null.
+    });
+
+    it('OPP-04 clears the previous error when deleting again', () => {
+      // Préparer : la fausse API delete échoue au premier appel, puis réussit au second. Injecter le store, puis appeler remove(1).
+      // Agir : appeler remove(1) une seconde fois.
+      // Vérifier : removeError vaut null, et rows n'a plus qu'une ligne.
+    });
+  });
 });
