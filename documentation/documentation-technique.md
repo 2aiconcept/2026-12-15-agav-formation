@@ -147,6 +147,7 @@ src/
     │       ├── page-opportunity-list-component.spec.ts             ses tests
     │       ├── page-opportunity-create-component.ts, .html, .css   création : en-tête, formulaire et encadré « À savoir »
     │       ├── form-opportunity-component.ts, .html, .css          formulaire d'une opportunité : champs, validations, Annuler et Enregistrer
+    │       ├── form-opportunity-component.spec.ts                  ses tests
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
@@ -415,6 +416,7 @@ Aucun seuil de couverture n'est encore configuré.
 | `core/auth/auth-api-service.spec.ts` | `register()` (AUTH-01) et `login()` (AUTH-02) : adresse, verbe HTTP, données envoyées et réponse renvoyée |
 | `core/auth/session-service.spec.ts` | pas de session au départ (AUTH-03), session ouverte par `start()` (AUTH-02), session entièrement effacée par `logout()` (AUTH-05), session retrouvée après un redémarrage (AUTH-04), mais pas après une déconnexion (AUTH-05) |
 | `features/opportunities/page-opportunity-list-component.spec.ts` | titre et lien vers la création, résumé au singulier et au pluriel avec le total en euros, chargement et erreur sans résumé ; une carte par statut avec son nombre, son montant et sa part, « Gagné » accentué, cartes masquées pendant le chargement et après une erreur ; une ligne par opportunité avec ses boutons, « — » pour un nom absent, lien « Modifier » vers la modification, message de liste vide, tableau masqué pendant le chargement et après une erreur ; suppression : question posée avec le titre, ligne retirée et résumé à jour après confirmation, rien après annulation, message après un échec (OPP-01, OPP-04, COM-01, COM-02) |
+| `features/opportunities/form-opportunity-component.spec.ts` | saisie envoyée prête pour l'API (« Gagné » envoyé `Gagne`, client et contact à `null`), « Prospect » par défaut, montant vide ou 0 envoyé à 0 ; aucune erreur à l'ouverture, titre obligatoire, montant négatif ou à décimales refusé avec son message, rien d'envoyé tant que la saisie est invalide ; « Annuler » émet `cancelled` sans `save` (OPP-02, COM-01) |
 | `features/opportunities/status-label-pipe.spec.ts` | texte affiché de chaque statut, « Gagné » pour `Gagne` (COM-01) |
 | `features/opportunities/opportunities-store.spec.ts` | chargement des trois listes, état de chargement, message si les opportunités ne se chargent pas, lignes avec « — » si les clients ou les contacts ne se chargent pas, nouveau chargement après une erreur (OPP-01) ; suppression réussie, échouée sans perte de la liste, message effacé à la suppression suivante (OPP-04) |
 | `features/opportunities/format-rows-util.spec.ts` | noms du client et du contact, « — » pour un nom absent ou introuvable, listes de noms vides, aucune opportunité (OPP-01) |
@@ -754,10 +756,10 @@ La colonne `aside` contient l'encadré « À savoir », une `card` Bootstrap éc
 | --- | --- | --- |
 | `titre` | `<input type="text">` | obligatoire : « Ce champ est obligatoire. » |
 | `description` | `<textarea>` | facultative |
-| `montant` | `<input type="number">` dans un `input-group` « € » | positif ou nul : « Le montant doit être positif ou nul. » ; vide, il est envoyé à 0 |
+| `montant` | `<input type="number">` dans un `input-group` « € » | entier positif ou nul : « Le montant doit être positif ou nul. », « Le montant doit être un nombre entier. » ; vide, il est envoyé à 0 |
 | `statut` | quatre boutons radio (`btn-check`) | « Prospect » au départ |
 
-Le formulaire a son propre modèle, `OpportunityFormModel`, distinct d'`OpportunityInput` : un champ nombre vide vaut `null`, donc `montant` y est de type `number | null`. Les validations (`required()`, `min()`) sont déclarées dans `form()`, avec leur message. Un message s'affiche quand le champ est `touched()` et `invalid()` : après que l'utilisateur l'a quitté, ou après un envoi, jamais à l'ouverture de la page.
+Le formulaire a son propre modèle, `OpportunityFormModel`, distinct d'`OpportunityInput` : un champ nombre vide vaut `null`, donc `montant` y est de type `number | null`. Les validations sont déclarées dans `form()`, avec leur message : `required()` et `min()`, fournies par Angular, et `validate()` pour une règle propre au projet, le montant entier. Une fonction passée à `validate()` lit la valeur du champ et renvoie une erreur `{ kind, message }`, ou `null` si la valeur est valide. Un message s'affiche quand le champ est `touched()` et `invalid()` : après que l'utilisateur l'a quitté, ou après un envoi, jamais à l'ouverture de la page.
 
 À l'envoi, `[formRoot]` lance l'option `submission` de `form()` seulement si la saisie est valide. Son action convertit le modèle en `OpportunityInput` (montant vide remplacé par 0, `entreprise_id` et `contact_id` à `null` en attendant les listes Client et Contact), puis émet l'output `save`.
 
@@ -829,4 +831,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests, et leurs tests | voir l'historique Git, messages `Step 34: …` |
 | 35 | Suppression depuis la liste : output `remove`, confirmation, `store.remove()` et `removeError`, leurs tests, les fixtures `api` et `opportunity` et le test E2E OPP-04 | voir l'historique Git, messages `Step 35: …` |
 | 36 | Page de création, mise en page : `layout-2`, `top-section-return` et encadré « À savoir » | voir l'historique Git, messages `Step 36: …` |
-| 37 | Formulaire d'opportunité : `form-opportunity` en Signal Forms, validations, outputs `save` et `cancelled` | voir l'historique Git, messages `Step 37: …` |
+| 37 | Formulaire d'opportunité : `form-opportunity` en Signal Forms, validations (dont le montant entier), outputs `save` et `cancelled`, et ses tests | voir l'historique Git, messages `Step 37: …` |

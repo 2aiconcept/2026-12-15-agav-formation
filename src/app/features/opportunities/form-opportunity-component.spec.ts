@@ -27,28 +27,90 @@ describe('FormOpportunityComponent', () => {
   // - chooseStatus : cliquer sur le libellé d'un statut, par exemple « Gagné » ;
   // - submitForm et clickCancel : cliquer sur « Enregistrer » ou sur « Annuler », retrouvés par leur texte ;
   // - countText : compter les apparitions d'un texte à l'écran.
+  function getField(label: string): HTMLInputElement {
+    const labels = Array.from(screen.querySelectorAll('label'));
+    return labels.find((element) => element.textContent?.trim().startsWith(label))?.control as HTMLInputElement;
+  }
+
+  async function fillField(label: string, value: string): Promise<void> {
+    const field = getField(label);
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  async function leaveField(label: string): Promise<void> {
+    getField(label).dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+  }
+
+  async function chooseStatus(label: string): Promise<void> {
+    const labels = Array.from(screen.querySelectorAll('label'));
+    labels.find((element) => element.textContent?.trim() === label)?.click();
+    await fixture.whenStable();
+  }
+
+  async function clickButton(text: string): Promise<void> {
+    const buttons = Array.from(screen.querySelectorAll('button'));
+    buttons.find((button) => button.textContent?.trim() === text)?.click();
+    await fixture.whenStable();
+  }
+
+  const submitForm = () => clickButton('Enregistrer');
+  const clickCancel = () => clickButton('Annuler');
+
+  function countText(text: string): number {
+    return (screen.textContent ?? '').split(text).length - 1;
+  }
 
   describe('when the form is valid', () => {
     it('OPP-02 sends the opportunity ready for the API', async () => {
       // Préparer : titre « Refonte du site », description « Nouveau site vitrine », montant 12000, statut « Gagné ».
+      await fillField('Titre', 'Refonte du site');
+      await fillField('Description', 'Nouveau site vitrine');
+      await fillField('Montant', '12000');
+      await chooseStatus('Gagné');
+
       // Agir : cliquer sur « Enregistrer ».
+      await submitForm();
+
       // Vérifier : save a reçu une seule fois ces valeurs, avec statut 'Gagne' (sans accent, COM-01),
       //            entreprise_id et contact_id à null.
+      expect(saveSpy).toHaveBeenCalledExactlyOnceWith({
+        titre: 'Refonte du site',
+        description: 'Nouveau site vitrine',
+        montant: 12000,
+        statut: 'Gagne',
+        entreprise_id: null,
+        contact_id: null,
+      });
     });
 
     it('OPP-02 selects Prospect by default', async () => {
       // Préparer : vérifier que le bouton « Prospect » est coché à l'ouverture. Remplir seulement le titre.
+      expect(getField('Prospect').checked).toBe(true);
+      await fillField('Titre', 'Refonte du site');
+
       // Agir : cliquer sur « Enregistrer ».
+      await submitForm();
+
       // Vérifier : save a reçu statut 'Prospect'.
+      expect(saveSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ statut: 'Prospect' }));
     });
 
     it.each([
       { amount: '', expected: 0 },
       { amount: '0', expected: 0 },
-    ])('OPP-02 sends an amount of $expected when the amount is "$amount"', async () => {
+    ])('OPP-02 sends an amount of $expected when the amount is "$amount"', async ({ amount, expected }) => {
       // Préparer : remplir le titre, et le montant avec la valeur du cas (vide, ou 0, la limite acceptée).
+      await fillField('Titre', 'Refonte du site');
+      await fillField('Montant', amount);
+
       // Agir : cliquer sur « Enregistrer ».
+      await submitForm();
+
       // Vérifier : save a reçu montant 0 : un montant vide vaut 0 € (OPP-02).
+      expect(saveSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ montant: expected }));
     });
   });
 
@@ -56,39 +118,64 @@ describe('FormOpportunityComponent', () => {
     it('OPP-02 shows no error when the form opens', () => {
       // Préparer et agir : rien à faire, le formulaire vient de s'afficher, avec un titre vide.
       // Vérifier : aucun des messages d'erreur n'est à l'écran.
+      expect(getField('Titre').value).toBe('');
+      expect(countText('Ce champ est obligatoire.')).toBe(0);
+      expect(countText('Le montant doit être positif ou nul.')).toBe(0);
+      expect(countText('Le montant doit être un nombre entier.')).toBe(0);
     });
 
     it('OPP-02 shows "Ce champ est obligatoire." when leaving an empty title', async () => {
       // Préparer : rien, le titre est vide.
       // Agir : quitter le champ Titre.
+      await leaveField('Titre');
+
       // Vérifier : « Ce champ est obligatoire. » est affiché une fois.
+      expect(countText('Ce champ est obligatoire.')).toBe(1);
     });
 
     it.each([
       { amount: '-1', message: 'Le montant doit être positif ou nul.' },
       { amount: '12.5', message: 'Le montant doit être un nombre entier.' },
-    ])('OPP-02 shows "$message" for an amount of $amount', async () => {
+    ])('OPP-02 shows "$message" for an amount of $amount', async ({ amount, message }) => {
       // Préparer : remplir le titre, et le montant avec la valeur du cas.
+      await fillField('Titre', 'Refonte du site');
+      await fillField('Montant', amount);
+
       // Agir : quitter le champ Montant.
+      await leaveField('Montant');
+
       // Vérifier : le message du cas est affiché une fois.
+      expect(countText(message)).toBe(1);
     });
 
     it.each([
       { case: 'the title is empty', title: '', amount: '1000' },
       { case: 'the amount is negative', title: 'Refonte du site', amount: '-1' },
       { case: 'the amount has decimals', title: 'Refonte du site', amount: '12.5' },
-    ])('OPP-02 sends nothing when $case', async () => {
+    ])('OPP-02 sends nothing when $case', async ({ title, amount }) => {
       // Préparer : remplir le titre et le montant avec les valeurs du cas.
+      await fillField('Titre', title);
+      await fillField('Montant', amount);
+
       // Agir : cliquer sur « Enregistrer ».
+      await submitForm();
+
       // Vérifier : save n'a pas été appelé.
+      expect(saveSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('cancel', () => {
     it('OPP-02 tells the page that the user cancels', async () => {
       // Préparer : remplir le titre.
+      await fillField('Titre', 'Refonte du site');
+
       // Agir : cliquer sur « Annuler ».
+      await clickCancel();
+
       // Vérifier : cancelled a été émis une fois, et save jamais.
+      expect(cancelledSpy).toHaveBeenCalledOnce();
+      expect(saveSpy).not.toHaveBeenCalled();
     });
   });
 });

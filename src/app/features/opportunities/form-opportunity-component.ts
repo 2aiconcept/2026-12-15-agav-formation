@@ -1,5 +1,5 @@
 import { Component, output, signal } from '@angular/core';
-import { form, FormField, FormRoot, min, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot, min, required, validate } from '@angular/forms/signals';
 import {
   OPPORTUNITY_STATUS,
   OpportunityInput,
@@ -54,11 +54,19 @@ export class FormOpportunityComponent {
   //    Propriété opportunityForm, en lecture seule : le formulaire, créé avec form() à partir de formModel.
   //    En second paramètre, les validations avec leur message : required() sur le titre, « Ce champ est obligatoire. » ;
   //    min() à 0 sur le montant, « Le montant doit être positif ou nul. ». Un montant vide (null) reste valide.
+  //    validate() sur le montant, pour une règle sans validateur prêt à l'emploi : un nombre à décimales renvoie une erreur
+  //    { kind, message } avec « Le montant doit être un nombre entier. » ; un nombre entier ou null renvoie null (OPP-02).
   readonly opportunityForm = form(
     this.formModel,
     (path) => {
       required(path.titre, { message: 'Ce champ est obligatoire.' });
       min(path.montant, 0, { message: 'Le montant doit être positif ou nul.' });
+      validate(path.montant, ({ value }) => {
+        const amount = value();
+        return amount !== null && !Number.isInteger(amount)
+          ? { kind: 'integer', message: 'Le montant doit être un nombre entier.' }
+          : null;
+      });
     },
     // 7. Troisième paramètre de form() : l'option submission. Son action émet save avec un OpportunityInput construit à partir de formModel :
     //    les mêmes champs, le montant remplacé par 0 s'il est null (?? 0), et entreprise_id et contact_id à null jusqu'à l'étape 38.
