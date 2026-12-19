@@ -13,6 +13,7 @@ import { OpportunitiesStore } from './opportunities-store';
 // Elle charge l'opportunité de l'adresse, affiche le formulaire prérempli, enregistre les modifications ou revient à la liste (OPP-03).
 // 3. Importer TopSectionReturnComponent (shared/) et l'ajouter dans imports : l'en-tête de la page (bloc 4).
 // 7. Importer Layout2Component (core/layout/) et FormOpportunityComponent, et les ajouter dans imports : les colonnes et le formulaire (bloc 8).
+// 13. Importer CardOpportunitySummaryComponent, et l'ajouter dans imports : le récapitulatif (bloc 15).
 @Component({
   imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent],
   selector: 'app-page-opportunity-edit',
@@ -50,6 +51,9 @@ export class PageOpportunityEditComponent {
   //     Méthode saveOpportunity, async : effacer saveError ; dans un try, attendre store.update() avec id() et la saisie,
   //     puis naviguer vers /opportunities avec await ; dans le catch, remplir saveError avec « L'enregistrement a échoué. ».
   readonly saveError = signal<string | null>(null);
+
+  // 13. Propriété draft, en lecture seule : un signal<OpportunityInput | undefined>(undefined), la saisie en cours.
+  //     Le formulaire l'écrit par [(draft)] (bloc 14), et le récapitulatif le lit (bloc 15).
 
   async saveOpportunity(input: OpportunityInput): Promise<void> {
     this.saveError.set(null);

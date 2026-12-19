@@ -6,20 +6,25 @@
     <dl class="row small mb-3">
       <dt class="col-5 fw-normal text-secondary">Client</dt>
       <!-- « — » quand aucun client n'est choisi -->
+      <!-- 3. Interpolation de companyName() à la place du texte d'exemple. -->
       <dd class="col-7 text-end">TechVision</dd>
 
       <dt class="col-5 fw-normal text-secondary">Contact</dt>
       <!-- « — » quand aucun contact n'est choisi -->
+      <!-- 5. Interpolation de contactName() à la place du texte d'exemple. -->
       <dd class="col-7 text-end">Marie Dupont</dd>
 
       <dt class="col-5 fw-normal text-secondary">Statut</dt>
       <!-- Pastille aux couleurs du statut (COM-01) : bg-warning-subtle text-warning-emphasis pour En cours -->
       <dd class="col-7 text-end">
+        <!-- 7. Liaison [class] avec statusClasses[opportunity().statut], en gardant badge et rounded-pill dans class.
+             Interpolation de opportunity().statut avec le pipe statusLabel. -->
         <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">En cours</span>
       </dd>
 
       <dt class="col-5 fw-normal text-secondary">Montant</dt>
       <!-- Montant en euros, sans décimales (COM-02) -->
+      <!-- 8. Interpolation de opportunity().montant avec le pipe currency:'EUR':'symbol':'1.0-0'. -->
       <dd class="col-7 text-end fw-semibold mb-0">120 000 €</dd>
     </dl>
     <p class="small text-secondary mb-0">Mis à jour en direct pendant la saisie.</p>

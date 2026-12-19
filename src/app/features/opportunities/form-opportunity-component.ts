@@ -116,6 +116,7 @@ export class FormOpportunityComponent {
     // 7. Troisième paramètre de form() : l'option submission. Son action émet save avec un OpportunityInput construit à partir de formModel :
     //    les mêmes champs, le montant remplacé par 0 s'il est null (?? 0), et entreprise_id et contact_id à null jusqu'à l'étape 38.
     // 21. Dans cette action, remplacer les deux null : entreprise_id reçoit companyId(), et contact_id reçoit contactId().
+    // 27. Remplacer l'objet construit ici par currentInput() (bloc 26) : la même conversion sert à l'envoi et au récapitulatif.
     {
       submission: {
         action: async () =>
@@ -132,6 +133,18 @@ export class FormOpportunityComponent {
   // 12. Importer OPPORTUNITY_STATUS depuis data-access, et STATUS_BAR_CLASSES depuis status-classes-util.
   //     Propriétés statuses (les quatre valeurs, avec Object.values()) et barClasses (STATUS_BAR_CLASSES), en lecture seule :
   //     parcourues et lues par les boutons radio (bloc 13).
+  // 26. Propriété currentInput, en lecture seule : un computed qui rassemble la saisie en OpportunityInput, comme l'action d'envoi :
+  //     les champs de formModel(), le montant remplacé par 0 s'il est null, entreprise_id avec companyId() et contact_id avec contactId().
+  //     Il se recalcule à chaque frappe. Lu par l'envoi (bloc 27) et recopié dans draft (bloc 29).
+
+  // 28. Compléter l'import de @angular/core avec model.
+  //     Propriété draft, en lecture seule : model<OpportunityInput | undefined>(), un input que le formulaire peut aussi modifier.
+  //     La page le lie dans les deux sens avec [(draft)] : elle reçoit la saisie en cours, pour le récapitulatif (OPP-03).
+
+  // 29. Compléter l'import de @angular/core avec effect.
+  //     Constructeur : un effect() qui recopie currentInput() dans draft avec set(), à chaque changement de la saisie.
+  //     Écart à signaler : la documentation d'Angular réserve effect() aux API non réactives ; ici, il fait le lien avec model() (décision 13).
+
   readonly statuses = Object.values(OPPORTUNITY_STATUS);
   readonly barClasses = STATUS_BAR_CLASSES;
 }
