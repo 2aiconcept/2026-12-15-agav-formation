@@ -10,6 +10,7 @@
   <!-- Bloc principal : le formulaire de l'opportunité -->
   <!-- 6. Balise app-form-opportunity, à la place du commentaire d'emplacement, avec l'attribut main : elle va dans la colonne large. -->
   <!-- 9. Liaison (cancelled) sur cette balise : appeler cancelCreation(). -->
+  <!-- 11. Liaisons [companies] et [contacts] sur cette balise, avec store.companies() et store.contacts(). -->
   <app-form-opportunity main (cancelled)="cancelCreation()" />
 
   <!-- Bloc d'accompagnement : l'encadré « À savoir », des conseils de saisie (OPP-02) -->

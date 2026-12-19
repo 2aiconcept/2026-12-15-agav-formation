@@ -13,6 +13,7 @@ import { StatusLabelPipe } from './status-label-pipe';
 // 8. Importer FormRoot depuis @angular/forms/signals, et le déclarer dans imports (bloc 8 du template).
 // 9. Importer FormField depuis @angular/forms/signals, et le déclarer dans imports (blocs 9 à 11 et 13 du template).
 // 13. Importer StatusLabelPipe, et le déclarer dans imports (bloc 13 du template).
+// 16. Importer FormsModule depuis @angular/forms, et le déclarer dans imports : [(ngModel)] et [ngValue] des listes (blocs 16 et 19 du template).
 
 // 1. Importer le type OpportunityStatus depuis data-access.
 //    Interface OpportunityFormModel : le modèle du formulaire, proche de ce que l'utilisateur voit. titre et description (textes),
@@ -39,6 +40,21 @@ export class FormOpportunityComponent {
   // 4. Importer le type OpportunityInput depuis data-access.
   //    Output save, avec output<OpportunityInput>() : envoie à la page une opportunité prête pour l'API. Émis seulement si la saisie est valide (bloc 7).
   readonly save = output<OpportunityInput>();
+
+  // 14. Compléter l'import de @angular/core avec input, et importer les types Company et Contact depuis data-access.
+  //     Inputs companies et contacts, en lecture seule, avec input.required<Company[]>() et input.required<Contact[]>() :
+  //     la page fournit les listes du store. Lus par le select Client (bloc 16) et par companyContacts (bloc 18).
+
+  // 15. Propriété companyId, en lecture seule : un signal<number | null>(null), l'id du client choisi, null tant qu'il n'y en a pas.
+  //     Liée au select Client (bloc 16). Elle deviendra un linkedSignal initialisé depuis l'opportunité à l'étape 40.
+
+  // 17. Compléter l'import de @angular/core avec linkedSignal.
+  //     Propriété contactId, en lecture seule : un linkedSignal<number | null, number | null>, avec source companyId et une computation
+  //     qui renvoie null. On peut choisir un contact, mais changer de client le remet à null (OPP-02). Lié au select Contact (bloc 19).
+
+  // 18. Compléter l'import de @angular/core avec computed.
+  //     Propriété companyContacts, en lecture seule : un computed qui garde les contacts() dont entreprise_id vaut companyId().
+  //     Aucun appel à l'API : les contacts sont déjà chargés par le store. Parcourue par le select Contact (bloc 19).
 
   // 5. Compléter l'import de @angular/core avec signal.
   //    Propriété formModel, en lecture seule : un signal() de type OpportunityFormModel. Titre et description vides, montant null,
@@ -70,6 +86,7 @@ export class FormOpportunityComponent {
     },
     // 7. Troisième paramètre de form() : l'option submission. Son action émet save avec un OpportunityInput construit à partir de formModel :
     //    les mêmes champs, le montant remplacé par 0 s'il est null (?? 0), et entreprise_id et contact_id à null jusqu'à l'étape 38.
+    // 21. Dans cette action, remplacer les deux null : entreprise_id reçoit companyId(), et contact_id reçoit contactId().
     {
       submission: {
         action: async () =>

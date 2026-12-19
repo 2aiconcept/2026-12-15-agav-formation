@@ -61,6 +61,10 @@
     </div>
 
     <!-- Client et contact, côte à côte sur grand écran : le contact dépend du client choisi (OPP-02) -->
+    <!-- 16. Attribut ngNoForm sur la balise form, en haut du fichier : FormsModule ne doit pas gérer ce formulaire,
+         sinon ngModel exige un attribut name (erreur NG01352). Le formulaire reste géré par formRoot.
+         Sur le select Client : [(ngModel)] lié à companyId. Première option : [ngValue] à null.
+         @for sur companies(), avec track company.id, autour de l'option d'exemple : [ngValue] lié à company.id, interpolation de company.nom. -->
     <div class="row g-3">
       <div class="col-12 col-md-6">
         <label class="form-label fw-semibold" for="company">Client</label>
@@ -73,6 +77,10 @@
       <div class="col-12 col-md-6">
         <label class="form-label fw-semibold" for="contact">Contact</label>
         <!-- Désactivé tant qu'aucun client n'est choisi -->
+        <!-- 19. Sur le select Contact : [(ngModel)] lié à contactId, et liaison [disabled] vraie quand companyId() vaut null, à la place de disabled.
+             @if sur companyId() === null : la première option « Choisissez d'abord un client » ; @else : « Choisir un contact… ». Les deux avec [ngValue] à null.
+             @for sur companyContacts(), avec track contact.id, autour de l'option d'exemple : [ngValue] lié à contact.id,
+             interpolations de contact.prenom et contact.nom. -->
         <select id="contact" class="form-select" disabled>
           <!-- Première option, affichée tant qu'aucun client n'est choisi -->
           <option>Choisissez d'abord un client</option>
@@ -83,6 +91,8 @@
         </select>
       </div>
       <div class="col-12 mt-2">
+        <!-- 20. @if sur companyId() === null autour du premier texte d'aide, @else autour du second. L'id company-help sur les deux,
+             pour que le select Client reste relié au texte affiché. -->
         <!-- Texte d'aide, affiché tant qu'aucun client n'est choisi -->
         <p id="company-help" class="form-text mb-0">La liste des contacts s'affiche après le choix du client.</p>
         <!-- Texte d'aide, affiché une fois un client choisi -->

@@ -20,6 +20,10 @@ export class PageOpportunityCreateComponent {
   //    Propriété privée router, en lecture seule, avec inject(Router) : la page décide où aller.
   private readonly router = inject(Router);
 
+  // 10. Importer OpportunitiesStore.
+  //     Propriété store, en lecture seule, avec inject(OpportunitiesStore) : le store de la feature, fourni par la route.
+  //     Ses listes companies et contacts sont passées au formulaire (bloc 11). Publique : le template la lit.
+
   // 8. Méthode cancelCreation : naviguer vers /opportunities avec navigateByUrl(), précédé de void, car la Promise n'est pas attendue.
   //    Appelée quand le formulaire émet cancelled (bloc 9).
   cancelCreation(): void {
