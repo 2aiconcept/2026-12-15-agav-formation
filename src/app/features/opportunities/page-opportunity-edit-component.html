@@ -1,7 +1,13 @@
 <!-- En-tête : le lien « Retour à la liste », puis le titre, affichés dans tous les états (OPP-03) -->
 <!-- 4. Balise app-top-section-return, à la place du titre provisoire et du commentaire d'emplacement,
      avec les attributs title="Modifier l'opportunité" et returnUrl="/opportunities". Elle reste affichée dans tous les états. -->
-<app-top-section-return title="Modifier l'opportunité" returnUrl="/opportunities" />
+<app-top-section-return title="Modifier l'opportunité" returnUrl="/opportunities">
+  <!-- Bandeau, affiché dès que la saisie a commencé : projeté à droite du titre par l'attribut actions -->
+  <div actions class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-0" role="status">
+    <!-- Emplacement de l'icône alert (triangle d'avertissement) -->
+    Modifications non enregistrées
+  </div>
+</app-top-section-return>
 
 <!-- 6. @if sur opportunity.isLoading() autour de l'indicateur ; @else if sur opportunity.error() autour du message de chargement ;
      @else if sur opportunity.hasValue() autour du bloc final (layout et formulaire). L'ordre compte : value() ne se lit qu'après hasValue(). -->

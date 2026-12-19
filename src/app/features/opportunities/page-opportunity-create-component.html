@@ -1,7 +1,13 @@
 <!-- En-tête : le lien « Retour à la liste », puis le titre (OPP-02) -->
 <!-- 2. Balise app-top-section-return, à la place du titre provisoire et du commentaire d'emplacement,
      avec les attributs title="Nouvelle opportunité" et returnUrl="/opportunities". returnLabel garde sa valeur par défaut. -->
-<app-top-section-return title="Nouvelle opportunité" returnUrl="/opportunities" />
+<app-top-section-return title="Nouvelle opportunité" returnUrl="/opportunities">
+  <!-- Bandeau, affiché dès que la saisie a commencé : projeté à droite du titre par l'attribut actions -->
+  <div actions class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-0" role="status">
+    <!-- Emplacement de l'icône alert (triangle d'avertissement) -->
+    Saisie en cours, non enregistrée
+  </div>
+</app-top-section-return>
 
 <!-- Message d'erreur, affiché seulement après un enregistrement qui a échoué : la saisie reste dans le formulaire (OPP-02) -->
 <!-- 15. @if sur saveError() autour du message. Interpolation de saveError() à la place du texte d'exemple. -->
