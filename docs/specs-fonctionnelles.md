@@ -110,7 +110,7 @@ Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et
 - Les champs sont :
   - titre, obligatoire : vide, il affiche « Ce champ est obligatoire. » ;
   - description ;
-  - montant, un nombre positif ou nul : vide, il vaut 0 € ; négatif, il affiche « Le montant doit être positif ou nul. » ;
+  - montant, un nombre entier positif ou nul : vide, il vaut 0 € ; négatif, il affiche « Le montant doit être positif ou nul. » ; avec des décimales, il affiche « Le montant doit être un nombre entier. » ;
   - statut, « Prospect » par défaut ;
   - client ;
   - contact.
