@@ -288,6 +288,23 @@ describe('FormOpportunityComponent', () => {
       expect(draftSpy).toHaveBeenLastCalledWith(expect.objectContaining({ titre: 'Refonte du site', entreprise_id: 1 }));
     });
 
+    describe('input in progress', () => {
+      it('OPP-02 has nothing in progress when the form opens', () => {
+        // Préparer et agir : rien à faire, le formulaire de création vient de s'afficher.
+        // Vérifier : isDirty() vaut false.
+      });
+
+      it.each([
+        { case: 'a title is typed', act: () => fillField('Titre', 'Refonte du site') },
+        { case: 'a status is chosen', act: () => chooseStatus('Gagné') },
+        { case: 'a client is chosen', act: () => chooseOption('Client', 'TechVision') },
+      ])('OPP-02 has an input in progress when $case', async ({ act }) => {
+        // Préparer : rien, le formulaire est vide.
+        // Agir : l'action du cas.
+        // Vérifier : isDirty() vaut true.
+      });
+    });
+
     describe('editing an opportunity', () => {
       // beforeEach : donner au formulaire l'opportunité à modifier avec setInput('opportunity', …) :
       //              « Migration Cloud AWS », sa description, 120 000, statut Gagne, client TechVision (1), contact Thomas Nguyen (12).
@@ -349,6 +366,20 @@ describe('FormOpportunityComponent', () => {
         expect(getSelectedOption('Client')).toBe('Choisir un client…');
         expect(getField('Contact').disabled).toBe(true);
         expect(getSelectedOption('Contact')).toBe("Choisissez d'abord un client");
+      });
+
+      it('OPP-03 has no change when the opportunity is loaded', () => {
+        // Préparer et agir : rien à faire, le formulaire vient de recevoir l'opportunité.
+        // Vérifier : isDirty() vaut false.
+      });
+
+      it.each([
+        { case: 'the amount changes', act: () => fillField('Montant', '150000') },
+        { case: 'the contact changes', act: () => chooseOption('Contact', 'Marie Dupont') },
+      ])('OPP-03 has unsaved changes when $case', async ({ act }) => {
+        // Préparer : rien, Thomas Nguyen et 120 000 sont préremplis.
+        // Agir : l'action du cas.
+        // Vérifier : isDirty() vaut true.
       });
 
       it('OPP-03 clears the prefilled contact when the client changes', async () => {

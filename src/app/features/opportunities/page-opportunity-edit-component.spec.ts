@@ -229,4 +229,13 @@ describe('PageOpportunityEditComponent', () => {
       expect(getSummaryCard()).toContain('Perdu');
     });
   });
+
+  describe('unsaved changes banner', () => {
+    it('OPP-03 shows "Modifications non enregistrées" once a value changes', async () => {
+      // Préparer : ouvrir la page de modification, une fois l'opportunité chargée.
+      // Vérifier : « Modifications non enregistrées » n'est pas affiché.
+      // Agir : remplacer le montant par 90000.
+      // Vérifier : « Modifications non enregistrées » est affiché une fois.
+    });
+  });
 });
