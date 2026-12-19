@@ -9,7 +9,8 @@
     "test": "ng test",
     "e2e": "playwright test",
     "lint": "ng lint",
-    "compodoc": "npx compodoc -s -p tsconfig.doc.json"
+    "compodoc": "npx compodoc -s -p tsconfig.doc.json",
+    "e2e-navigateur": "npx playwright test --ui"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
