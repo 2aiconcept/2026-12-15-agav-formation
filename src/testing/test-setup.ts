@@ -8,3 +8,7 @@ beforeEach(() => {
 
 // 2. Dans angular.json, ajouter au target test une section options avec setupFiles : un tableau qui contient le chemin de ce fichier.
 //    Sans cette déclaration, Vitest ne charge pas ce fichier.
+
+// 3. jsdom, le faux navigateur de Vitest, ne fournit ni showModal() ni close() pour <dialog>.
+//    Les ajouter à HTMLDialogElement.prototype, seulement s'ils manquent (??=) : showModal() passe open à vrai,
+//    close() passe open à faux. Le vrai <dialog> sera vérifié par les tests E2E, dans un vrai navigateur.

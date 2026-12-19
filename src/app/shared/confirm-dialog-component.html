@@ -1,5 +1,9 @@
 <!-- Boîte de dialogue de confirmation, générique : les textes viennent de la page qui pose la question.
      Elle est fermée par défaut, et ouverte avec showModal() : le navigateur assombrit le fond et gère la touche Échap. -->
+<!-- 6. Liaison (cancel) sur la balise dialog : la touche Échap ferme la boîte, et compte comme confirmDialog.answer(false). -->
+<!-- 4. Référence #dialog sur la balise dialog, lue par viewChild (bloc 2).
+     À l'intérieur, @if sur confirmDialog.request(), avec as request : le contenu n'existe que pendant une demande.
+     Interpolations de request.title, request.message, request.cancelLabel et request.confirmLabel, à la place des textes d'exemple. -->
 <dialog class="crm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
   <div class="p-4">
     <h2 id="confirm-dialog-title" class="h5">Supprimer l'opportunité ?</h2>
@@ -8,6 +12,8 @@
     <div class="d-flex justify-content-end gap-2">
       <button class="btn btn-outline-secondary" type="button">Annuler</button>
       <!-- Bouton de confirmation : btn-danger pour une action dangereuse, btn-primary sinon -->
+      <!-- 5. Liaison (click) sur chaque bouton : confirmDialog.answer(false) pour l'annulation, confirmDialog.answer(true) pour la confirmation.
+           Liaisons [class.btn-danger] avec request.danger et [class.btn-primary] avec son contraire, à la place de la classe btn-danger écrite en dur. -->
       <button class="btn btn-danger" type="button">Supprimer</button>
     </div>
   </div>

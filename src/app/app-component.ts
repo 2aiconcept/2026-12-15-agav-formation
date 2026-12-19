@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 // 1. Importer RouterOutlet : la directive qui affiche la page de la route active.
 import { RouterOutlet } from '@angular/router';
+// 3. Importer ConfirmDialogComponent depuis shared, et le déclarer dans imports.
 
 @Component({
   // selector : app-root, la balise que index.html contient pour démarrer l'application.
