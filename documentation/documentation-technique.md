@@ -758,10 +758,12 @@ La colonne `aside` contient l'encadré « À savoir », une `card` Bootstrap éc
 | `description` | `<textarea>` | facultative |
 | `montant` | `<input type="number">` dans un `input-group` « € » | entier positif ou nul : « Le montant doit être positif ou nul. », « Le montant doit être un nombre entier. » ; vide, il est envoyé à 0 |
 | `statut` | quatre boutons radio (`btn-check`) | « Prospect » au départ |
+| client | `<select>` | les entreprises reçues dans l'input `companies` |
+| contact | `<select>` | désactivé tant qu'aucun client n'est choisi, puis limité aux contacts de ce client ; vidé quand le client change |
 
 Le formulaire a son propre modèle, `OpportunityFormModel`, distinct d'`OpportunityInput` : un champ nombre vide vaut `null`, donc `montant` y est de type `number | null`. Les validations sont déclarées dans `form()`, avec leur message : `required()` et `min()`, fournies par Angular, et `validate()` pour une règle propre au projet, le montant entier. Une fonction passée à `validate()` lit la valeur du champ et renvoie une erreur `{ kind, message }`, ou `null` si la valeur est valide. Un message s'affiche quand le champ est `touched()` et `invalid()` : après que l'utilisateur l'a quitté, ou après un envoi, jamais à l'ouverture de la page.
 
-À l'envoi, `[formRoot]` lance l'option `submission` de `form()` seulement si la saisie est valide. Son action convertit le modèle en `OpportunityInput` (montant vide remplacé par 0, `entreprise_id` et `contact_id` à `null` en attendant les listes Client et Contact), puis émet l'output `save`.
+À l'envoi, `[formRoot]` lance l'option `submission` de `form()` seulement si la saisie est valide. Son action convertit le modèle en `OpportunityInput` (montant vide remplacé par 0, `entreprise_id` et `contact_id` lus dans `companyId()` et `contactId()`), puis émet l'output `save`.
 
 Les radios du statut sont liés au même champ avec `[formField]`, chacun avec sa valeur dans `[value]`. Signal Forms leur donne un `name` commun ; un attribut `name` écrit à la main est refusé (erreur NG8022). Les libellés passent par le pipe `statusLabel`, les pastilles par `STATUS_BAR_CLASSES`.
 
@@ -769,6 +771,18 @@ Les radios du statut sont liés au même champ avec `[formField]`, chacun avec s
 | --- | --- | --- |
 | `save` | après « Enregistrer », si la saisie est valide, avec un `OpportunityInput` | rien pour l'instant : l'enregistrement est à venir |
 | `cancelled` | après « Annuler » | `cancelCreation()` navigue vers `/opportunities` |
+
+**Les listes Client et Contact.** Le formulaire reçoit les entreprises et les contacts par deux inputs obligatoires, `companies` et `contacts` ; la page de création les lit dans `OpportunitiesStore`. Les deux listes ne font pas partie du modèle Signal Forms : un `<select>` lié par `[formField]` n'accepte qu'une valeur texte, alors que l'API attend des `id` numériques. Elles sont liées à deux signaux du composant avec `[(ngModel)]`, et chaque option porte son `id` avec `[ngValue]`, qui garde le type `number`.
+
+| Signal | Rôle |
+| --- | --- |
+| `companyId` | `signal<number \| null>`, le client choisi |
+| `contactId` | `linkedSignal` de source `companyId` : modifiable par l'utilisateur, remis à `null` quand le client change |
+| `companyContacts` | `computed` qui filtre `contacts()` sur `entreprise_id === companyId()`, sans appel à l'API |
+
+`FormsModule`, nécessaire à `ngModel`, pose aussi la directive `NgForm` sur toute balise `<form>`. L'attribut `ngNoForm` l'en empêche : le formulaire reste géré par `[formRoot]`. Sans cet attribut, Angular lève l'erreur NG01352, car `ngModel` exige alors un attribut `name`.
+
+Le texte d'aide sous le client change selon qu'un client est choisi ou non. Il garde l'`id` `company-help`, relié au select Client par `aria-describedby`.
 
 L'output s'appelle `cancelled` et non `cancel` : la règle ESLint `@angular-eslint/no-output-native` interdit de donner à un output le nom d'un événement natif du navigateur.
 
@@ -832,3 +846,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 35 | Suppression depuis la liste : output `remove`, confirmation, `store.remove()` et `removeError`, leurs tests, les fixtures `api` et `opportunity` et le test E2E OPP-04 | voir l'historique Git, messages `Step 35: …` |
 | 36 | Page de création, mise en page : `layout-2`, `top-section-return` et encadré « À savoir » | voir l'historique Git, messages `Step 36: …` |
 | 37 | Formulaire d'opportunité : `form-opportunity` en Signal Forms, validations (dont le montant entier), outputs `save` et `cancelled`, et ses tests | voir l'historique Git, messages `Step 37: …` |
+| 38 | Listes Client et Contact dépendantes : `[(ngModel)]` et `[ngValue]`, `linkedSignal`, `computed`, textes d'aide | voir l'historique Git, messages `Step 38: …` |

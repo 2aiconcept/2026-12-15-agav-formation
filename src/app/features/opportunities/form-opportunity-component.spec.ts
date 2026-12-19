@@ -18,6 +18,8 @@ describe('FormOpportunityComponent', () => {
     cancelledSpy = vi.fn<() => void>();
     fixture.componentInstance.save.subscribe(saveSpy);
     fixture.componentInstance.cancelled.subscribe(cancelledSpy);
+    fixture.componentRef.setInput('companies', []);
+    fixture.componentRef.setInput('contacts', []);
     await fixture.whenStable();
   });
 

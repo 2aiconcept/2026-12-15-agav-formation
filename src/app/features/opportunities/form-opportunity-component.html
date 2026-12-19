@@ -1,6 +1,6 @@
 <!-- Formulaire d'une opportunité (OPP-02) : les champs dans le corps de la carte, les boutons dans son pied -->
 <!-- 8. Directive formRoot, liée à opportunityForm : à l'envoi, elle empêche le rechargement de la page, affiche les erreurs et lance l'action. -->
-<form class="card" [formRoot]="opportunityForm">
+<form class="card" ngNoForm [formRoot]="opportunityForm">
   <div class="card-body d-flex flex-column gap-4">
     <!-- Titre, seul champ obligatoire -->
     <div>
@@ -68,10 +68,12 @@
     <div class="row g-3">
       <div class="col-12 col-md-6">
         <label class="form-label fw-semibold" for="company">Client</label>
-        <select id="company" class="form-select" aria-describedby="company-help">
-          <option>Choisir un client…</option>
-          <!-- Une option par entreprise : seule la première est montrée ici -->
-          <option>StratConseil</option>
+        <select id="company" class="form-select" aria-describedby="company-help" [(ngModel)]="companyId">
+          <option [ngValue]="null">Choisir un client…</option>
+          <!-- Une option par entreprise -->
+          @for (company of companies(); track company.id) {
+            <option [ngValue]="company.id">{{ company.nom }}</option>
+          }
         </select>
       </div>
       <div class="col-12 col-md-6">
@@ -81,22 +83,30 @@
              @if sur companyId() === null : la première option « Choisissez d'abord un client » ; @else : « Choisir un contact… ». Les deux avec [ngValue] à null.
              @for sur companyContacts(), avec track contact.id, autour de l'option d'exemple : [ngValue] lié à contact.id,
              interpolations de contact.prenom et contact.nom. -->
-        <select id="contact" class="form-select" disabled>
-          <!-- Première option, affichée tant qu'aucun client n'est choisi -->
-          <option>Choisissez d'abord un client</option>
-          <!-- Première option, affichée une fois un client choisi -->
-          <option>Choisir un contact…</option>
-          <!-- Une option par contact du client choisi, « Prénom Nom » : seule la première est montrée ici -->
-          <option>Sophie Martin</option>
+        <select id="contact" class="form-select" [(ngModel)]="contactId" [disabled]="companyId() === null">
+          @if (companyId() === null) {
+            <!-- Première option, affichée tant qu'aucun client n'est choisi -->
+            <option [ngValue]="null">Choisissez d'abord un client</option>
+          } @else {
+            <!-- Première option, affichée une fois un client choisi -->
+            <option [ngValue]="null">Choisir un contact…</option>
+          }
+          <!-- Une option par contact du client choisi, « Prénom Nom » -->
+          @for (contact of companyContacts(); track contact.id) {
+            <option [ngValue]="contact.id">{{ contact.prenom }} {{ contact.nom }}</option>
+          }
         </select>
       </div>
       <div class="col-12 mt-2">
         <!-- 20. @if sur companyId() === null autour du premier texte d'aide, @else autour du second. L'id company-help sur les deux,
              pour que le select Client reste relié au texte affiché. -->
-        <!-- Texte d'aide, affiché tant qu'aucun client n'est choisi -->
-        <p id="company-help" class="form-text mb-0">La liste des contacts s'affiche après le choix du client.</p>
-        <!-- Texte d'aide, affiché une fois un client choisi -->
-        <p class="form-text mb-0">Seuls les contacts de ce client sont proposés.</p>
+        @if (companyId() === null) {
+          <!-- Texte d'aide, affiché tant qu'aucun client n'est choisi -->
+          <p id="company-help" class="form-text mb-0">La liste des contacts s'affiche après le choix du client.</p>
+        } @else {
+          <!-- Texte d'aide, affiché une fois un client choisi -->
+          <p id="company-help" class="form-text mb-0">Seuls les contacts de ce client sont proposés.</p>
+        }
       </div>
     </div>
 

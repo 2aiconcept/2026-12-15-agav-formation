@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Layout2Component } from '../../core/layout/layout-2-component';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
 import { FormOpportunityComponent } from './form-opportunity-component';
+import { OpportunitiesStore } from './opportunities-store';
 
 // Page de création : un composant routé, affiché par le routeur dans le <router-outlet /> du shell.
 // Elle assemble l'en-tête, le formulaire et l'encadré « À savoir ». L'enregistrement arrive à l'étape 39.
@@ -23,6 +24,7 @@ export class PageOpportunityCreateComponent {
   // 10. Importer OpportunitiesStore.
   //     Propriété store, en lecture seule, avec inject(OpportunitiesStore) : le store de la feature, fourni par la route.
   //     Ses listes companies et contacts sont passées au formulaire (bloc 11). Publique : le template la lit.
+  readonly store = inject(OpportunitiesStore);
 
   // 8. Méthode cancelCreation : naviguer vers /opportunities avec navigateByUrl(), précédé de void, car la Promise n'est pas attendue.
   //    Appelée quand le formulaire émet cancelled (bloc 9).

@@ -1,10 +1,13 @@
-import { Component, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { form, FormField, FormRoot, min, required, validate } from '@angular/forms/signals';
 import {
   OPPORTUNITY_STATUS,
   OpportunityInput,
   OpportunityStatus,
 } from '../../data-access/opportunities/opportunity-model';
+import { Company } from '../../data-access/companies/company-model';
+import { Contact } from '../../data-access/contacts/contact-model';
 import { STATUS_BAR_CLASSES } from './status-classes-util';
 import { StatusLabelPipe } from './status-label-pipe';
 
@@ -26,7 +29,7 @@ interface OpportunityFormModel {
 }
 
 @Component({
-  imports: [FormRoot, FormField, StatusLabelPipe],
+  imports: [FormRoot, FormField, StatusLabelPipe, FormsModule],
   selector: 'app-form-opportunity',
   styleUrl: './form-opportunity-component.css',
   templateUrl: './form-opportunity-component.html',
@@ -44,17 +47,27 @@ export class FormOpportunityComponent {
   // 14. Compléter l'import de @angular/core avec input, et importer les types Company et Contact depuis data-access.
   //     Inputs companies et contacts, en lecture seule, avec input.required<Company[]>() et input.required<Contact[]>() :
   //     la page fournit les listes du store. Lus par le select Client (bloc 16) et par companyContacts (bloc 18).
+  readonly companies = input.required<Company[]>();
+  readonly contacts = input.required<Contact[]>();
 
   // 15. Propriété companyId, en lecture seule : un signal<number | null>(null), l'id du client choisi, null tant qu'il n'y en a pas.
   //     Liée au select Client (bloc 16). Elle deviendra un linkedSignal initialisé depuis l'opportunité à l'étape 40.
+  readonly companyId = signal<number | null>(null);
 
   // 17. Compléter l'import de @angular/core avec linkedSignal.
   //     Propriété contactId, en lecture seule : un linkedSignal<number | null, number | null>, avec source companyId et une computation
   //     qui renvoie null. On peut choisir un contact, mais changer de client le remet à null (OPP-02). Lié au select Contact (bloc 19).
+  readonly contactId = linkedSignal<number | null, number | null>({
+    source: this.companyId,
+    computation: () => null,
+  });
 
   // 18. Compléter l'import de @angular/core avec computed.
   //     Propriété companyContacts, en lecture seule : un computed qui garde les contacts() dont entreprise_id vaut companyId().
   //     Aucun appel à l'API : les contacts sont déjà chargés par le store. Parcourue par le select Contact (bloc 19).
+  readonly companyContacts = computed(() =>
+    this.contacts().filter((contact) => contact.entreprise_id === this.companyId()),
+  );
 
   // 5. Compléter l'import de @angular/core avec signal.
   //    Propriété formModel, en lecture seule : un signal() de type OpportunityFormModel. Titre et description vides, montant null,
@@ -93,8 +106,8 @@ export class FormOpportunityComponent {
           this.save.emit({
             ...this.formModel(),
             montant: this.formModel().montant ?? 0,
-            entreprise_id: null,
-            contact_id: null,
+            entreprise_id: this.companyId(),
+            contact_id: this.contactId(),
           }),
       },
     },
