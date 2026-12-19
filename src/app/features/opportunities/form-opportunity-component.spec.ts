@@ -272,10 +272,20 @@ describe('FormOpportunityComponent', () => {
 
     it('OPP-03 sends the current input to the page while the user types', async () => {
       // Préparer : s'abonner à l'output draftChange, créé par model(), avec une fausse fonction vi.fn().
+      const draftSpy = vi.fn<(draft: OpportunityInput | undefined) => void>();
+      fixture.componentInstance.draft.subscribe(draftSpy);
+
       // Agir : remplir le titre « Refonte du site ».
+      await fillField('Titre', 'Refonte du site');
+
       // Vérifier : draftChange a reçu en dernier une saisie avec ce titre.
+      expect(draftSpy).toHaveBeenLastCalledWith(expect.objectContaining({ titre: 'Refonte du site' }));
+
       // Agir : choisir TechVision.
+      await chooseOption('Client', 'TechVision');
+
       // Vérifier : draftChange a reçu en dernier une saisie avec entreprise_id 1.
+      expect(draftSpy).toHaveBeenLastCalledWith(expect.objectContaining({ titre: 'Refonte du site', entreprise_id: 1 }));
     });
 
     describe('editing an opportunity', () => {

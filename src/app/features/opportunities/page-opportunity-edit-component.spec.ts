@@ -97,6 +97,19 @@ describe('PageOpportunityEditComponent', () => {
     return normalizeSpaces(screen().querySelector('p')?.textContent ?? '');
   }
 
+  // getSummaryCard : le texte de la carte « Récapitulatif », retrouvée par son nom (aria-labelledby), avec des espaces normalisés.
+  function getSummaryCard(): string {
+    const card = screen().querySelector('section[aria-labelledby="summary-title"]');
+    return normalizeSpaces(card?.textContent ?? '');
+  }
+
+  // clickLabel : cliquer sur un libellé, par exemple celui d'un statut, puis attendre que l'écran se mette à jour.
+  async function clickLabel(text: string): Promise<void> {
+    const labels = Array.from(screen().querySelectorAll('label'));
+    labels.find((label) => label.textContent?.trim() === text)?.click();
+    await harness.fixture.whenStable();
+  }
+
   function countText(text: string): number {
     return (screen().textContent ?? '').split(text).length - 1;
   }
@@ -200,10 +213,20 @@ describe('PageOpportunityEditComponent', () => {
   describe('live summary', () => {
     it('OPP-03 updates the summary while the user types', async () => {
       // Préparer : ouvrir la page ; le récapitulatif affiche le montant de l'opportunité, « 85 000 € ».
+      await openPage();
+      expect(getSummaryCard()).toContain('85 000 €');
+
       // Agir : remplacer le montant par 90000.
+      await fillField('Montant', '90000');
+
       // Vérifier : le récapitulatif affiche « 90 000 € ».
+      expect(getSummaryCard()).toContain('90 000 €');
+
       // Agir : choisir le statut « Perdu ».
+      await clickLabel('Perdu');
+
       // Vérifier : le récapitulatif affiche « Perdu ».
+      expect(getSummaryCard()).toContain('Perdu');
     });
   });
 });
