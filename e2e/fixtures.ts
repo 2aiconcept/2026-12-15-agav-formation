@@ -24,8 +24,12 @@ export const testUser = {
   name: readEnv('E2E_USER_NAME'),
 };
 
+// 3. Type TestOpportunity, exporté : id et titre de l'opportunité créée par la fixture opportunity, avec les noms de champs de l'API.
+
 // 2. Étendre base avec extend() : une fixture par page object (loginPage, registerPage, headerPage, listPage, formPage).
 //    Chacune crée le page object avec la page du test, puis le fournit avec use(). Un test ne reçoit que celles qu'il demande.
+// 4. Ajouter les types des nouvelles fixtures dans extend<…>() : confirmDialog (ConfirmDialogPage, à importer), api (APIRequestContext)
+//    et opportunity (TestOpportunity).
 export const test = base.extend<{
   loginPage: LoginPage;
   registerPage: RegisterPage;
@@ -38,4 +42,18 @@ export const test = base.extend<{
   headerPage: ({ page }, use) => use(new HeaderPage(page)),
   listPage: ({ page }, use) => use(new OpportunityListPage(page)),
   formPage: ({ page }, use) => use(new OpportunityFormPage(page)),
+
+  // 5. Fixture confirmDialog : crée le ConfirmDialogPage avec la page du test, comme les autres page objects.
+
+  // 6. Fixture api, à partir de la fixture playwright : un contexte de requêtes vers l'API de recette, connecté avec le compte de test.
+  //    - baseURL : readEnv('E2E_API_URL') suivi d'un « / », pour que le chemin « opportunites » s'ajoute après /api au lieu de le remplacer ;
+  //    - POST auth/login avec l'e-mail et le mot de passe de testUser, puis lire le token dans la réponse JSON ;
+  //    - un second contexte, avec la même baseURL et l'en-tête Authorization « Bearer <token> » dans extraHTTPHeaders, fourni avec use() ;
+  //    - après use(), fermer les deux contextes avec dispose().
+
+  // 7. Fixture opportunity, qui dépend de api et reçoit testInfo : crée l'opportunité du test avant lui, et la supprime après.
+  //    - titre unique : « E2E suppression », Date.now() et testInfo.workerIndex, car les tests tournent en parallèle ;
+  //    - POST opportunites avec titre, montant et statut Prospect ; l'API répond 201 avec l'opportunité créée, dont l'id ;
+  //    - use() avec l'id et le titre ;
+  //    - après use(), DELETE opportunites/<id>, sans vérifier le statut : si le test l'a déjà supprimée, l'API répond 404, et ce n'est pas une erreur.
 });
