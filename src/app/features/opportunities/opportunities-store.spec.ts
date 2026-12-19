@@ -161,4 +161,19 @@ describe('OpportunitiesStore', () => {
       expect(store.rows()).toHaveLength(1);
     });
   });
+
+  describe('add', () => {
+    it('OPP-02 adds the created opportunity to the list', async () => {
+      // Préparer : la fausse API getAll répond avec une seule opportunité de 85 000 (id 1) ; create répond avec l'opportunité créée,
+      //            « Refonte du site », 12 000, avec l'id 5 donné par l'API. Injecter le store.
+      // Agir : attendre store.add() avec la saisie « Refonte du site », 12 000.
+      // Vérifier : create a reçu cette saisie ; rows a deux lignes, avec les id 1 et 5 ; stats compte 2 opportunités pour 97 000.
+    });
+
+    it('OPP-02 rejects and keeps the list when the API fails', async () => {
+      // Préparer : la fausse API create échoue avec throwError(). Injecter le store, qui charge les deux opportunités par défaut.
+      // Agir et vérifier : la Promise de store.add() est rejetée (await expect(…).rejects.toThrow()).
+      // Vérifier : rows a toujours deux lignes.
+    });
+  });
 });
