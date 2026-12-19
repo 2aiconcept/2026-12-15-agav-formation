@@ -180,9 +180,16 @@ describe('PageOpportunityCreateComponent', () => {
   describe('unsaved changes banner', () => {
     it('OPP-02 shows "Saisie en cours, non enregistrée" once the user types', async () => {
       // Préparer : ouvrir la page de création.
+      await openPage();
+
       // Vérifier : « Saisie en cours, non enregistrée » n'est pas affiché.
+      expect(countText('Saisie en cours, non enregistrée')).toBe(0);
+
       // Agir : remplir le titre « Refonte du site ».
+      await fillField('Titre', 'Refonte du site');
+
       // Vérifier : « Saisie en cours, non enregistrée » est affiché une fois.
+      expect(countText('Saisie en cours, non enregistrée')).toBe(1);
     });
   });
 });

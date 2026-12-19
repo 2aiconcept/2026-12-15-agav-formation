@@ -292,6 +292,7 @@ describe('FormOpportunityComponent', () => {
       it('OPP-02 has nothing in progress when the form opens', () => {
         // Préparer et agir : rien à faire, le formulaire de création vient de s'afficher.
         // Vérifier : isDirty() vaut false.
+        expect(fixture.componentInstance.isDirty()).toBe(false);
       });
 
       it.each([
@@ -301,7 +302,10 @@ describe('FormOpportunityComponent', () => {
       ])('OPP-02 has an input in progress when $case', async ({ act }) => {
         // Préparer : rien, le formulaire est vide.
         // Agir : l'action du cas.
+        await act();
+
         // Vérifier : isDirty() vaut true.
+        expect(fixture.componentInstance.isDirty()).toBe(true);
       });
     });
 
@@ -371,6 +375,7 @@ describe('FormOpportunityComponent', () => {
       it('OPP-03 has no change when the opportunity is loaded', () => {
         // Préparer et agir : rien à faire, le formulaire vient de recevoir l'opportunité.
         // Vérifier : isDirty() vaut false.
+        expect(fixture.componentInstance.isDirty()).toBe(false);
       });
 
       it.each([
@@ -379,7 +384,10 @@ describe('FormOpportunityComponent', () => {
       ])('OPP-03 has unsaved changes when $case', async ({ act }) => {
         // Préparer : rien, Thomas Nguyen et 120 000 sont préremplis.
         // Agir : l'action du cas.
+        await act();
+
         // Vérifier : isDirty() vaut true.
+        expect(fixture.componentInstance.isDirty()).toBe(true);
       });
 
       it('OPP-03 clears the prefilled contact when the client changes', async () => {

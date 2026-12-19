@@ -233,9 +233,16 @@ describe('PageOpportunityEditComponent', () => {
   describe('unsaved changes banner', () => {
     it('OPP-03 shows "Modifications non enregistrées" once a value changes', async () => {
       // Préparer : ouvrir la page de modification, une fois l'opportunité chargée.
+      await openPage();
+
       // Vérifier : « Modifications non enregistrées » n'est pas affiché.
+      expect(countText('Modifications non enregistrées')).toBe(0);
+
       // Agir : remplacer le montant par 90000.
+      await fillField('Montant', '90000');
+
       // Vérifier : « Modifications non enregistrées » est affiché une fois.
+      expect(countText('Modifications non enregistrées')).toBe(1);
     });
   });
 });
