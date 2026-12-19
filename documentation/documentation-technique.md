@@ -145,7 +145,8 @@ src/
     │       ├── status-classes-util.ts                      classes Bootstrap de chaque statut
     │       ├── status-label-pipe.ts, .spec.ts              pipe statusLabel : « Gagne » affiché « Gagné », et ses tests
     │       ├── page-opportunity-list-component.spec.ts             ses tests
-    │       ├── page-opportunity-create-component.ts, .html, .css   création : en-tête, deux colonnes et encadré « À savoir »
+    │       ├── page-opportunity-create-component.ts, .html, .css   création : en-tête, formulaire et encadré « À savoir »
+    │       ├── form-opportunity-component.ts, .html, .css          formulaire d'une opportunité : champs, validations, Annuler et Enregistrer
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
@@ -743,9 +744,31 @@ L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le ti
 
 `Layout2Component` fonctionne comme `Layout1Component` : mêmes slots `main` et `aside`, avec une autre répartition des colonnes. Une page passe de l'un à l'autre en changeant une seule balise.
 
-La colonne `aside` contient l'encadré « À savoir », une `card` Bootstrap écrite dans le template de la page : un texte fixe ne justifie pas un composant. La colonne `main` recevra le formulaire.
+La colonne `aside` contient l'encadré « À savoir », une `card` Bootstrap écrite dans le template de la page : un texte fixe ne justifie pas un composant. La colonne `main` contient le formulaire.
 
-Ces composants n'ont pas de test Vitest dédié : ils n'ont pas de logique. Le titre de la page est vérifié par le test E2E AUTH-04.
+`TopSectionReturnComponent` et `Layout2Component` n'ont pas de test Vitest dédié : ils n'ont pas de logique. Le titre de la page est vérifié par le test E2E AUTH-04.
+
+**Le formulaire (`form-opportunity-component.ts`).** `FormOpportunityComponent` est un composant de présentation, écrit avec Signal Forms. Il vérifie la saisie et la renvoie à la page, sans appeler l'API ni naviguer.
+
+| Champ | Contrôle | Règle |
+| --- | --- | --- |
+| `titre` | `<input type="text">` | obligatoire : « Ce champ est obligatoire. » |
+| `description` | `<textarea>` | facultative |
+| `montant` | `<input type="number">` dans un `input-group` « € » | positif ou nul : « Le montant doit être positif ou nul. » ; vide, il est envoyé à 0 |
+| `statut` | quatre boutons radio (`btn-check`) | « Prospect » au départ |
+
+Le formulaire a son propre modèle, `OpportunityFormModel`, distinct d'`OpportunityInput` : un champ nombre vide vaut `null`, donc `montant` y est de type `number | null`. Les validations (`required()`, `min()`) sont déclarées dans `form()`, avec leur message. Un message s'affiche quand le champ est `touched()` et `invalid()` : après que l'utilisateur l'a quitté, ou après un envoi, jamais à l'ouverture de la page.
+
+À l'envoi, `[formRoot]` lance l'option `submission` de `form()` seulement si la saisie est valide. Son action convertit le modèle en `OpportunityInput` (montant vide remplacé par 0, `entreprise_id` et `contact_id` à `null` en attendant les listes Client et Contact), puis émet l'output `save`.
+
+Les radios du statut sont liés au même champ avec `[formField]`, chacun avec sa valeur dans `[value]`. Signal Forms leur donne un `name` commun ; un attribut `name` écrit à la main est refusé (erreur NG8022). Les libellés passent par le pipe `statusLabel`, les pastilles par `STATUS_BAR_CLASSES`.
+
+| Output | Émis | Ce que fait la page |
+| --- | --- | --- |
+| `save` | après « Enregistrer », si la saisie est valide, avec un `OpportunityInput` | rien pour l'instant : l'enregistrement est à venir |
+| `cancelled` | après « Annuler » | `cancelCreation()` navigue vers `/opportunities` |
+
+L'output s'appelle `cancelled` et non `cancel` : la règle ESLint `@angular-eslint/no-output-native` interdit de donner à un output le nom d'un événement natif du navigateur.
 
 ## 13. Boîte de dialogue de confirmation (`shared/`)
 
@@ -806,3 +829,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests, et leurs tests | voir l'historique Git, messages `Step 34: …` |
 | 35 | Suppression depuis la liste : output `remove`, confirmation, `store.remove()` et `removeError`, leurs tests, les fixtures `api` et `opportunity` et le test E2E OPP-04 | voir l'historique Git, messages `Step 35: …` |
 | 36 | Page de création, mise en page : `layout-2`, `top-section-return` et encadré « À savoir » | voir l'historique Git, messages `Step 36: …` |
+| 37 | Formulaire d'opportunité : `form-opportunity` en Signal Forms, validations, outputs `save` et `cancelled` | voir l'historique Git, messages `Step 37: …` |

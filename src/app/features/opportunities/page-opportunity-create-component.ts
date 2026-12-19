@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Layout2Component } from '../../core/layout/layout-2-component';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
+import { FormOpportunityComponent } from './form-opportunity-component';
 
 // Page de création : un composant routé, affiché par le routeur dans le <router-outlet /> du shell.
 // Elle assemble l'en-tête, le formulaire et l'encadré « À savoir ». L'enregistrement arrive à l'étape 39.
@@ -8,7 +10,7 @@ import { TopSectionReturnComponent } from '../../shared/top-section-return-compo
 // 3. Ajouter Layout2Component (core/layout/) dans imports : les deux colonnes de la page (bloc 4).
 // 5. Ajouter FormOpportunityComponent dans imports : le formulaire de la page (bloc 6).
 @Component({
-  imports: [TopSectionReturnComponent, Layout2Component],
+  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent],
   selector: 'app-page-opportunity-create',
   styleUrl: './page-opportunity-create-component.css',
   templateUrl: './page-opportunity-create-component.html',
@@ -16,7 +18,11 @@ import { TopSectionReturnComponent } from '../../shared/top-section-return-compo
 export class PageOpportunityCreateComponent {
   // 7. Importer inject depuis @angular/core et Router depuis @angular/router.
   //    Propriété privée router, en lecture seule, avec inject(Router) : la page décide où aller.
+  private readonly router = inject(Router);
 
   // 8. Méthode cancelCreation : naviguer vers /opportunities avec navigateByUrl(), précédé de void, car la Promise n'est pas attendue.
   //    Appelée quand le formulaire émet cancelled (bloc 9).
+  cancelCreation(): void {
+    void this.router.navigateByUrl('/opportunities');
+  }
 }

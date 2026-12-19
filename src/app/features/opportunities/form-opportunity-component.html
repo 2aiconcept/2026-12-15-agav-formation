@@ -1,6 +1,6 @@
 <!-- Formulaire d'une opportunité (OPP-02) : les champs dans le corps de la carte, les boutons dans son pied -->
 <!-- 8. Directive formRoot, liée à opportunityForm : à l'envoi, elle empêche le rechargement de la page, affiche les erreurs et lance l'action. -->
-<form class="card">
+<form class="card" [formRoot]="opportunityForm">
   <div class="card-body d-flex flex-column gap-4">
     <!-- Titre, seul champ obligatoire -->
     <div>
@@ -12,13 +12,17 @@
            @if, avec la même condition, autour du message : interpolation du message de la première erreur, à la place du texte d'exemple. -->
       <input
         id="title"
-        class="form-control is-invalid"
+        class="form-control"
+        [class.is-invalid]="opportunityForm.titre().touched() && opportunityForm.titre().invalid()"
+        [formField]="opportunityForm.titre"
         type="text"
         placeholder="Ex. : Nouveau projet web"
         aria-describedby="title-error"
       />
       <!-- Affiché quand le titre est vide, après que l'utilisateur a quitté le champ ou envoyé le formulaire -->
-      <div id="title-error" class="invalid-feedback">Ce champ est obligatoire.</div>
+      @if (opportunityForm.titre().touched() && opportunityForm.titre().invalid()) {
+        <div id="title-error" class="invalid-feedback">{{ opportunityForm.titre().errors()[0].message }}</div>
+      }
     </div>
 
     <!-- Description, facultative -->
@@ -28,6 +32,7 @@
       <textarea
         id="description"
         class="form-control"
+        [formField]="opportunityForm.description"
         rows="4"
         placeholder="Contexte, besoin du client, prochaines étapes…"
       ></textarea>
@@ -40,14 +45,18 @@
         <!-- 11. Même principe que le bloc 9, avec le champ montant : formField, is-invalid et @if autour du message. -->
         <input
           id="amount"
-          class="form-control is-invalid"
+          class="form-control"
+          [class.is-invalid]="opportunityForm.montant().touched() && opportunityForm.montant().invalid()"
+          [formField]="opportunityForm.montant"
           type="number"
           placeholder="50000"
           aria-describedby="amount-error"
         />
         <span class="input-group-text">€</span>
         <!-- Affiché quand le montant est négatif, après que l'utilisateur a quitté le champ ou envoyé le formulaire -->
-        <div id="amount-error" class="invalid-feedback">Le montant doit être positif ou nul.</div>
+        @if (opportunityForm.montant().touched() && opportunityForm.montant().invalid()) {
+          <div id="amount-error" class="invalid-feedback">{{ opportunityForm.montant().errors()[0].message }}</div>
+        }
       </div>
     </div>
 
@@ -59,14 +68,22 @@
         <!-- 13. @for sur statuses, avec track status, autour de ce bloc. Sur le radio : formField lié au champ statut, [value] lié à status,
              et retirer checked : le formulaire coche lui-même le statut du modèle. id et for avec $index (« status-0 ») : un id sans espace.
              Pastille : [class] avec barClasses[status], en gardant ses classes fixes. Interpolation de status avec le pipe statusLabel. -->
-        <div class="col-6 col-md-3">
-          <input id="status-Prospect" class="btn-check" type="radio" value="Prospect" checked />
-          <label class="btn btn-outline-dark w-100 d-flex align-items-center gap-2" for="status-Prospect">
-            <!-- Pastille de couleur du statut : bg-secondary pour Prospect -->
-            <span class="d-inline-block rounded-circle p-1 bg-secondary"></span>
-            Prospect
-          </label>
-        </div>
+        @for (status of statuses; track status) {
+          <div class="col-6 col-md-3">
+            <input
+              id="status-{{ $index }}"
+              class="btn-check"
+              type="radio"
+              [formField]="opportunityForm.statut"
+              [value]="status"
+            />
+            <label class="btn btn-outline-dark w-100 d-flex align-items-center gap-2" for="status-{{ $index }}">
+              <!-- Pastille de couleur du statut -->
+              <span class="d-inline-block rounded-circle p-1" [class]="barClasses[status]"></span>
+              {{ status | statusLabel }}
+            </label>
+          </div>
+        }
       </div>
     </fieldset>
   </div>

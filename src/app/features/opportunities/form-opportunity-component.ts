@@ -1,5 +1,12 @@
-import { Component, output } from '@angular/core';
-import { OpportunityInput, OpportunityStatus } from '../../data-access/opportunities/opportunity-model';
+import { Component, output, signal } from '@angular/core';
+import { form, FormField, FormRoot, min, required } from '@angular/forms/signals';
+import {
+  OPPORTUNITY_STATUS,
+  OpportunityInput,
+  OpportunityStatus,
+} from '../../data-access/opportunities/opportunity-model';
+import { STATUS_BAR_CLASSES } from './status-classes-util';
+import { StatusLabelPipe } from './status-label-pipe';
 
 // FormOpportunityComponent : le formulaire d'une opportunité (OPP-02). Il vérifie la saisie et la renvoie à la page, sans appeler l'API.
 // Composant de présentation : il n'injecte ni store ni routeur. C'est la page qui enregistre, et qui décide où aller.
@@ -18,7 +25,7 @@ interface OpportunityFormModel {
 }
 
 @Component({
-  imports: [],
+  imports: [FormRoot, FormField, StatusLabelPipe],
   selector: 'app-form-opportunity',
   styleUrl: './form-opportunity-component.css',
   templateUrl: './form-opportunity-component.html',
@@ -36,16 +43,41 @@ export class FormOpportunityComponent {
   // 5. Compléter l'import de @angular/core avec signal.
   //    Propriété formModel, en lecture seule : un signal() de type OpportunityFormModel. Titre et description vides, montant null,
   //    statut Prospect (OPP-02). C'est le modèle du formulaire : il contient toujours les valeurs saisies.
+  readonly formModel = signal<OpportunityFormModel>({
+    titre: '',
+    description: '',
+    montant: null,
+    statut: 'Prospect',
+  });
 
   // 6. Importer form, required et min depuis @angular/forms/signals.
   //    Propriété opportunityForm, en lecture seule : le formulaire, créé avec form() à partir de formModel.
   //    En second paramètre, les validations avec leur message : required() sur le titre, « Ce champ est obligatoire. » ;
   //    min() à 0 sur le montant, « Le montant doit être positif ou nul. ». Un montant vide (null) reste valide.
-
-  // 7. Troisième paramètre de form() : l'option submission. Son action émet save avec un OpportunityInput construit à partir de formModel :
-  //    les mêmes champs, le montant remplacé par 0 s'il est null (?? 0), et entreprise_id et contact_id à null jusqu'à l'étape 38.
+  readonly opportunityForm = form(
+    this.formModel,
+    (path) => {
+      required(path.titre, { message: 'Ce champ est obligatoire.' });
+      min(path.montant, 0, { message: 'Le montant doit être positif ou nul.' });
+    },
+    // 7. Troisième paramètre de form() : l'option submission. Son action émet save avec un OpportunityInput construit à partir de formModel :
+    //    les mêmes champs, le montant remplacé par 0 s'il est null (?? 0), et entreprise_id et contact_id à null jusqu'à l'étape 38.
+    {
+      submission: {
+        action: async () =>
+          this.save.emit({
+            ...this.formModel(),
+            montant: this.formModel().montant ?? 0,
+            entreprise_id: null,
+            contact_id: null,
+          }),
+      },
+    },
+  );
 
   // 12. Importer OPPORTUNITY_STATUS depuis data-access, et STATUS_BAR_CLASSES depuis status-classes-util.
   //     Propriétés statuses (les quatre valeurs, avec Object.values()) et barClasses (STATUS_BAR_CLASSES), en lecture seule :
   //     parcourues et lues par les boutons radio (bloc 13).
+  readonly statuses = Object.values(OPPORTUNITY_STATUS);
+  readonly barClasses = STATUS_BAR_CLASSES;
 }
