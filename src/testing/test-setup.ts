@@ -12,3 +12,9 @@ beforeEach(() => {
 // 3. jsdom, le faux navigateur de Vitest, ne fournit ni showModal() ni close() pour <dialog>.
 //    Les ajouter à HTMLDialogElement.prototype, seulement s'ils manquent (??=) : showModal() passe open à vrai,
 //    close() passe open à faux. Le vrai <dialog> sera vérifié par les tests E2E, dans un vrai navigateur.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+};

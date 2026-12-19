@@ -18,7 +18,8 @@ Les règles du projet (ce que l'application doit faire, comment nommer et ranger
 10. Authentification (`core/auth/`)
 11. Accès aux données (`data-access/`)
 12. Liste des opportunités (`features/opportunities/`)
-13. Journal des étapes
+13. Boîte de dialogue de confirmation (`shared/`)
+14. Journal des étapes
 
 ## 1. Démarrer le projet
 
@@ -147,7 +148,9 @@ src/
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
         ├── icons-names.ts
-        └── top-section-title-component.ts, .html, .css     en-tête d'une page : titre, sous-titre et actions
+        ├── top-section-title-component.ts, .html, .css     en-tête d'une page : titre, sous-titre et actions
+        ├── confirm-dialog-service.ts                       pose une question et renvoie la réponse dans une Promise
+        └── confirm-dialog-component.ts, .html, .css        boîte de dialogue de confirmation, placée dans AppComponent
 ```
 
 Le code de l'application est réparti en quatre zones, avec des imports qui ne vont que dans un sens. Pour l'instant, la zone `data-access/` n'existe pas encore.
@@ -701,7 +704,29 @@ Sous les cartes, `TableOpportunitiesComponent` reçoit `store.rows()` par son in
 
 L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le titre par son input `title`, et la page y projette son sous-titre et ses actions, marqués par les attributs `subtitle` et `actions`. Ce composant ne connaît rien des opportunités, et peut servir à toute page.
 
-## 13. Journal des étapes
+## 13. Boîte de dialogue de confirmation (`shared/`)
+
+`ConfirmDialogService` pose une question à l'utilisateur et renvoie sa réponse :
+
+```ts
+const confirmed = await inject(ConfirmDialogService).confirm({
+  title: "Supprimer l'opportunité ?",
+  message: 'Migration Cloud AWS',
+  confirmLabel: 'Supprimer',
+  cancelLabel: 'Annuler',
+  danger: true,
+});
+```
+
+`confirm()` range la demande et la fonction `resolve` de sa `Promise` dans un signal, puis attend. `ConfirmDialogComponent`, placé une seule fois dans `app-component.html`, lit ce signal et affiche la demande dans un `<dialog>` natif. Un clic sur un bouton appelle `answer(true)` ou `answer(false)`, qui termine la `Promise` et efface la demande. La touche Échap compte comme une annulation. Avec `danger: true`, le bouton de confirmation est rouge (`btn-danger`), sinon bleu (`btn-primary`).
+
+Le composant ouvre et ferme le `<dialog>` avec un `afterRenderEffect()`, qui s'exécute après l'affichage. Les boutons existent alors, et `showModal()` donne le focus au premier, « Annuler » : une pression sur Entrée ne confirme rien par erreur. Avec `effect()`, `showModal()` passerait avant l'affichage des boutons.
+
+La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes Bootstrap. Les classes `.modal` de Bootstrap ne sont pas utilisées, car elles demandent son JavaScript.
+
+**Dans les tests Vitest**, jsdom ne fournit ni `showModal()` ni `close()` : `src/testing/test-setup.ts` les simule, en passant `open` à vrai ou à faux. Le vrai `<dialog>` est vérifié par les tests E2E.
+
+## 14. Journal des étapes
 
 | Étape | Contenu | Commit |
 | --- | --- | --- |
@@ -735,3 +760,4 @@ L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le ti
 | 31 | Page liste, partie haute : `top-section-title`, résumé, bouton, chargement et erreur, langue française, ses tests et le test E2E AUTH-06 | voir l'historique Git, messages `Step 31: …` |
 | 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel`, et leurs tests | voir l'historique Git, messages `Step 32: …` |
 | 33 | Tableau des opportunités et message de liste vide, et leurs tests : la page de liste est complète | voir l'historique Git, messages `Step 33: …` |
+| 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests | voir l'historique Git, messages `Step 34: …` |

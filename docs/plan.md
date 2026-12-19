@@ -46,7 +46,7 @@ Les composants de la liste n'ont pas de spec dédiée (`docs/TESTING.md`) : le t
 32. [x] `card-status-stats` : les quatre cartes, `STATUS_CLASSES` et pipe `statusLabel` (OPP-01, COM-01).
 33. [x] `table-opportunities` : le tableau, « — » pour un nom absent, message quand la liste est vide (OPP-01). Les boutons « Modifier » et « Supprimer » sont affichés, sans action.
 
-34. [ ] `ConfirmDialogService` et `confirm-dialog` dans `shared/` : `<dialog>` natif ouvert avec `showModal()`, `confirm()` qui renvoie une `Promise<boolean>`, placé une fois dans `app-component.html`. Dans les tests Vitest, `showModal()` est simulé dans `test-setup.ts`, car jsdom ne le fournit pas.
+34. [x] `ConfirmDialogService` et `confirm-dialog` dans `shared/` : `<dialog>` natif ouvert avec `showModal()`, `confirm()` qui renvoie une `Promise<boolean>`, placé une fois dans `app-component.html`. Dans les tests Vitest, `showModal()` est simulé dans `test-setup.ts`, car jsdom ne le fournit pas.
 35. [ ] Suppression depuis la liste : output `remove` du tableau, `confirm()` avec les textes d'OPP-04, `store.remove()` en `rxMethod` avec `concatMap`, message « La suppression a échoué. ». Fixtures E2E `api` et `opportunity`, avec `E2E_API_URL` (OPP-04). `E2E : OPP-04`.
 36. [ ] Page de création : `layout-2` dans `core/layout/`, `top-section-return` dans `shared/` avec « Retour à la liste », encadré « À savoir » (OPP-02, COM-03).
 37. [ ] `form-opportunity` : titre, description, montant et statut en Signal Forms, validations, boutons « Annuler » et « Enregistrer », outputs `save` et `cancel` (OPP-02).
