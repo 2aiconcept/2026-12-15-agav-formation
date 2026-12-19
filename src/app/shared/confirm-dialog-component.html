@@ -1,0 +1,14 @@
+<!-- Boîte de dialogue de confirmation, générique : les textes viennent de la page qui pose la question.
+     Elle est fermée par défaut, et ouverte avec showModal() : le navigateur assombrit le fond et gère la touche Échap. -->
+<dialog class="crm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+  <div class="p-4">
+    <h2 id="confirm-dialog-title" class="h5">Supprimer l'opportunité ?</h2>
+    <p id="confirm-dialog-message" class="text-secondary">Migration Cloud AWS</p>
+    <!-- Boutons : l'annulation en premier, pour qu'elle reçoive le focus à l'ouverture -->
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-outline-secondary" type="button">Annuler</button>
+      <!-- Bouton de confirmation : btn-danger pour une action dangereuse, btn-primary sinon -->
+      <button class="btn btn-danger" type="button">Supprimer</button>
+    </div>
+  </div>
+</dialog>
