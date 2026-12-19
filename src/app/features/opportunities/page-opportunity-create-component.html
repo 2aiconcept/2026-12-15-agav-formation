@@ -1,25 +1,24 @@
-<!-- Titre provisoire, gardé tant que l'en-tête n'est pas en place : il sera remplacé par le composant top-section-return -->
+<!-- En-tête : le lien « Retour à la liste », puis le titre (OPP-02) -->
 <!-- 2. Balise app-top-section-return, à la place du titre provisoire et du commentaire d'emplacement,
      avec les attributs title="Nouvelle opportunité" et returnUrl="/opportunities". returnLabel garde sa valeur par défaut. -->
-<h1>Nouvelle opportunité</h1>
+<app-top-section-return title="Nouvelle opportunité" returnUrl="/opportunities" />
 
-<!-- Emplacement de l'en-tête : composant top-section-return, avec le titre « Nouvelle opportunité » et le retour vers la liste -->
-
-<!-- Emplacement de la mise en page à deux colonnes : composant layout-2, qui entoure les deux blocs ci-dessous -->
+<!-- Deux colonnes : le formulaire, puis l'encadré « À savoir » ; l'un sous l'autre en dessous de 992 px (COM-03) -->
 <!-- 4. Balise app-layout-2, à la place du commentaire d'emplacement, autour du bloc principal et de l'encadré.
      Attribut aside sur la balise section de l'encadré : il va dans la colonne étroite. Le bloc principal reste un commentaire jusqu'à l'étape 37. -->
+<app-layout-2>
+  <!-- Bloc principal : emplacement du formulaire de l'opportunité (étape 37) -->
 
-<!-- Bloc principal : emplacement du formulaire de l'opportunité (étape 37) -->
-
-<!-- Bloc d'accompagnement : l'encadré « À savoir », des conseils de saisie (OPP-02) -->
-<section class="card">
-  <div class="card-body">
-    <h2 class="h6 card-title">À savoir</h2>
-    <ul class="small mb-0 ps-3 d-flex flex-column gap-2">
-      <li>Seul le titre est obligatoire.</li>
-      <li>Le montant est en euros, sans décimales.</li>
-      <li>Une nouvelle opportunité démarre en général au statut Prospect.</li>
-      <li>Le contact se choisit parmi les contacts du client sélectionné.</li>
-    </ul>
-  </div>
-</section>
+  <!-- Bloc d'accompagnement : l'encadré « À savoir », des conseils de saisie (OPP-02) -->
+  <section aside class="card">
+    <div class="card-body">
+      <h2 class="h6 card-title">À savoir</h2>
+      <ul class="small mb-0 ps-3 d-flex flex-column gap-2">
+        <li>Seul le titre est obligatoire.</li>
+        <li>Le montant est en euros, sans décimales.</li>
+        <li>Une nouvelle opportunité démarre en général au statut Prospect.</li>
+        <li>Le contact se choisit parmi les contacts du client sélectionné.</li>
+      </ul>
+    </div>
+  </section>
+</app-layout-2>

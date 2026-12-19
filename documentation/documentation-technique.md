@@ -114,7 +114,8 @@ src/
     │       ├── user-connected-component.spec.ts            ses tests
     │       ├── nav-component.ts, .html, .css               menu
     │       ├── page-not-found-component.ts, .html, .css    page des URL inconnues
-    │       └── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
+    │       ├── layout-1-component.ts, .html, .css          mise en page à deux colonnes égales
+    │       └── layout-2-component.ts, .html, .css          mise en page à deux colonnes, large et étroite
     ├── data-access/    accès à l'API, un dossier par ressource, sans état
     │   ├── opportunities/  opportunity-model.ts, opportunity-api-service.ts et son spec
     │   ├── companies/      company-model.ts, company-api-service.ts et son spec
@@ -144,12 +145,13 @@ src/
     │       ├── status-classes-util.ts                      classes Bootstrap de chaque statut
     │       ├── status-label-pipe.ts, .spec.ts              pipe statusLabel : « Gagne » affiché « Gagné », et ses tests
     │       ├── page-opportunity-list-component.spec.ts             ses tests
-    │       ├── page-opportunity-create-component.ts, .html, .css   création
+    │       ├── page-opportunity-create-component.ts, .html, .css   création : en-tête, deux colonnes et encadré « À savoir »
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
     └── shared/         briques réutilisables, sans notion métier
         ├── icon-component.ts, .html, .css
         ├── icons-names.ts
         ├── top-section-title-component.ts, .html, .css     en-tête d'une page : titre, sous-titre et actions
+        ├── top-section-return-component.ts, .html, .css    en-tête d'une page de saisie : lien de retour, titre et actions
         ├── confirm-dialog-service.ts, .spec.ts             pose une question et renvoie la réponse dans une Promise, et ses tests
         └── confirm-dialog-component.ts, .html, .css        boîte de dialogue de confirmation, placée dans AppComponent
             confirm-dialog-component.spec.ts                ses tests
@@ -726,6 +728,25 @@ Sous les cartes, `TableOpportunitiesComponent` reçoit `store.rows()` par son in
 
 L'en-tête utilise `TopSectionTitleComponent`, dans `shared/` : il reçoit le titre par son input `title`, et la page y projette son sous-titre et ses actions, marqués par les attributs `subtitle` et `actions`. Ce composant ne connaît rien des opportunités, et peut servir à toute page.
 
+**La page de création (OPP-02, COM-03).** `PageOpportunityCreateComponent` assemble deux composants génériques :
+
+| Composant | Rôle |
+| --- | --- |
+| `TopSectionReturnComponent` (`shared/`) | en-tête d'une page de saisie : un lien de retour avec l'icône `back`, le titre, et un slot `actions` |
+| `Layout2Component` (`core/layout/`) | deux colonnes, `col-lg-8` pour `main` et `col-lg-4` pour `aside`, l'une sous l'autre en dessous de 992 px |
+
+`TopSectionReturnComponent` a deux inputs obligatoires, `title` et `returnUrl`, et un input facultatif, `returnLabel`, qui vaut « Retour à la liste » par défaut :
+
+```html
+<app-top-section-return title="Nouvelle opportunité" returnUrl="/opportunities" />
+```
+
+`Layout2Component` fonctionne comme `Layout1Component` : mêmes slots `main` et `aside`, avec une autre répartition des colonnes. Une page passe de l'un à l'autre en changeant une seule balise.
+
+La colonne `aside` contient l'encadré « À savoir », une `card` Bootstrap écrite dans le template de la page : un texte fixe ne justifie pas un composant. La colonne `main` recevra le formulaire.
+
+Ces composants n'ont pas de test Vitest dédié : ils n'ont pas de logique. Le titre de la page est vérifié par le test E2E AUTH-04.
+
 ## 13. Boîte de dialogue de confirmation (`shared/`)
 
 `ConfirmDialogService` pose une question à l'utilisateur et renvoie sa réponse :
@@ -784,3 +805,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 33 | Tableau des opportunités et message de liste vide, et leurs tests : la page de liste est complète | voir l'historique Git, messages `Step 33: …` |
 | 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests, et leurs tests | voir l'historique Git, messages `Step 34: …` |
 | 35 | Suppression depuis la liste : output `remove`, confirmation, `store.remove()` et `removeError`, leurs tests, les fixtures `api` et `opportunity` et le test E2E OPP-04 | voir l'historique Git, messages `Step 35: …` |
+| 36 | Page de création, mise en page : `layout-2`, `top-section-return` et encadré « À savoir » | voir l'historique Git, messages `Step 36: …` |

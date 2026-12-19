@@ -1,12 +1,12 @@
 <!-- Deux colonnes : le bloc principal, large, et un bloc d'accompagnement, étroit. L'un sous l'autre en dessous de 992 px (COM-03) -->
 <div class="row g-4">
   <div class="col-12 col-lg-8">
-    <!-- Emplacement du bloc principal, fourni par la page (le formulaire) -->
     <!-- 1. ng-content, avec un attribut select qui vise l'attribut main, à la place du commentaire d'emplacement :
          affiche ici l'élément que la page marque avec main. -->
+    <ng-content select="[main]" />
   </div>
   <div class="col-12 col-lg-4">
-    <!-- Emplacement du bloc d'accompagnement, fourni par la page (l'encadré « À savoir », le récapitulatif) -->
     <!-- 2. ng-content, avec un select qui vise l'attribut aside : même principe pour la colonne étroite. -->
+    <ng-content select="[aside]" />
   </div>
 </div>

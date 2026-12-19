@@ -4,13 +4,13 @@
     <!-- Lien de retour, discret, avec une flèche -->
     <!-- 6. Liaison [routerLink] avec returnUrl() à la place de href="#". Composant app-icon avec name="back" à la place du commentaire d'emplacement.
          Interpolation de returnLabel() à la place de « Retour à la liste ». -->
-    <a href="#" class="d-inline-flex align-items-center gap-1 mb-2 small text-secondary text-decoration-none">
-      <!-- Emplacement de l'icône back (flèche vers la gauche) -->
-      Retour à la liste
+    <a class="d-inline-flex align-items-center gap-1 mb-2 small text-secondary text-decoration-none" [routerLink]="returnUrl()">
+      <app-icon name="back" />
+      {{ returnLabel() }}
     </a>
     <!-- 2. Interpolation de title() à la place du texte d'exemple. -->
-    <h1 class="h2 mb-0">Nouvelle opportunité</h1>
+    <h1 class="h2 mb-0">{{ title() }}</h1>
   </div>
-  <!-- Emplacement des actions fournies par la page (le bandeau « Saisie en cours, non enregistrée ») -->
   <!-- 7. ng-content avec select="[actions]", à la place du commentaire d'emplacement : affiche l'élément que la page marque avec actions. -->
+  <ng-content select="[actions]" />
 </div>
