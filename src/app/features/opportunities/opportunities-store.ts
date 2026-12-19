@@ -2,13 +2,13 @@ import { computed, inject } from '@angular/core';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, concatMap, forkJoin, of, pipe, switchMap, tap } from 'rxjs';
+import { catchError, concatMap, firstValueFrom, forkJoin, of, pipe, switchMap, tap } from 'rxjs';
 import { CompanyApiService } from '../../data-access/companies/company-api-service';
 import { Company } from '../../data-access/companies/company-model';
 import { ContactApiService } from '../../data-access/contacts/contact-api-service';
 import { Contact } from '../../data-access/contacts/contact-model';
 import { OpportunityApiService } from '../../data-access/opportunities/opportunity-api-service';
-import { Opportunity } from '../../data-access/opportunities/opportunity-model';
+import { Opportunity, OpportunityInput } from '../../data-access/opportunities/opportunity-model';
 import { computeStats } from './compute-stats-util';
 import { formatRows } from './format-rows-util';
 
@@ -98,6 +98,10 @@ export const OpportunitiesStore = signalStore(
       //    Avec await et firstValueFrom, attendre l'opportunité créée par opportunityApi.create(), avec son id.
       //    Puis patchState avec une fonction : opportunities devient l'ancienne liste suivie de l'opportunité créée.
       //    rows et stats se recalculent seuls. Si l'API échoue, la Promise est rejetée et la liste ne change pas : c'est la page qui affiche l'erreur.
+      async add(input: OpportunityInput): Promise<void> {
+        const created = await firstValueFrom(opportunityApi.create(input));
+        patchState(store, (state) => ({ opportunities: [...state.opportunities, created] }));
+      },
     }),
   ),
 

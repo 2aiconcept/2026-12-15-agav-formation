@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Layout2Component } from '../../core/layout/layout-2-component';
+import { OpportunityInput } from '../../data-access/opportunities/opportunity-model';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
 import { FormOpportunityComponent } from './form-opportunity-component';
 import { OpportunitiesStore } from './opportunities-store';
@@ -28,11 +29,21 @@ export class PageOpportunityCreateComponent {
 
   // 12. Compléter l'import de @angular/core avec signal.
   //     Propriété saveError, en lecture seule : un signal<string | null>(null), le message d'un enregistrement raté. Affiché au bloc 15.
+  readonly saveError = signal<string | null>(null);
 
   // 13. Importer le type OpportunityInput depuis data-access.
   //     Méthode saveOpportunity, async, qui reçoit l'OpportunityInput émis par le formulaire :
   //     effacer saveError, puis dans un try, attendre store.add(input) et naviguer vers /opportunities avec await navigateByUrl() ;
   //     dans le catch, remplir saveError avec « L'enregistrement a échoué. ». La page ne navigue pas : la saisie reste dans le formulaire.
+  async saveOpportunity(input: OpportunityInput): Promise<void> {
+    this.saveError.set(null);
+    try {
+      await this.store.add(input);
+      await this.router.navigateByUrl('/opportunities');
+    } catch {
+      this.saveError.set("L'enregistrement a échoué.");
+    }
+  }
 
   // 8. Méthode cancelCreation : naviguer vers /opportunities avec navigateByUrl(), précédé de void, car la Promise n'est pas attendue.
   //    Appelée quand le formulaire émet cancelled (bloc 9).

@@ -701,7 +701,7 @@ Les types d'affichage, dans `opportunities-view-model.ts`, ont des champs en ang
 | --- | --- |
 | état (`withState`) | `opportunities`, `companies`, `contacts`, `isLoading`, `error`, `removeError` |
 | `computed` (`withComputed`) | `rows`, avec `formatRows()`, et `stats`, avec `computeStats()` |
-| méthodes (`withMethods`) | `load()`, `remove(id)` |
+| méthodes (`withMethods`) | `load()`, `remove(id)`, `add(input)` |
 | hook (`withHooks`) | `onInit` appelle `load()` à la création du store |
 
 `load()` est un `rxMethod` : il passe `isLoading` à vrai, charge les trois listes en parallèle avec `forkJoin`, puis les range dans l'état avec `patchState()`. Si les clients ou les contacts ne se chargent pas, ils sont remplacés par une liste vide, et les noms s'affichent « — ». Si les opportunités ne se chargent pas, `error` reçoit « Impossible de charger les opportunités. ». `tapResponse` traite ces cas sans arrêter le flux : `load()` reste utilisable après une erreur.
@@ -709,6 +709,8 @@ Les types d'affichage, dans `opportunities-view-model.ts`, ont des champs en ang
 L'état ne contient que les données brutes de l'API : `rows` et `stats` se recalculent seuls quand une liste change.
 
 `remove(id)` est un `rxMethod` avec `concatMap` : deux suppressions rapides partent l'une après l'autre, dans l'ordre. En cas de succès, l'opportunité est retirée de `opportunities` avec `filter()`, sans nouveau chargement. En cas d'échec, `removeError` reçoit « La suppression a échoué. ». Ce champ est distinct d'`error`, qui remplace toute la liste par un message : après un échec de suppression, la liste reste affichée. `removeError` est effacé au début de chaque suppression.
+
+`add(input)` est une méthode `async`, et non un `rxMethod` : la page doit attendre la fin de l'enregistrement avant de naviguer. Elle transforme l'appel `create()` de l'API en `Promise` avec `firstValueFrom()`, puis ajoute l'opportunité créée, avec son `id`, à la fin d'`opportunities`. `rows` et `stats` se recalculent seuls : la liste affiche la nouvelle ligne et les totaux à jour sans nouveau chargement. Si l'API échoue, la `Promise` est rejetée et la liste ne change pas ; le store ne garde pas cette erreur, c'est la page qui l'affiche.
 
 Le store est fourni par la route parente de `opportunities.routes.ts`, avec `providers: [OpportunitiesStore]`. La liste, la création et la modification partagent donc la même instance. Il est créé quand une page l'injecte pour la première fois, et chargé avec la feature, en lazy loading.
 
@@ -769,8 +771,10 @@ Les radios du statut sont liés au même champ avec `[formField]`, chacun avec s
 
 | Output | Émis | Ce que fait la page |
 | --- | --- | --- |
-| `save` | après « Enregistrer », si la saisie est valide, avec un `OpportunityInput` | rien pour l'instant : l'enregistrement est à venir |
+| `save` | après « Enregistrer », si la saisie est valide, avec un `OpportunityInput` | `saveOpportunity()` enregistre, puis navigue vers `/opportunities` |
 | `cancelled` | après « Annuler » | `cancelCreation()` navigue vers `/opportunities` |
+
+**Enregistrer (OPP-02).** `saveOpportunity()` efface le message précédent, attend `store.add()`, puis navigue vers `/opportunities`. Si l'enregistrement échoue, elle range « L'enregistrement a échoué. » dans le signal `saveError`, affiché dans un `alert alert-danger` au-dessus du formulaire. La page ne navigue pas : le formulaire reste affiché avec la saisie. Le bouton « Enregistrer » reste actif pendant l'envoi.
 
 **Les listes Client et Contact.** Le formulaire reçoit les entreprises et les contacts par deux inputs obligatoires, `companies` et `contacts` ; la page de création les lit dans `OpportunitiesStore`. Les deux listes ne font pas partie du modèle Signal Forms : un `<select>` lié par `[formField]` n'accepte qu'une valeur texte, alors que l'API attend des `id` numériques. Elles sont liées à deux signaux du composant avec `[(ngModel)]`, et chaque option porte son `id` avec `[ngValue]`, qui garde le type `number`.
 
@@ -847,3 +851,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 36 | Page de création, mise en page : `layout-2`, `top-section-return` et encadré « À savoir » | voir l'historique Git, messages `Step 36: …` |
 | 37 | Formulaire d'opportunité : `form-opportunity` en Signal Forms, validations (dont le montant entier), outputs `save` et `cancelled`, et ses tests | voir l'historique Git, messages `Step 37: …` |
 | 38 | Listes Client et Contact dépendantes : `[(ngModel)]` et `[ngValue]`, `linkedSignal`, `computed`, textes d'aide, et leurs tests | voir l'historique Git, messages `Step 38: …` |
+| 39 | Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. » | voir l'historique Git, messages `Step 39: …` |

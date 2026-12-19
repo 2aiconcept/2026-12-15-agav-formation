@@ -5,7 +5,9 @@
 
 <!-- Message d'erreur, affiché seulement après un enregistrement qui a échoué : la saisie reste dans le formulaire (OPP-02) -->
 <!-- 15. @if sur saveError() autour du message. Interpolation de saveError() à la place du texte d'exemple. -->
-<div class="alert alert-danger" role="alert">L'enregistrement a échoué.</div>
+@if (saveError()) {
+  <div class="alert alert-danger" role="alert">{{ saveError() }}</div>
+}
 
 <!-- Deux colonnes : le formulaire, puis l'encadré « À savoir » ; l'un sous l'autre en dessous de 992 px (COM-03) -->
 <!-- 4. Balise app-layout-2, à la place du commentaire d'emplacement, autour du bloc principal et de l'encadré.
@@ -20,6 +22,7 @@
     main
     [companies]="store.companies()"
     [contacts]="store.contacts()"
+    (save)="saveOpportunity($event)"
     (cancelled)="cancelCreation()"
   />
 
