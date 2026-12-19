@@ -2,12 +2,15 @@ import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { of, Subject, throwError } from 'rxjs';
 import { createCompany } from '../../../testing/company-factory';
 import { createContact } from '../../../testing/contact-factory';
+import { normalizeSpaces } from '../../../testing/normalize-spaces-util';
 import { createOpportunityApiFakes } from '../../../testing/opportunity-api-fakes';
 import { createOpportunity } from '../../../testing/opportunity-factory';
+import { Opportunity } from '../../data-access/opportunities/opportunity-model';
 import { OpportunitiesStore } from './opportunities-store';
 import { PageOpportunityCreateComponent } from './page-opportunity-create-component';
 import { PageOpportunityListComponent } from './page-opportunity-list-component';
@@ -51,42 +54,126 @@ describe('PageOpportunityCreateComponent', () => {
   // - fillField : remplir un champ retrouvé par le début de son libellé (valeur, puis événement input) ;
   // - clickButton : cliquer sur un bouton retrouvé par son texte, puis attendre que l'écran se mette à jour ;
   // - currentUrl : l'adresse où se trouve le routeur ; getSummary : le résumé de la liste, avec des espaces normalisés.
+  let harness: RouterTestingHarness;
+
+  async function openPage(): Promise<void> {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/opportunities/new');
+    await harness.fixture.whenStable();
+  }
+
+  function screen(): HTMLElement {
+    return harness.routeNativeElement as HTMLElement;
+  }
+
+  function getField(label: string): HTMLInputElement {
+    const labels = Array.from(screen().querySelectorAll('label'));
+    return labels.find((element) => element.textContent?.trim().startsWith(label))?.control as HTMLInputElement;
+  }
+
+  async function fillField(label: string, value: string): Promise<void> {
+    const field = getField(label);
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+  }
+
+  async function clickButton(text: string): Promise<void> {
+    const buttons = Array.from(screen().querySelectorAll('button'));
+    buttons.find((button) => button.textContent?.trim() === text)?.click();
+    await harness.fixture.whenStable();
+  }
+
+  function currentUrl(): string {
+    return TestBed.inject(Router).url;
+  }
+
+  function getSummary(): string {
+    return normalizeSpaces(screen().querySelector('p')?.textContent ?? '');
+  }
+
+  function countText(text: string): number {
+    return (screen().textContent ?? '').split(text).length - 1;
+  }
 
   describe('when the saving succeeds', () => {
     it('OPP-02 gives the companies of the store to the form', async () => {
       // Préparer : rien à changer.
       // Agir : ouvrir la page de création.
+      await openPage();
+
       // Vérifier : le select Client propose TechVision.
+      const options = Array.from((getField('Client') as unknown as HTMLSelectElement).options);
+      expect(options.map((option) => option.textContent?.trim())).toContain('TechVision');
     });
 
     it('OPP-02 goes back to the list, which shows the new opportunity and the new total', async () => {
       // Préparer : la fausse API create répond avec « Refonte du site », 12 000, id 2. Ouvrir la page de création.
+      fakeOpportunityApi.create.mockReturnValue(of(createOpportunity({ id: 2, titre: 'Refonte du site', montant: 12000 })));
+      await openPage();
+
       // Agir : remplir le titre « Refonte du site » et le montant 12000, puis cliquer sur « Enregistrer ».
+      await fillField('Titre', 'Refonte du site');
+      await fillField('Montant', '12000');
+      await clickButton('Enregistrer');
+
       // Vérifier : l'adresse est /opportunities ; la liste affiche « Refonte du site » et le résumé « 2 opportunités · 97 000 € ».
+      await vi.waitFor(() => expect(currentUrl()).toBe('/opportunities'));
+      await harness.fixture.whenStable();
+      expect(countText('Refonte du site')).toBe(1);
+      expect(getSummary()).toBe('2 opportunités · 97 000 €');
     });
   });
 
   describe('when the saving fails', () => {
     it('OPP-02 shows "L\'enregistrement a échoué." and keeps the input', async () => {
       // Préparer : la fausse API create échoue avec throwError(). Ouvrir la page de création.
+      fakeOpportunityApi.create.mockReturnValue(throwError(() => new Error('API indisponible')));
+      await openPage();
+
       // Agir : remplir le titre « Refonte du site », puis cliquer sur « Enregistrer ».
+      await fillField('Titre', 'Refonte du site');
+      await clickButton('Enregistrer');
+
       // Vérifier : l'adresse est toujours /opportunities/new ; « L'enregistrement a échoué. » est affiché ;
       //            le champ Titre contient toujours « Refonte du site ».
+      await vi.waitFor(() => expect(countText("L'enregistrement a échoué.")).toBe(1));
+      expect(currentUrl()).toBe('/opportunities/new');
+      expect(getField('Titre').value).toBe('Refonte du site');
     });
 
     it('OPP-02 hides the error when the user saves again', async () => {
       // Préparer : create échoue au premier appel, puis renvoie un Subject qui ne répond pas encore. Ouvrir la page,
       //            remplir le titre, cliquer sur « Enregistrer » : le message est affiché.
+      fakeOpportunityApi.create
+        .mockReturnValueOnce(throwError(() => new Error('API indisponible')))
+        .mockReturnValueOnce(new Subject<Opportunity>());
+      await openPage();
+      await fillField('Titre', 'Refonte du site');
+      await clickButton('Enregistrer');
+      await vi.waitFor(() => expect(countText("L'enregistrement a échoué.")).toBe(1));
+
       // Agir : cliquer de nouveau sur « Enregistrer ».
+      await clickButton('Enregistrer');
+
       // Vérifier : « L'enregistrement a échoué. » n'est plus affiché, pendant que l'API répond.
+      expect(countText("L'enregistrement a échoué.")).toBe(0);
+      expect(fakeOpportunityApi.create).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('cancel', () => {
     it('OPP-02 goes back to the list without saving', async () => {
       // Préparer : ouvrir la page de création, remplir le titre.
+      await openPage();
+      await fillField('Titre', 'Refonte du site');
+
       // Agir : cliquer sur « Annuler ».
+      await clickButton('Annuler');
+
       // Vérifier : l'adresse est /opportunities, et la fausse API create n'a pas été appelée.
+      await vi.waitFor(() => expect(currentUrl()).toBe('/opportunities'));
+      expect(fakeOpportunityApi.create).not.toHaveBeenCalled();
     });
   });
 });

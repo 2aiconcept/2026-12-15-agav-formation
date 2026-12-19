@@ -14,6 +14,7 @@ export function createOpportunityApiFakes() {
   const opportunityApi = {
     getAll: vi.fn<OpportunityApiService['getAll']>(),
     delete: vi.fn<OpportunityApiService['delete']>(),
+    create: vi.fn<OpportunityApiService['create']>(),
   } satisfies Partial<OpportunityApiService>;
   const companyApi = { getAll: vi.fn<CompanyApiService['getAll']>() } satisfies Partial<CompanyApiService>;
   const contactApi = { getAll: vi.fn<ContactApiService['getAll']>() } satisfies Partial<ContactApiService>;

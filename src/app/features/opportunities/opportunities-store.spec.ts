@@ -3,7 +3,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { createCompany } from '../../../testing/company-factory';
 import { createContact } from '../../../testing/contact-factory';
 import { createOpportunityApiFakes } from '../../../testing/opportunity-api-fakes';
-import { createOpportunity } from '../../../testing/opportunity-factory';
+import { createOpportunity, createOpportunityInput } from '../../../testing/opportunity-factory';
 import { Opportunity } from '../../data-access/opportunities/opportunity-model';
 import { OpportunitiesStore } from './opportunities-store';
 
@@ -166,14 +166,31 @@ describe('OpportunitiesStore', () => {
     it('OPP-02 adds the created opportunity to the list', async () => {
       // Préparer : la fausse API getAll répond avec une seule opportunité de 85 000 (id 1) ; create répond avec l'opportunité créée,
       //            « Refonte du site », 12 000, avec l'id 5 donné par l'API. Injecter le store.
+      fakeOpportunityApi.getAll.mockReturnValue(of([createOpportunity({ id: 1, montant: 85000 })]));
+      fakeOpportunityApi.create.mockReturnValue(of(createOpportunity({ id: 5, titre: 'Refonte du site', montant: 12000 })));
+      const store = TestBed.inject(OpportunitiesStore);
+      const input = createOpportunityInput({ titre: 'Refonte du site', montant: 12000 });
+
       // Agir : attendre store.add() avec la saisie « Refonte du site », 12 000.
+      await store.add(input);
+
       // Vérifier : create a reçu cette saisie ; rows a deux lignes, avec les id 1 et 5 ; stats compte 2 opportunités pour 97 000.
+      expect(fakeOpportunityApi.create).toHaveBeenCalledExactlyOnceWith(input);
+      expect(store.rows().map((row) => row.id)).toEqual([1, 5]);
+      expect(store.stats().count).toBe(2);
+      expect(store.stats().total).toBe(97000);
     });
 
     it('OPP-02 rejects and keeps the list when the API fails', async () => {
       // Préparer : la fausse API create échoue avec throwError(). Injecter le store, qui charge les deux opportunités par défaut.
+      fakeOpportunityApi.create.mockReturnValue(throwError(() => new Error('API indisponible')));
+      const store = TestBed.inject(OpportunitiesStore);
+
       // Agir et vérifier : la Promise de store.add() est rejetée (await expect(…).rejects.toThrow()).
+      await expect(store.add(createOpportunityInput())).rejects.toThrow();
+
       // Vérifier : rows a toujours deux lignes.
+      expect(store.rows()).toHaveLength(2);
     });
   });
 });
