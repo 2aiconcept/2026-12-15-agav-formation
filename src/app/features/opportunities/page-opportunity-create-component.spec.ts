@@ -11,9 +11,11 @@ import { normalizeSpaces } from '../../../testing/normalize-spaces-util';
 import { createOpportunityApiFakes } from '../../../testing/opportunity-api-fakes';
 import { createOpportunity } from '../../../testing/opportunity-factory';
 import { Opportunity } from '../../data-access/opportunities/opportunity-model';
+import { ConfirmDialogService } from '../../shared/confirm-dialog-service';
 import { OpportunitiesStore } from './opportunities-store';
 import { PageOpportunityCreateComponent } from './page-opportunity-create-component';
 import { PageOpportunityListComponent } from './page-opportunity-list-component';
+import { unsavedChangesGuard } from './unsaved-changes-guard';
 
 // Les règles du français et LOCALE_ID, comme dans app.config.ts : le résumé de la liste affiche « 97 000 € ».
 registerLocaleData(localeFr);
@@ -38,8 +40,8 @@ describe('PageOpportunityCreateComponent', () => {
             providers: [OpportunitiesStore],
             children: [
               { path: '', component: PageOpportunityListComponent },
-              // canDeactivate: [unsavedChangesGuard] sera ajouté ici avec les tests de l'étape 43, comme dans opportunities.routes.ts.
-              { path: 'new', component: PageOpportunityCreateComponent },
+              // canDeactivate avec unsavedChangesGuard, comme dans opportunities.routes.ts (OPP-05).
+              { path: 'new', component: PageOpportunityCreateComponent, canDeactivate: [unsavedChangesGuard] },
             ],
           },
         ]),
@@ -91,6 +93,21 @@ describe('PageOpportunityCreateComponent', () => {
 
   function getSummary(): string {
     return normalizeSpaces(screen().querySelector('p')?.textContent ?? '');
+  }
+
+  // clickCancel : cliquer sur « Annuler » sans attendre que l'écran soit stable : quand la question s'ouvre,
+  // la navigation attend la réponse de l'utilisateur, et l'écran ne se stabilise qu'après answerQuestion().
+  function clickCancel(): void {
+    const buttons = Array.from(screen().querySelectorAll('button'));
+    buttons.find((button) => button.textContent?.trim() === 'Annuler')?.click();
+  }
+
+  // answerQuestion : attendre la question de la boîte de dialogue, puis y répondre, comme l'utilisateur (true : quitter, false : rester).
+  async function answerQuestion(leave: boolean): Promise<void> {
+    const confirmDialog = TestBed.inject(ConfirmDialogService);
+    await vi.waitFor(() => expect(confirmDialog.request()).not.toBeNull());
+    confirmDialog.answer(leave);
+    await harness.fixture.whenStable();
   }
 
   function countText(text: string): number {
@@ -199,7 +216,8 @@ describe('PageOpportunityCreateComponent', () => {
 
       // Agir : cliquer sur « Annuler ».
       //        Étape 43 : la question « Quitter sans enregistrer ? » s'ouvre alors ; y répondre « Quitter sans enregistrer » (answer(true)).
-      await clickButton('Annuler');
+      clickCancel();
+      await answerQuestion(true);
 
       // Vérifier : l'adresse est /opportunities, et la fausse API create n'a pas été appelée.
       await vi.waitFor(() => expect(currentUrl()).toBe('/opportunities'));
@@ -226,21 +244,47 @@ describe('PageOpportunityCreateComponent', () => {
   describe('leaving with unsaved input', () => {
     it('OPP-05 keeps the input when the user stays on the page', async () => {
       // Préparer : ouvrir la page, remplir le titre « Refonte du site ».
+      await openPage();
+      await fillField('Titre', 'Refonte du site');
+
       // Agir : cliquer sur « Annuler », attendre la question, puis répondre « Rester sur la page » (answer(false)).
+      clickCancel();
+      const confirmDialog = TestBed.inject(ConfirmDialogService);
+      await vi.waitFor(() => expect(confirmDialog.request()?.title).toBe('Quitter sans enregistrer ?'));
+      await answerQuestion(false);
+
       // Vérifier : la question avait le titre « Quitter sans enregistrer ? » ; l'adresse est toujours /opportunities/new ;
       //            le champ Titre contient toujours « Refonte du site ».
+      expect(currentUrl()).toBe('/opportunities/new');
+      expect(getField('Titre').value).toBe('Refonte du site');
     });
 
     it('OPP-05 drops the input when the user leaves without saving', async () => {
       // Préparer : ouvrir la page, remplir le titre.
+      await openPage();
+      await fillField('Titre', 'Refonte du site');
+
       // Agir : cliquer sur « Annuler », attendre la question, puis répondre « Quitter sans enregistrer » (answer(true)).
+      clickCancel();
+      await answerQuestion(true);
+
       // Vérifier : l'adresse est /opportunities, et create n'a pas été appelée.
+      await vi.waitFor(() => expect(currentUrl()).toBe('/opportunities'));
+      expect(fakeOpportunityApi.create).not.toHaveBeenCalled();
     });
 
     it('OPP-05 does not ask after a successful save', async () => {
       // Préparer : create répond avec l'opportunité créée. Ouvrir la page, remplir le titre.
+      fakeOpportunityApi.create.mockReturnValue(of(createOpportunity({ id: 2, titre: 'Refonte du site', montant: 0 })));
+      await openPage();
+      await fillField('Titre', 'Refonte du site');
+
       // Agir : cliquer sur « Enregistrer ».
+      await clickButton('Enregistrer');
+
       // Vérifier : l'adresse est /opportunities, et aucune question n'a été posée (request() vaut null).
+      await vi.waitFor(() => expect(currentUrl()).toBe('/opportunities'));
+      expect(TestBed.inject(ConfirmDialogService).request()).toBeNull();
     });
   });
 });

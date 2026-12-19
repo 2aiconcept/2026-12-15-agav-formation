@@ -11,9 +11,11 @@ import { normalizeSpaces } from '../../../testing/normalize-spaces-util';
 import { createOpportunityApiFakes } from '../../../testing/opportunity-api-fakes';
 import { createOpportunity } from '../../../testing/opportunity-factory';
 import { Opportunity } from '../../data-access/opportunities/opportunity-model';
+import { ConfirmDialogService } from '../../shared/confirm-dialog-service';
 import { OpportunitiesStore } from './opportunities-store';
 import { PageOpportunityEditComponent } from './page-opportunity-edit-component';
 import { PageOpportunityListComponent } from './page-opportunity-list-component';
+import { unsavedChangesGuard } from './unsaved-changes-guard';
 
 // Les règles du français et LOCALE_ID, comme dans app.config.ts : le résumé de la liste affiche des montants en euros.
 registerLocaleData(localeFr);
@@ -40,8 +42,8 @@ describe('PageOpportunityEditComponent', () => {
               providers: [OpportunitiesStore],
               children: [
                 { path: '', component: PageOpportunityListComponent },
-                // canDeactivate: [unsavedChangesGuard] sera ajouté ici avec les tests de l'étape 43, comme dans opportunities.routes.ts.
-                { path: ':id/edit', component: PageOpportunityEditComponent },
+                // canDeactivate avec unsavedChangesGuard, comme dans opportunities.routes.ts (OPP-05).
+                { path: ':id/edit', component: PageOpportunityEditComponent, canDeactivate: [unsavedChangesGuard] },
               ],
             },
           ],
@@ -108,6 +110,21 @@ describe('PageOpportunityEditComponent', () => {
   async function clickLabel(text: string): Promise<void> {
     const labels = Array.from(screen().querySelectorAll('label'));
     labels.find((label) => label.textContent?.trim() === text)?.click();
+    await harness.fixture.whenStable();
+  }
+
+  // clickCancel : cliquer sur « Annuler » sans attendre que l'écran soit stable : quand la question s'ouvre,
+  // la navigation attend la réponse de l'utilisateur, et l'écran ne se stabilise qu'après answerQuestion().
+  function clickCancel(): void {
+    const buttons = Array.from(screen().querySelectorAll('button'));
+    buttons.find((button) => button.textContent?.trim() === 'Annuler')?.click();
+  }
+
+  // answerQuestion : attendre la question de la boîte de dialogue, puis y répondre, comme l'utilisateur (true : quitter, false : rester).
+  async function answerQuestion(leave: boolean): Promise<void> {
+    const confirmDialog = TestBed.inject(ConfirmDialogService);
+    await vi.waitFor(() => expect(confirmDialog.request()).not.toBeNull());
+    confirmDialog.answer(leave);
     await harness.fixture.whenStable();
   }
 
@@ -228,7 +245,8 @@ describe('PageOpportunityEditComponent', () => {
 
       // Agir : cliquer sur « Annuler ».
       //        Étape 43 : la question « Quitter sans enregistrer ? » s'ouvre alors ; y répondre « Quitter sans enregistrer » (answer(true)).
-      await clickButton('Annuler');
+      clickCancel();
+      await answerQuestion(true);
 
       // Vérifier : l'adresse est /opportunities, et update n'a pas été appelée.
       await vi.waitFor(() => expect(currentUrl()).toBe('/opportunities'));
@@ -275,16 +293,36 @@ describe('PageOpportunityEditComponent', () => {
   describe('leaving with unsaved changes', () => {
     it('OPP-05 asks before leaving a modified opportunity', async () => {
       // Préparer : ouvrir la page, remplacer le montant par 90000.
+      await openPage();
+      await fillField('Montant', '90000');
+
       // Agir : cliquer sur « Annuler ».
+      clickCancel();
+
       // Vérifier : la question « Quitter sans enregistrer ? » est posée.
+      const confirmDialog = TestBed.inject(ConfirmDialogService);
+      await vi.waitFor(() => expect(confirmDialog.request()?.title).toBe('Quitter sans enregistrer ?'));
+
       // Agir : répondre « Rester sur la page ».
+      await answerQuestion(false);
+
       // Vérifier : l'adresse est toujours /opportunities/1/edit, et le montant vaut toujours 90000.
+      expect(currentUrl()).toBe('/opportunities/1/edit');
+      expect(getField('Montant')?.value).toBe('90000');
     });
 
     it('OPP-05 does not ask after a successful save', async () => {
       // Préparer : update répond avec l'opportunité modifiée. Ouvrir la page, remplacer le montant.
+      fakeOpportunityApi.update.mockReturnValue(of(createOpportunity({ id: 1, titre: 'Migration Cloud AWS', montant: 90000 })));
+      await openPage();
+      await fillField('Montant', '90000');
+
       // Agir : cliquer sur « Enregistrer ».
+      await clickButton('Enregistrer');
+
       // Vérifier : l'adresse est /opportunities, et aucune question n'a été posée.
+      await vi.waitFor(() => expect(currentUrl()).toBe('/opportunities'));
+      expect(TestBed.inject(ConfirmDialogService).request()).toBeNull();
     });
   });
 });

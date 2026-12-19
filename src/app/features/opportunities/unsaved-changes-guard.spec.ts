@@ -25,22 +25,42 @@ describe('unsavedChangesGuard', () => {
 
   it('OPP-05 lets the user leave when nothing is in progress', () => {
     // Préparer et agir : appeler le guard avec une page sans saisie en cours.
+    const result = runGuard(false);
+
     // Vérifier : il renvoie true, et aucune question n'est posée.
+    expect(result).toBe(true);
+    expect(fakeConfirmDialog.confirm).not.toHaveBeenCalled();
   });
 
-  it('OPP-05 asks "Quitter sans enregistrer ?" when the input is not saved', () => {
+  it('OPP-05 asks "Quitter sans enregistrer ?" when the input is not saved', async () => {
     // Préparer : confirm() répond true.
-    // Agir : appeler le guard avec une page qui a une saisie en cours.
+    fakeConfirmDialog.confirm.mockResolvedValue(true);
+
+    // Agir : appeler le guard avec une page qui a une saisie en cours, et attendre sa réponse.
+    await runGuard(true);
+
     // Vérifier : confirm() a reçu les textes d'OPP-05 : titre « Quitter sans enregistrer ? », message « Vos modifications seront perdues. »,
     //            confirmLabel « Quitter sans enregistrer », cancelLabel « Rester sur la page », et danger à true.
+    expect(fakeConfirmDialog.confirm).toHaveBeenCalledExactlyOnceWith({
+      title: 'Quitter sans enregistrer ?',
+      message: 'Vos modifications seront perdues.',
+      confirmLabel: 'Quitter sans enregistrer',
+      cancelLabel: 'Rester sur la page',
+      danger: true,
+    });
   });
 
   it.each([
     { answer: 'Quitter sans enregistrer', confirmed: true },
     { answer: 'Rester sur la page', confirmed: false },
-  ])('OPP-05 follows the answer "$answer"', async () => {
+  ])('OPP-05 follows the answer "$answer"', async ({ confirmed }) => {
     // Préparer : confirm() répond la valeur du cas, true pour quitter, false pour rester.
+    fakeConfirmDialog.confirm.mockResolvedValue(confirmed);
+
     // Agir : appeler le guard avec une page qui a une saisie en cours.
+    const result = runGuard(true);
+
     // Vérifier : le guard renvoie une Promise qui se résout à cette valeur.
+    await expect(result).resolves.toBe(confirmed);
   });
 });
