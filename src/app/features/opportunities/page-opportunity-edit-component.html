@@ -4,10 +4,12 @@
 <app-top-section-return title="Modifier l'opportunité" returnUrl="/opportunities">
   <!-- Bandeau, affiché dès que la saisie a commencé : projeté à droite du titre par l'attribut actions -->
   <!-- 18. @if sur isDirty() autour du bandeau. Composant app-icon avec name="alert" à la place du commentaire d'emplacement. -->
-  <div actions class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-0" role="status">
-    <!-- Emplacement de l'icône alert (triangle d'avertissement) -->
-    Modifications non enregistrées
-  </div>
+  @if (isDirty()) {
+    <div actions class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-0" role="status">
+      <app-icon name="alert" />
+      Modifications non enregistrées
+    </div>
+  }
 </app-top-section-return>
 
 <!-- 6. @if sur opportunity.isLoading() autour de l'indicateur ; @else if sur opportunity.error() autour du message de chargement ;

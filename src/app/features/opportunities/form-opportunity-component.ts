@@ -153,6 +153,12 @@ export class FormOpportunityComponent {
   //     Vrai si opportunityForm().dirty() est vrai (un champ du formulaire a été modifié), ou si companyId() ou contactId()
   //     diffère de sa valeur de départ (celle de l'opportunité, ou null en création) : les deux listes sont hors du formulaire.
   //     Lu par les pages, pour le bandeau (étape 42) et pour le guard de sortie (étape 43).
+  readonly isDirty = computed(
+    () =>
+      this.opportunityForm().dirty() ||
+      this.companyId() !== (this.opportunity()?.entreprise_id ?? null) ||
+      this.contactId() !== (this.opportunity()?.contact_id ?? null),
+  );
 
   readonly statuses = Object.values(OPPORTUNITY_STATUS);
   readonly barClasses = STATUS_BAR_CLASSES;

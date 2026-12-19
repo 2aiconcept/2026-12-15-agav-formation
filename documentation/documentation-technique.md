@@ -800,6 +800,10 @@ Les radios du statut sont liés au même champ avec `[formField]`, chacun avec s
 
 Pour `contactId`, la source lit `opportunity()` et `companyId()`, et la fonction `computation` reçoit la valeur précédente en second paramètre. Si l'opportunité a changé, ou au premier calcul, le contact est celui de l'opportunité ; sinon, c'est le client qui a changé, et le contact revient à `null`. Le formulaire est ainsi prérempli même si l'opportunité arrive après son premier affichage.
 
+**Le bandeau de saisie en cours (OPP-02, OPP-03).** Le formulaire expose un `computed` public `isDirty` : vrai si `opportunityForm().dirty()` est vrai, c'est-à-dire si un champ du formulaire a été modifié, ou si le client ou le contact diffère de sa valeur de départ (ces deux listes sont hors du modèle Signal Forms). Chaque page le lit avec `viewChild()` : `viewChild.required()` sur la création, où le formulaire est toujours affiché ; `viewChild()` sur la modification, où il n'existe qu'une fois l'opportunité chargée, avec `false` par défaut. Quand `isDirty()` est vrai, la page projette dans le slot `[actions]` de `top-section-return` un `alert alert-warning` avec l'icône `alert` : « Saisie en cours, non enregistrée » sur la création, « Modifications non enregistrées » sur la modification.
+
+`dirty()` retient qu'un champ a été modifié : un titre tapé puis effacé laisse le bandeau affiché. Ce signal servira aussi au guard de sortie.
+
 **Les listes Client et Contact.** Le formulaire reçoit les entreprises et les contacts par deux inputs obligatoires, `companies` et `contacts` ; la page de création les lit dans `OpportunitiesStore`. Les deux listes ne font pas partie du modèle Signal Forms : un `<select>` lié par `[formField]` n'accepte qu'une valeur texte, alors que l'API attend des `id` numériques. Elles sont liées à deux signaux du composant avec `[(ngModel)]`, et chaque option porte son `id` avec `[ngValue]`, qui garde le type `number`.
 
 | Signal | Rôle |
@@ -900,3 +904,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 39 | Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. », leurs tests, la fixture `newOpportunityTitle` et le test E2E OPP-02 | voir l'historique Git, messages `Step 39: …` |
 | 40 | Page de modification : `rxResource` sur `getById`, formulaire prérempli avec `linkedSignal`, `store.update()`, message « Impossible de charger l'opportunité. », et leurs tests | voir l'historique Git, messages `Step 40: …` |
 | 41 | Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]`, leurs tests et le test E2E OPP-03 | voir l'historique Git, messages `Step 41: …` |
+| 42 | Bandeaux « Saisie en cours, non enregistrée » et « Modifications non enregistrées » : `isDirty` avec `dirty()`, `viewChild()` | voir l'historique Git, messages `Step 42: …` |

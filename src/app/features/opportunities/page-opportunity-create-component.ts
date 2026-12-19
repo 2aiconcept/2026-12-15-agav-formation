@@ -1,7 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Layout2Component } from '../../core/layout/layout-2-component';
 import { OpportunityInput } from '../../data-access/opportunities/opportunity-model';
+import { IconComponent } from '../../shared/icon-component';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
 import { FormOpportunityComponent } from './form-opportunity-component';
 import { OpportunitiesStore } from './opportunities-store';
@@ -13,7 +14,7 @@ import { OpportunitiesStore } from './opportunities-store';
 // 5. Ajouter FormOpportunityComponent dans imports : le formulaire de la page (bloc 6).
 // 18. Importer IconComponent (shared/), et l'ajouter dans imports : l'icône du bandeau (bloc 18 du template).
 @Component({
-  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent],
+  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent, IconComponent],
   selector: 'app-page-opportunity-create',
   styleUrl: './page-opportunity-create-component.css',
   templateUrl: './page-opportunity-create-component.html',
@@ -54,7 +55,9 @@ export class PageOpportunityCreateComponent {
 
   // 16. Compléter l'import de @angular/core avec viewChild. Propriété privée form, en lecture seule, avec viewChild.required()
   //     et la classe FormOpportunityComponent : le formulaire de la page, toujours affiché.
+  private readonly form = viewChild.required(FormOpportunityComponent);
 
   // 17. Compléter l'import de @angular/core avec computed. Propriété isDirty, en lecture seule : un computed qui lit form().isDirty().
   //     Affiché au bloc 18 ; il servira aussi au guard de sortie (étape 43).
+  readonly isDirty = computed(() => this.form().isDirty());
 }

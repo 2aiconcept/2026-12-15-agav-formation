@@ -1,10 +1,11 @@
 // 1. Importer input et numberAttribute, à côté de Component.
-import { Component, inject, input, numberAttribute, signal } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Layout2Component } from '../../core/layout/layout-2-component';
 import { OpportunityApiService } from '../../data-access/opportunities/opportunity-api-service';
 import { OpportunityInput } from '../../data-access/opportunities/opportunity-model';
+import { IconComponent } from '../../shared/icon-component';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
 import { CardOpportunitySummaryComponent } from './card-opportunity-summary-component';
 import { FormOpportunityComponent } from './form-opportunity-component';
@@ -17,7 +18,7 @@ import { OpportunitiesStore } from './opportunities-store';
 // 13. Importer CardOpportunitySummaryComponent, et l'ajouter dans imports : le récapitulatif (bloc 15).
 // 18. Importer IconComponent (shared/), et l'ajouter dans imports : l'icône du bandeau (bloc 18 du template).
 @Component({
-  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent, CardOpportunitySummaryComponent],
+  imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent, CardOpportunitySummaryComponent, IconComponent],
   selector: 'app-page-opportunity-edit',
   styleUrl: './page-opportunity-edit-component.css',
   templateUrl: './page-opportunity-edit-component.html',
@@ -70,7 +71,9 @@ export class PageOpportunityEditComponent {
 
   // 16. Compléter l'import de @angular/core avec viewChild. Propriété privée form, en lecture seule, avec viewChild()
   //     et la classe FormOpportunityComponent, sans required : le formulaire n'existe qu'une fois l'opportunité chargée.
+  private readonly form = viewChild(FormOpportunityComponent);
 
   // 17. Compléter l'import de @angular/core avec computed. Propriété isDirty, en lecture seule : un computed qui lit
   //     form()?.isDirty(), ou false tant que le formulaire n'existe pas (?? false). Affiché au bloc 18.
+  readonly isDirty = computed(() => this.form()?.isDirty() ?? false);
 }
