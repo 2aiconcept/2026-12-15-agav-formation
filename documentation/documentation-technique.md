@@ -148,6 +148,7 @@ src/
     │       ├── page-opportunity-create-component.ts, .html, .css   création : en-tête, formulaire et encadré « À savoir »
     │       ├── form-opportunity-component.ts, .html, .css          formulaire d'une opportunité : champs, validations, Annuler et Enregistrer
     │       ├── form-opportunity-component.spec.ts                  ses tests
+    │       ├── unsaved-changes-guard.ts                            guard « Quitter sans enregistrer ? » et interface HasUnsavedChanges
     │       ├── card-opportunity-summary-component.ts, .html, .css  récapitulatif en direct de la modification
     │       ├── card-opportunity-summary-component.spec.ts          ses tests
     │       └── page-opportunity-edit-component.ts, .html, .css     modification
@@ -802,7 +803,11 @@ Pour `contactId`, la source lit `opportunity()` et `companyId()`, et la fonction
 
 **Le bandeau de saisie en cours (OPP-02, OPP-03).** Le formulaire expose un `computed` public `isDirty` : vrai si `opportunityForm().dirty()` est vrai, c'est-à-dire si un champ du formulaire a été modifié, ou si le client ou le contact diffère de sa valeur de départ (ces deux listes sont hors du modèle Signal Forms). Chaque page le lit avec `viewChild()` : `viewChild.required()` sur la création, où le formulaire est toujours affiché ; `viewChild()` sur la modification, où il n'existe qu'une fois l'opportunité chargée, avec `false` par défaut. Quand `isDirty()` est vrai, la page projette dans le slot `[actions]` de `top-section-return` un `alert alert-warning` avec l'icône `alert` : « Saisie en cours, non enregistrée » sur la création, « Modifications non enregistrées » sur la modification.
 
-`dirty()` retient qu'un champ a été modifié : un titre tapé puis effacé laisse le bandeau affiché. Ce signal servira aussi au guard de sortie.
+`dirty()` retient qu'un champ a été modifié : un titre tapé puis effacé laisse le bandeau affiché.
+
+**Quitter un formulaire modifié (OPP-05).** `unsavedChangesGuard`, dans `unsaved-changes-guard.ts`, est un `CanDeactivateFn<HasUnsavedChanges>` posé avec `canDeactivate` sur les routes `new` et `:id/edit`. Le router l'appelle avant de quitter ces pages, quel que soit le chemin : lien « Retour à la liste », bouton « Annuler », retour arrière du navigateur. Si `component.hasUnsavedChanges()` est faux, il renvoie `true` ; sinon, il renvoie la `Promise<boolean>` de `ConfirmDialogService.confirm()`, avec « Quitter sans enregistrer ? », « Vos modifications seront perdues. », « Rester sur la page » et « Quitter sans enregistrer » en rouge. Le bouton « Rester sur la page » reçoit le focus et Échap compte comme lui : la saisie est gardée. Un retour arrière annulé laisse l'adresse du formulaire, grâce à `canceledNavigationResolution: 'computed'`.
+
+Le guard ne connaît que l'interface `HasUnsavedChanges`. Les deux pages l'implémentent : `hasUnsavedChanges()` renvoie `isDirty() && !isSaved()`. `isSaved` est un signal privé de la page, passé à `true` juste après un `store.add()` ou un `store.update()` réussi, avant la navigation : la question ne s'ouvre pas après un enregistrement. Un `reset()` du formulaire ne suffirait pas, car `isDirty` compare aussi le client et le contact. La fermeture de l'onglet et le rechargement ne passent pas par le router et ne sont pas gérés.
 
 **Les listes Client et Contact.** Le formulaire reçoit les entreprises et les contacts par deux inputs obligatoires, `companies` et `contacts` ; la page de création les lit dans `OpportunitiesStore`. Les deux listes ne font pas partie du modèle Signal Forms : un `<select>` lié par `[formField]` n'accepte qu'une valeur texte, alors que l'API attend des `id` numériques. Elles sont liées à deux signaux du composant avec `[(ngModel)]`, et chaque option porte son `id` avec `[ngValue]`, qui garde le type `number`.
 
@@ -905,3 +910,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 40 | Page de modification : `rxResource` sur `getById`, formulaire prérempli avec `linkedSignal`, `store.update()`, message « Impossible de charger l'opportunité. », et leurs tests | voir l'historique Git, messages `Step 40: …` |
 | 41 | Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]`, leurs tests et le test E2E OPP-03 | voir l'historique Git, messages `Step 41: …` |
 | 42 | Bandeaux « Saisie en cours, non enregistrée » et « Modifications non enregistrées » : `isDirty` avec `dirty()`, `viewChild()`, et leurs tests | voir l'historique Git, messages `Step 42: …` |
+| 43 | `unsavedChangesGuard` : `CanDeactivateFn`, `HasUnsavedChanges`, `isSaved`, boîte « Quitter sans enregistrer ? » | voir l'historique Git, messages `Step 43: …` |

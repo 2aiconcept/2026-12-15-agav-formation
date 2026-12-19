@@ -6,6 +6,7 @@ import { IconComponent } from '../../shared/icon-component';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
 import { FormOpportunityComponent } from './form-opportunity-component';
 import { OpportunitiesStore } from './opportunities-store';
+import { HasUnsavedChanges } from './unsaved-changes-guard';
 
 // Page de création : un composant routé, affiché par le routeur dans le <router-outlet /> du shell.
 // Elle assemble l'en-tête, le formulaire et l'encadré « À savoir ». L'enregistrement arrive à l'étape 39.
@@ -21,7 +22,7 @@ import { OpportunitiesStore } from './opportunities-store';
   styleUrl: './page-opportunity-create-component.css',
   templateUrl: './page-opportunity-create-component.html',
 })
-export class PageOpportunityCreateComponent {
+export class PageOpportunityCreateComponent implements HasUnsavedChanges {
   // 7. Importer inject depuis @angular/core et Router depuis @angular/router.
   //    Propriété privée router, en lecture seule, avec inject(Router) : la page décide où aller.
   private readonly router = inject(Router);
@@ -43,6 +44,7 @@ export class PageOpportunityCreateComponent {
     this.saveError.set(null);
     try {
       await this.store.add(input);
+      this.isSaved.set(true);
       await this.router.navigateByUrl('/opportunities');
     } catch {
       this.saveError.set("L'enregistrement a échoué.");
@@ -66,6 +68,10 @@ export class PageOpportunityCreateComponent {
   // 20. Propriété privée isSaved, en lecture seule : un signal(false). Dans saveOpportunity(), juste après store.add() réussi
   //     et avant la navigation, le passer à true : la saisie est enregistrée, le guard ne doit pas poser la question (OPP-05).
   //     En cas d'échec, isSaved reste false.
+  private readonly isSaved = signal(false);
 
   // 21. Méthode hasUnsavedChanges, qui renvoie un booléen : vrai si isDirty() est vrai et isSaved() faux. Appelée par le guard.
+  hasUnsavedChanges(): boolean {
+    return this.isDirty() && !this.isSaved();
+  }
 }

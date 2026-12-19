@@ -10,6 +10,7 @@ import { TopSectionReturnComponent } from '../../shared/top-section-return-compo
 import { CardOpportunitySummaryComponent } from './card-opportunity-summary-component';
 import { FormOpportunityComponent } from './form-opportunity-component';
 import { OpportunitiesStore } from './opportunities-store';
+import { HasUnsavedChanges } from './unsaved-changes-guard';
 
 // Page de modification : un composant routé, affiché par le routeur dans le <router-outlet /> du shell.
 // Elle charge l'opportunité de l'adresse, affiche le formulaire prérempli, enregistre les modifications ou revient à la liste (OPP-03).
@@ -25,7 +26,7 @@ import { OpportunitiesStore } from './opportunities-store';
   styleUrl: './page-opportunity-edit-component.css',
   templateUrl: './page-opportunity-edit-component.html',
 })
-export class PageOpportunityEditComponent {
+export class PageOpportunityEditComponent implements HasUnsavedChanges {
   // 2. id : input.required() de type number, rempli par le paramètre :id de l'URL grâce à withComponentInputBinding.
   //    L'option transform avec numberAttribute convertit le texte de l'URL en nombre. Pas encore affiché dans le template.
   readonly id = input.required({ transform: numberAttribute });
@@ -65,6 +66,7 @@ export class PageOpportunityEditComponent {
     this.saveError.set(null);
     try {
       await this.store.update(this.id(), input);
+      this.isSaved.set(true);
       await this.router.navigateByUrl('/opportunities');
     } catch {
       this.saveError.set("L'enregistrement a échoué.");
@@ -82,6 +84,10 @@ export class PageOpportunityEditComponent {
   // 20. Propriété privée isSaved, en lecture seule : un signal(false). Dans saveOpportunity(), juste après store.update() réussi
   //     et avant la navigation, le passer à true : la saisie est enregistrée, le guard ne doit pas poser la question (OPP-05).
   //     En cas d'échec, isSaved reste false.
+  private readonly isSaved = signal(false);
 
   // 21. Méthode hasUnsavedChanges, qui renvoie un booléen : vrai si isDirty() est vrai et isSaved() faux. Appelée par le guard.
+  hasUnsavedChanges(): boolean {
+    return this.isDirty() && !this.isSaved();
+  }
 }
