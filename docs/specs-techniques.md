@@ -258,11 +258,11 @@ Les services API sont sans état et renvoient des `Observable`. Les noms de type
 
 | Partie | Contrat |
 | --- | --- |
-| État | `opportunities`, `companies`, `contacts` (données brutes), `isLoading`, `error` |
+| État | `opportunities`, `companies`, `contacts` (données brutes), `isLoading`, `error` (chargement), `removeError` (suppression) |
 | `computed` | `rows = formatRows(opportunities, companies, contacts)` et `stats = computeStats(opportunities)` |
 | `load()` | `rxMethod` qui fait un `forkJoin` des trois API. Si `companies` ou `contacts` échoue, on récupère `[]` avec `catchError(() => of([]))`. Si `opportunities` échoue, `error` est rempli (OPP-01). |
 | `add(input)`, `update(id, input)` | Appellent l'API, puis ajoutent ou remplacent l'élément dans `opportunities`. Renvoient une `Promise`, que la page attend avant de naviguer. |
-| `remove(id)` | `rxMethod` avec `concatMap`. En cas de succès, retire l'opportunité ; sinon, remplit `error` (OPP-04). |
+| `remove(id)` | `rxMethod` avec `concatMap`. En cas de succès, retire l'opportunité ; sinon, remplit `removeError` (OPP-04). `removeError` est distinct d'`error`, qui remplace toute la liste : après un échec de suppression, la liste reste affichée. |
 | Hooks | `withHooks({ onInit: store => store.load() })` |
 
 Ne modifie que `opportunities` : `rows` et `stats` se recalculent seuls.

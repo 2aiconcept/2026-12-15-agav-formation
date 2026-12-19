@@ -37,13 +37,18 @@
             <!-- Boutons : des icônes, avec un nom lu par les lecteurs d'écran qui contient le titre de l'opportunité -->
             <!-- 4. Lien Modifier : [routerLink] avec le tableau [row.id, 'edit']. Relatif à la page : /opportunities/1/edit.
                  Pour les deux boutons : le titre de la ligne dans aria-label, par interpolation. Composants app-icon, avec name edit et delete.
-                 Supprimer n'a pas encore d'action : elle viendra avec la suppression (OPP-04). -->
+                 Supprimer émet l'output remove (bloc 5) : la page demande confirmation, puis supprime (OPP-04). -->
             <!-- 5. Liaison (click) sur le bouton Supprimer : émettre l'output remove avec row. -->
             <td class="text-end text-nowrap">
               <a class="btn btn-sm btn-link text-secondary" [routerLink]="[row.id, 'edit']" aria-label="Modifier {{ row.title }}">
                 <app-icon name="edit" />
               </a>
-              <button class="btn btn-sm btn-link text-danger" type="button" aria-label="Supprimer {{ row.title }}">
+              <button
+                class="btn btn-sm btn-link text-danger"
+                type="button"
+                aria-label="Supprimer {{ row.title }}"
+                (click)="remove.emit(row)"
+              >
                 <app-icon name="delete" />
               </button>
             </td>

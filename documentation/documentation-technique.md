@@ -681,14 +681,16 @@ Les types d'affichage, dans `opportunities-view-model.ts`, ont des champs en ang
 
 | Partie | Contenu |
 | --- | --- |
-| état (`withState`) | `opportunities`, `companies`, `contacts`, `isLoading`, `error` |
+| état (`withState`) | `opportunities`, `companies`, `contacts`, `isLoading`, `error`, `removeError` |
 | `computed` (`withComputed`) | `rows`, avec `formatRows()`, et `stats`, avec `computeStats()` |
-| méthodes (`withMethods`) | `load()` |
+| méthodes (`withMethods`) | `load()`, `remove(id)` |
 | hook (`withHooks`) | `onInit` appelle `load()` à la création du store |
 
 `load()` est un `rxMethod` : il passe `isLoading` à vrai, charge les trois listes en parallèle avec `forkJoin`, puis les range dans l'état avec `patchState()`. Si les clients ou les contacts ne se chargent pas, ils sont remplacés par une liste vide, et les noms s'affichent « — ». Si les opportunités ne se chargent pas, `error` reçoit « Impossible de charger les opportunités. ». `tapResponse` traite ces cas sans arrêter le flux : `load()` reste utilisable après une erreur.
 
 L'état ne contient que les données brutes de l'API : `rows` et `stats` se recalculent seuls quand une liste change.
+
+`remove(id)` est un `rxMethod` avec `concatMap` : deux suppressions rapides partent l'une après l'autre, dans l'ordre. En cas de succès, l'opportunité est retirée de `opportunities` avec `filter()`, sans nouveau chargement. En cas d'échec, `removeError` reçoit « La suppression a échoué. ». Ce champ est distinct d'`error`, qui remplace toute la liste par un message : après un échec de suppression, la liste reste affichée. `removeError` est effacé au début de chaque suppression.
 
 Le store est fourni par la route parente de `opportunities.routes.ts`, avec `providers: [OpportunitiesStore]`. La liste, la création et la modification partagent donc la même instance. Il est créé quand une page l'injecte pour la première fois, et chargé avec la feature, en lazy loading.
 
@@ -703,7 +705,9 @@ Le store est fourni par la route parente de `opportunities.routes.ts`, avec `pro
 
 Une fois les opportunités chargées, la page affiche aussi `CardStatusStatsComponent`, qui reçoit `store.stats()` par son input `stats`. Il affiche une carte par statut, dans l'ordre de `OPPORTUNITY_STATUS` : le nom, le nombre dans une pastille, le montant total, et une barre dont la largeur est la part du statut. C'est un composant de présentation : il n'injecte rien.
 
-Sous les cartes, `TableOpportunitiesComponent` reçoit `store.rows()` par son input `rows` et affiche une ligne par opportunité : titre et description, pastille de statut, montant, client, contact, et deux boutons. « Modifier » est un lien vers `/opportunities/<id>/edit`, construit avec `[routerLink]="[row.id, 'edit']"`. « Supprimer » n'a pas encore d'action. Le nom accessible de chaque bouton contient le titre de l'opportunité : « Modifier Migration Cloud AWS ». Quand la liste est vide, la page affiche « Aucune opportunité pour le moment. » à la place du tableau ; les cartes restent affichées, à zéro.
+Sous les cartes, `TableOpportunitiesComponent` reçoit `store.rows()` par son input `rows` et affiche une ligne par opportunité : titre et description, pastille de statut, montant, client, contact, et deux boutons. « Modifier » est un lien vers `/opportunities/<id>/edit`, construit avec `[routerLink]="[row.id, 'edit']"`. « Supprimer » émet l'output `remove`, avec la ligne. Le nom accessible de chaque bouton contient le titre de l'opportunité : « Modifier Migration Cloud AWS ». Quand la liste est vide, la page affiche « Aucune opportunité pour le moment. » à la place du tableau ; les cartes restent affichées, à zéro.
+
+**Supprimer une opportunité (OPP-04).** La page écoute l'output `remove` du tableau. `confirmDelete()` pose la question « Supprimer l'opportunité ? » avec `ConfirmDialogService`, et attend la réponse avec `await`. Si l'utilisateur confirme, la page appelle `store.remove()`. Après un échec, la page affiche `store.removeError()` au-dessus du tableau.
 
 **Statuts à l'écran (COM-01).** `status-classes-util.ts` donne les classes Bootstrap de chaque statut : `STATUS_CLASSES` pour les pastilles (fond `-subtle`, texte `-emphasis`), `STATUS_BAR_CLASSES` pour les barres (couleur pleine). Ce sont des `Record<OpportunityStatus, string>` : un statut oublié ne compile pas. Le pipe `statusLabel` affiche le texte d'un statut ; seul `Gagne` change, en « Gagné ». La valeur de l'API n'est jamais modifiée par l'affichage.
 
@@ -766,3 +770,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel`, et leurs tests | voir l'historique Git, messages `Step 32: …` |
 | 33 | Tableau des opportunités et message de liste vide, et leurs tests : la page de liste est complète | voir l'historique Git, messages `Step 33: …` |
 | 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests, et leurs tests | voir l'historique Git, messages `Step 34: …` |
+| 35 | Suppression depuis la liste : output `remove`, confirmation, `store.remove()` et `removeError` | voir l'historique Git, messages `Step 35: …` |

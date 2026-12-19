@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, forkJoin, of, pipe, switchMap, tap } from 'rxjs';
+import { catchError, concatMap, forkJoin, of, pipe, switchMap, tap } from 'rxjs';
 import { CompanyApiService } from '../../data-access/companies/company-api-service';
 import { Company } from '../../data-access/companies/company-model';
 import { ContactApiService } from '../../data-access/contacts/contact-api-service';
@@ -26,10 +26,11 @@ interface OpportunitiesState {
   error: string | null;
   // 5. Champ removeError (texte ou null) : le message d'une suppression ratée. À part d'error, qui remplace toute la liste :
   //    après un échec de suppression, la liste doit rester affichée (OPP-04). Ajouter aussi removeError: null à l'état de départ.
+  removeError: string | null;
 }
 
 export const OpportunitiesStore = signalStore(
-  withState<OpportunitiesState>({ opportunities: [], companies: [], contacts: [], isLoading: false, error: null }),
+  withState<OpportunitiesState>({ opportunities: [], companies: [], contacts: [], isLoading: false, error: null, removeError: null }),
 
   // 2. Compléter les imports avec withComputed, computed depuis @angular/core, formatRows et computeStats.
   //    withComputed, deuxième argument de signalStore : rows, un computed qui appelle formatRows avec les trois listes,
@@ -70,13 +71,29 @@ export const OpportunitiesStore = signalStore(
           ),
         ),
       ),
+
+      // 6. Compléter les imports avec concatMap depuis rxjs. Dans withMethods, après load, la méthode remove : un rxMethod<number>, qui reçoit l'id.
+      //    tap efface removeError ; concatMap envoie delete(id) : les suppressions partent l'une après l'autre, dans l'ordre.
+      //    tapResponse : en cas de succès, retirer l'opportunité de opportunities avec filter() ; en cas d'échec, removeError reçoit
+      //    « La suppression a échoué. ». rows et stats se recalculent seuls : on ne recharge pas la liste.
+      remove: rxMethod<number>(
+        pipe(
+          tap(() => patchState(store, { removeError: null })),
+          concatMap((id) =>
+            opportunityApi.delete(id).pipe(
+              tapResponse({
+                next: () =>
+                  patchState(store, (state) => ({
+                    opportunities: state.opportunities.filter((opportunity) => opportunity.id !== id),
+                  })),
+                error: () => patchState(store, { removeError: 'La suppression a échoué.' }),
+              }),
+            ),
+          ),
+        ),
+      ),
     }),
   ),
-
-  // 6. Compléter les imports avec concatMap depuis rxjs. Dans withMethods, après load, la méthode remove : un rxMethod<number>, qui reçoit l'id.
-  //    tap efface removeError ; concatMap envoie delete(id) : les suppressions partent l'une après l'autre, dans l'ordre.
-  //    tapResponse : en cas de succès, retirer l'opportunité de opportunities avec filter() ; en cas d'échec, removeError reçoit
-  //    « La suppression a échoué. ». rows et stats se recalculent seuls : on ne recharge pas la liste.
 
   // 4. Compléter les imports avec withHooks. withHooks, dernier argument : onInit appelle load(), à la création du store.
   withHooks({

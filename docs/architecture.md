@@ -265,10 +265,11 @@ interface OpportunitiesState {
   contacts: Contact[];
   isLoading: boolean;
   error: string | null;
+  removeError: string | null;
 }
 
 export const OpportunitiesStore = signalStore(
-  withState<OpportunitiesState>({ opportunities: [], companies: [], contacts: [], isLoading: false, error: null }),
+  withState<OpportunitiesState>({ opportunities: [], companies: [], contacts: [], isLoading: false, error: null, removeError: null }),
 
   withComputed(({ opportunities, companies, contacts }) => ({
     rows: computed(() => formatRows(opportunities(), companies(), contacts())),
@@ -294,7 +295,7 @@ export const OpportunitiesStore = signalStore(
       concatMap(id => opportunityApi.delete(id).pipe(
         tapResponse({
           next: () => patchState(store, s => ({ opportunities: s.opportunities.filter(o => o.id !== id) })),
-          error: () => patchState(store, { error: 'La suppression a échoué.' }),
+          error: () => patchState(store, { removeError: 'La suppression a échoué.' }),
         })
       ))
     )),

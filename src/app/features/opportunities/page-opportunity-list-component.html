@@ -37,12 +37,14 @@
   <!-- 8. @if sur store.rows().length : app-table-opportunities, avec [rows] lié à store.rows().
        @else : le message, qui remplace le tableau quand la liste est vide. -->
   <!-- Affiché quand une suppression a échoué : la liste reste affichée en dessous (OPP-04) -->
-  <!-- 11. @if sur store.removeError(), autour de ce message. Interpolation de store.removeError() à la place du texte d'exemple. -->
-  <div class="alert alert-danger" role="alert">La suppression a échoué.</div>
+  <!-- 11. @if sur store.removeError(), autour de ce message. Interpolation de store.removeError(). -->
+  @if (store.removeError()) {
+    <div class="alert alert-danger" role="alert">{{ store.removeError() }}</div>
+  }
 
   @if (store.rows().length) {
     <!-- 10. Liaison (remove) sur app-table-opportunities : appeler confirmDelete avec $event, la ligne émise par le tableau. -->
-    <app-table-opportunities [rows]="store.rows()" />
+    <app-table-opportunities [rows]="store.rows()" (remove)="confirmDelete($event)" />
   } @else {
     <!-- Affiché à la place du tableau, quand il n'y a aucune opportunité -->
     <div class="card card-body text-center text-secondary py-5">Aucune opportunité pour le moment.</div>

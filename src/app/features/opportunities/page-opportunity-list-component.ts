@@ -9,9 +9,11 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ConfirmDialogService } from '../../shared/confirm-dialog-service';
 import { IconComponent } from '../../shared/icon-component';
 import { TopSectionTitleComponent } from '../../shared/top-section-title-component';
 import { CardStatusStatsComponent } from './card-status-stats-component';
+import { OpportunityRow } from './opportunities-view-model';
 import { TableOpportunitiesComponent } from './table-opportunities-component';
 import { OpportunitiesStore } from './opportunities-store';
 
@@ -35,8 +37,22 @@ export class PageOpportunityListComponent {
   });
 
   // 9. Propriété privée confirmDialog, en lecture seule : ConfirmDialogService, obtenu avec inject().
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   // 10. Méthode asynchrone confirmDelete : reçoit une OpportunityRow. Attendre la réponse de confirmDialog.confirm(), avec le titre
   //     « Supprimer l'opportunité ? », le titre de la ligne en message, « Supprimer », « Annuler » et danger à vrai (OPP-04).
   //     Si l'utilisateur confirme, appeler store.remove() avec l'id de la ligne. Sinon, rien ne change.
+  async confirmDelete(row: OpportunityRow): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: "Supprimer l'opportunité ?",
+      message: row.title,
+      confirmLabel: 'Supprimer',
+      cancelLabel: 'Annuler',
+      danger: true,
+    });
+
+    if (confirmed) {
+      this.store.remove(row.id);
+    }
+  }
 }

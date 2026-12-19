@@ -4,7 +4,7 @@
 // 4. Importer RouterLink depuis @angular/router et IconComponent depuis shared, et les déclarer dans imports.
 // 5. Compléter l'import de @angular/core avec output.
 import { CurrencyPipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icon-component';
 import { OpportunityRow } from './opportunities-view-model';
@@ -28,4 +28,5 @@ export class TableOpportunitiesComponent {
 
   // 5. Output remove, en lecture seule, de type OpportunityRow : il signale le clic sur « Supprimer », avec la ligne concernée.
   //    Le tableau ne supprime rien : c'est la page qui demande confirmation, puis appelle le store (OPP-04).
+  readonly remove = output<OpportunityRow>();
 }
