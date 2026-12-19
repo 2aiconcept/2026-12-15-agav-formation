@@ -69,10 +69,11 @@ design/captures/        captures PNG des mêmes écrans
 e2e/                    tests end-to-end Playwright
 ├── auth.setup.ts       se connecte une fois et enregistre la session
 ├── auth.spec.ts        parcours d'authentification
-├── fixtures.ts         page objects et compte de test fournis aux tests
-├── pages/              un page object par écran, plus l'en-tête
+├── opportunities.spec.ts  parcours des opportunités
+├── fixtures.ts         page objects, compte de test, accès à l'API et données de test fournis aux tests
+├── pages/              un page object par écran, plus l'en-tête et la boîte de confirmation
 └── tsconfig.json       vérification des types des fichiers E2E et de playwright.config.ts
-.env.example            modèle des variables du compte de test, à copier en .env
+.env.example            modèle des variables du compte de test et de l'API de recette, à copier en .env
 playwright.config.ts    configuration de Playwright
 eslint.config.js        règles d'ESLint
 public/                 fichiers servis tels quels (favicon)
@@ -459,9 +460,9 @@ Il faut aussi attendre `whenStable()` après chaque champ rempli, et pas seuleme
 
 Les tests E2E suivent le parcours d'un utilisateur dans un vrai navigateur, avec la vraie API.
 
-**Avant le premier lancement**, copier `.env.example` en `.env`. Ce fichier contient le compte de test (`E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_USER_NAME`). Il n'est pas commité. S'il manque, les tests s'arrêtent avec un message qui le dit.
+**Avant le premier lancement**, copier `.env.example` en `.env`. Ce fichier contient le compte de test (`E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_USER_NAME`) et l'adresse de l'API de recette (`E2E_API_URL`, avec le suffixe `/api`). Un `.env` créé avant l'ajout de `E2E_API_URL` doit être complété avec cette ligne. Il n'est pas commité. S'il manque, les tests s'arrêtent avec un message qui le dit.
 
-**Parcours couverts** (`e2e/auth.spec.ts`)
+**Parcours couverts** (`e2e/auth.spec.ts` et `e2e/opportunities.spec.ts`)
 
 | Règle | Parcours |
 | --- | --- |
@@ -471,6 +472,7 @@ Les tests E2E suivent le parcours d'un utilisateur dans un vrai navigateur, avec
 | AUTH-04 | session et page conservées après un rechargement |
 | AUTH-05 | déconnexion, puis liste inaccessible |
 | AUTH-06 | session refusée par l'API, simulée avec `page.route()` : retour à la connexion, puis liste inaccessible |
+| OPP-04 | suppression confirmée : la ligne disparaît, et reste absente après réouverture de la liste. Suppression annulée : la ligne reste |
 
 Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que l'API ne permet pas de supprimer. Pour lancer les autres tests sans en créer : `npx playwright test --grep-invert AUTH-01`.
 
@@ -478,7 +480,18 @@ Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que
 
 **Session partagée.** Le projet `setup` (`e2e/auth.setup.ts`) se connecte une fois et enregistre le `localStorage` dans `playwright/.auth/user.json`. Les autres tests démarrent avec cette session. Un test de visiteur la remplace par un état vide, avec `test.use({ storageState: VISITOR })`.
 
-**Écrire un test.** Importer `test` et `expect` depuis `e2e/fixtures.ts`, puis demander les page objects en paramètre : `loginPage`, `registerPage`, `headerPage`, `listPage`, `formPage`. Les locators, les actions et les adresses sont dans les page objects, les assertions dans les tests.
+**Écrire un test.** Importer `test` et `expect` depuis `e2e/fixtures.ts`, puis demander les fixtures en paramètre. Les locators, les actions et les adresses sont dans les page objects, les assertions dans les tests.
+
+| Fixture | Fournit |
+| --- | --- |
+| `loginPage`, `registerPage`, `headerPage`, `listPage`, `formPage` | le page object de l'écran |
+| `confirmDialog` | la boîte de confirmation : `dialog`, et `choose(libellé)` qui clique sur un de ses boutons |
+| `api` | un contexte de requêtes vers `E2E_API_URL`, connecté avec le compte de test (en-tête `Authorization`). Les chemins s'écrivent sans `/` au début (`'opportunites'`), sinon ils remplacent le `/api` de l'adresse |
+| `opportunity` | une opportunité créée par l'API avant le test, avec un titre unique (`id` et `titre`), et supprimée après le test |
+
+**Données de test.** Un test crée ses données par l'API, jamais par l'interface, et les retrouve par leur titre unique : la base est partagée par tous les utilisateurs de l'API de formation. Le nettoyage d'une fixture, écrit après `use()`, s'exécute même si le test échoue. Il ne vérifie pas le statut de la réponse : une opportunité déjà supprimée par le test renvoie `404`.
+
+**Vérifier une absence.** `toBeHidden()` passe aussi quand la liste n'est pas encore chargée. Avant de vérifier qu'une ligne est absente, le test attend `listPage.summary`, le résumé qui ne s'affiche qu'une fois les opportunités chargées.
 
 **Piège des libellés.** `getByLabel('Nom')` trouve aussi « Prénom », qui contient « nom » : il faut ajouter `{ exact: true }`.
 
@@ -770,4 +783,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 32 | Cartes par statut : `card-status-stats`, `STATUS_CLASSES`, `STATUS_BAR_CLASSES` et pipe `statusLabel`, et leurs tests | voir l'historique Git, messages `Step 32: …` |
 | 33 | Tableau des opportunités et message de liste vide, et leurs tests : la page de liste est complète | voir l'historique Git, messages `Step 33: …` |
 | 34 | `ConfirmDialogService` et `confirm-dialog`, `<dialog>` natif, simulation de `showModal()` pour les tests, et leurs tests | voir l'historique Git, messages `Step 34: …` |
-| 35 | Suppression depuis la liste : output `remove`, confirmation, `store.remove()` et `removeError`, et leurs tests | voir l'historique Git, messages `Step 35: …` |
+| 35 | Suppression depuis la liste : output `remove`, confirmation, `store.remove()` et `removeError`, leurs tests, les fixtures `api` et `opportunity` et le test E2E OPP-04 | voir l'historique Git, messages `Step 35: …` |
