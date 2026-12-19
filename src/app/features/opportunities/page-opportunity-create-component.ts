@@ -3,14 +3,20 @@ import { Layout2Component } from '../../core/layout/layout-2-component';
 import { TopSectionReturnComponent } from '../../shared/top-section-return-component';
 
 // Page de création : un composant routé, affiché par le routeur dans le <router-outlet /> du shell.
-// Pour l'instant, elle assemble la mise en page : l'en-tête, puis deux colonnes. Le formulaire arrive à l'étape 37.
+// Elle assemble l'en-tête, le formulaire et l'encadré « À savoir ». L'enregistrement arrive à l'étape 39.
 // 1. Ajouter TopSectionReturnComponent (shared/) dans imports : l'en-tête de la page (bloc 2).
 // 3. Ajouter Layout2Component (core/layout/) dans imports : les deux colonnes de la page (bloc 4).
+// 5. Ajouter FormOpportunityComponent dans imports : le formulaire de la page (bloc 6).
 @Component({
   imports: [TopSectionReturnComponent, Layout2Component],
   selector: 'app-page-opportunity-create',
   styleUrl: './page-opportunity-create-component.css',
   templateUrl: './page-opportunity-create-component.html',
 })
-// Classe vide : la page n'a pas encore de logique. Le texte de l'encadré « À savoir » est fixe, écrit dans le template.
-export class PageOpportunityCreateComponent {}
+export class PageOpportunityCreateComponent {
+  // 7. Importer inject depuis @angular/core et Router depuis @angular/router.
+  //    Propriété privée router, en lecture seule, avec inject(Router) : la page décide où aller.
+
+  // 8. Méthode cancelCreation : naviguer vers /opportunities avec navigateByUrl(), précédé de void, car la Promise n'est pas attendue.
+  //    Appelée quand le formulaire émet cancel (bloc 9).
+}
