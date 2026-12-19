@@ -12,12 +12,17 @@ export class OpportunityFormPage {
   readonly statusGroup: Locator;
   readonly saveButton: Locator;
 
+  // 5. Locator editHeading, initialisé dans le constructeur : rôle heading, « Modifier l'opportunité ». Le même page object sert
+  //    à la création et à la modification : c'est le même formulaire (OPP-03).
+  readonly editHeading: Locator;
+
   constructor(private readonly page: Page) {
     this.title = page.getByRole('heading', { name: 'Nouvelle opportunité' });
     this.titleField = page.getByRole('textbox', { name: 'Titre' });
     this.amountField = page.getByRole('spinbutton', { name: 'Montant' });
     this.statusGroup = page.getByRole('group', { name: 'Statut' });
     this.saveButton = page.getByRole('button', { name: 'Enregistrer' });
+    this.editHeading = page.getByRole('heading', { name: "Modifier l'opportunité" });
   }
 
   // 4. Action createOpportunity, qui reçoit title, amount et status (le libellé affiché, par exemple « Gagné ») :
@@ -30,11 +35,13 @@ export class OpportunityFormPage {
     await this.saveButton.click();
   }
 
-  // 5. Locator editHeading, initialisé dans le constructeur : rôle heading, « Modifier l'opportunité ». Le même page object sert
-  //    à la création et à la modification : c'est le même formulaire (OPP-03).
-
   // 6. Action updateOpportunity, qui reçoit title et amount : remplacer le titre et le montant avec fill(), qui vide le champ avant
   //    d'écrire, puis cliquer sur « Enregistrer ».
+  async updateOpportunity(opportunity: { title: string; amount: number }): Promise<void> {
+    await this.titleField.fill(opportunity.title);
+    await this.amountField.fill(String(opportunity.amount));
+    await this.saveButton.click();
+  }
 
   // 2. Action open : ouvrir /opportunities/new.
   async open(): Promise<void> {

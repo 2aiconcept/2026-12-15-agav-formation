@@ -35,6 +35,9 @@ export class OpportunityListPage {
   }
 
   // 7. Action askToEdit : cliquer sur le lien « Modifier » de la ligne de ce titre (rowOf). Son nom est « Modifier <titre> ».
+  async askToEdit(title: string): Promise<void> {
+    await this.rowOf(title).getByRole('link', { name: 'Modifier' }).click();
+  }
 
   // 5. Action askToDelete : cliquer sur le bouton « Supprimer » de la ligne de ce titre (rowOf).
   async askToDelete(title: string): Promise<void> {

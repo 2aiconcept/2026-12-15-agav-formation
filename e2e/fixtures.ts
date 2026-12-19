@@ -86,7 +86,7 @@ export const test = base.extend<{
   //    - use() avec l'id et le titre ;
   //    - après use(), DELETE opportunites/<id>, sans vérifier le statut : si le test l'a déjà supprimée, l'API répond 404, et ce n'est pas une erreur.
   opportunity: async ({ api }, use, testInfo) => {
-    const titre = `E2E suppression ${Date.now()}-${testInfo.workerIndex}`;
+    const titre = `E2E opportunité ${Date.now()}-${testInfo.workerIndex}`;
     const response = await api.post('opportunites', {
       data: { titre, montant: 1000, statut: 'Prospect' },
     });

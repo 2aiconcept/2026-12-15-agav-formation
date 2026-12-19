@@ -23,15 +23,29 @@ test.describe('create an opportunity', () => {
 });
 
 test.describe('edit an opportunity', () => {
-  test('OPP-03 edits an opportunity and shows the new values in the list', () => {
+  test('OPP-03 edits an opportunity and shows the new values in the list', async ({ page, listPage, formPage, opportunity }) => {
     // Préparer : la fixture opportunity a créé une opportunité au titre unique. Ouvrir la liste.
     //            Le nouveau titre est « E2E modifiée » suivi de Date.now() : unique, et il ne contient pas l'ancien titre,
     //            sinon rowOf(ancien titre) trouverait aussi la nouvelle ligne.
+    const newTitle = `E2E modifiée ${Date.now()}`;
+    await listPage.open();
+
     // Agir : cliquer sur « Modifier » dans sa ligne.
+    await listPage.askToEdit(opportunity.titre);
+
     // Vérifier : le titre « Modifier l'opportunité » est affiché, et le champ Titre contient le titre d'origine (formulaire prérempli).
+    await expect(formPage.editHeading).toBeVisible();
+    await expect(formPage.titleField).toHaveValue(opportunity.titre);
+
     // Agir : remplacer le titre par le nouveau, le montant par 2500, puis enregistrer.
+    await formPage.updateOpportunity({ title: newTitle, amount: 2500 });
+
     // Vérifier : l'adresse se termine par /opportunities ; la ligne du nouveau titre est visible et contient « 2 500 € » (regex) ;
     //            la ligne de l'ancien titre a disparu.
+    await expect(page).toHaveURL(/\/opportunities$/);
+    await expect(listPage.rowOf(newTitle)).toBeVisible();
+    await expect(listPage.rowOf(newTitle)).toContainText(/2\s500\s€/);
+    await expect(listPage.rowOf(opportunity.titre)).toBeHidden();
   });
 });
 

@@ -483,6 +483,7 @@ Les tests E2E suivent le parcours d'un utilisateur dans un vrai navigateur, avec
 | AUTH-05 | déconnexion, puis liste inaccessible |
 | AUTH-06 | session refusée par l'API, simulée avec `page.route()` : retour à la connexion, puis liste inaccessible |
 | OPP-02 | création par l'interface (titre, montant, statut « Gagné »), puis retour à la liste, où la ligne affiche le montant et le statut. Les totaux ne sont pas vérifiés : la base est partagée |
+| OPP-03 | modification par l'interface d'une opportunité créée par l'API : formulaire prérempli, puis retour à la liste, où la ligne du nouveau titre affiche le nouveau montant et l'ancien titre a disparu |
 | OPP-04 | suppression confirmée : la ligne disparaît, et reste absente après réouverture de la liste. Suppression annulée : la ligne reste |
 
 Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que l'API ne permet pas de supprimer. Pour lancer les autres tests sans en créer : `npx playwright test --grep-invert AUTH-01`.
@@ -498,10 +499,14 @@ Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que
 | `loginPage`, `registerPage`, `headerPage`, `listPage`, `formPage` | le page object de l'écran |
 | `confirmDialog` | la boîte de confirmation : `dialog`, et `choose(libellé)` qui clique sur un de ses boutons |
 | `api` | un contexte de requêtes vers `E2E_API_URL`, connecté avec le compte de test (en-tête `Authorization`). Les chemins s'écrivent sans `/` au début (`'opportunites'`), sinon ils remplacent le `/api` de l'adresse |
-| `opportunity` | une opportunité créée par l'API avant le test, avec un titre unique (`id` et `titre`), et supprimée après le test |
+| `opportunity` | une opportunité créée par l'API avant le test, avec un titre unique « E2E opportunité … » (`id` et `titre`), et supprimée par son `id` après le test, même si le test a changé son titre |
 | `newOpportunityTitle` | un titre unique, pour un test qui crée l'opportunité par l'interface. Après le test, les opportunités qui portent ce titre sont cherchées et supprimées par l'API ; s'il n'y en a pas, rien n'est fait |
 
 **Données de test.** Un test crée ses données par l'API, jamais par l'interface, et les retrouve par leur titre unique : la base est partagée par tous les utilisateurs de l'API de formation. Le nettoyage d'une fixture, écrit après `use()`, s'exécute même si le test échoue. Il ne vérifie pas le statut de la réponse : une opportunité déjà supprimée par le test renvoie `404`.
+
+**Attendre le préremplissage.** Le formulaire de modification n'apparaît qu'une fois l'opportunité chargée. Un test vérifie d'abord `toHaveValue()` sur le champ Titre, avant de taper : c'est à la fois l'attente et la preuve du préremplissage. Le page object `OpportunityFormPage` sert aux deux pages : `title` et `editHeading` pour leurs titres, `createOpportunity()` et `updateOpportunity()` pour les deux parcours.
+
+**Un nouveau titre qui ne contient pas l'ancien.** `rowOf()` cherche un morceau de texte. Pour vérifier que l'ancienne ligne a disparu, le nouveau titre ne doit pas contenir l'ancien : le test de modification utilise « E2E modifiée » suivi d'un horodatage.
 
 **Cocher un statut.** Les statuts du formulaire sont des radios `btn-check` : Bootstrap masque le radio, et son libellé reçoit le clic. `check()` sur le radio attend donc jusqu'au timeout. Le page object clique sur le libellé, dans le groupe « Statut » : `statusGroup.getByText('Gagné', { exact: true })`.
 
@@ -894,4 +899,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 38 | Listes Client et Contact dépendantes : `[(ngModel)]` et `[ngValue]`, `linkedSignal`, `computed`, textes d'aide, et leurs tests | voir l'historique Git, messages `Step 38: …` |
 | 39 | Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. », leurs tests, la fixture `newOpportunityTitle` et le test E2E OPP-02 | voir l'historique Git, messages `Step 39: …` |
 | 40 | Page de modification : `rxResource` sur `getById`, formulaire prérempli avec `linkedSignal`, `store.update()`, message « Impossible de charger l'opportunité. », et leurs tests | voir l'historique Git, messages `Step 40: …` |
-| 41 | Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]`, et leurs tests | voir l'historique Git, messages `Step 41: …` |
+| 41 | Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]`, leurs tests et le test E2E OPP-03 | voir l'historique Git, messages `Step 41: …` |
