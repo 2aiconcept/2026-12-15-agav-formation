@@ -40,6 +40,7 @@ describe('PageOpportunityEditComponent', () => {
               providers: [OpportunitiesStore],
               children: [
                 { path: '', component: PageOpportunityListComponent },
+                // canDeactivate: [unsavedChangesGuard] sera ajouté ici avec les tests de l'étape 43, comme dans opportunities.routes.ts.
                 { path: ':id/edit', component: PageOpportunityEditComponent },
               ],
             },
@@ -226,6 +227,7 @@ describe('PageOpportunityEditComponent', () => {
       await fillField('Titre', 'Migration Cloud Azure');
 
       // Agir : cliquer sur « Annuler ».
+      //        Étape 43 : la question « Quitter sans enregistrer ? » s'ouvre alors ; y répondre « Quitter sans enregistrer » (answer(true)).
       await clickButton('Annuler');
 
       // Vérifier : l'adresse est /opportunities, et update n'a pas été appelée.
@@ -267,6 +269,22 @@ describe('PageOpportunityEditComponent', () => {
 
       // Vérifier : « Modifications non enregistrées » est affiché une fois.
       expect(countText('Modifications non enregistrées')).toBe(1);
+    });
+  });
+
+  describe('leaving with unsaved changes', () => {
+    it('OPP-05 asks before leaving a modified opportunity', async () => {
+      // Préparer : ouvrir la page, remplacer le montant par 90000.
+      // Agir : cliquer sur « Annuler ».
+      // Vérifier : la question « Quitter sans enregistrer ? » est posée.
+      // Agir : répondre « Rester sur la page ».
+      // Vérifier : l'adresse est toujours /opportunities/1/edit, et le montant vaut toujours 90000.
+    });
+
+    it('OPP-05 does not ask after a successful save', async () => {
+      // Préparer : update répond avec l'opportunité modifiée. Ouvrir la page, remplacer le montant.
+      // Agir : cliquer sur « Enregistrer ».
+      // Vérifier : l'adresse est /opportunities, et aucune question n'a été posée.
     });
   });
 });

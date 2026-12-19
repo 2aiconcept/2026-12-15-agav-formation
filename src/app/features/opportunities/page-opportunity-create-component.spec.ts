@@ -38,6 +38,7 @@ describe('PageOpportunityCreateComponent', () => {
             providers: [OpportunitiesStore],
             children: [
               { path: '', component: PageOpportunityListComponent },
+              // canDeactivate: [unsavedChangesGuard] sera ajouté ici avec les tests de l'étape 43, comme dans opportunities.routes.ts.
               { path: 'new', component: PageOpportunityCreateComponent },
             ],
           },
@@ -197,6 +198,7 @@ describe('PageOpportunityCreateComponent', () => {
       await fillField('Titre', 'Refonte du site');
 
       // Agir : cliquer sur « Annuler ».
+      //        Étape 43 : la question « Quitter sans enregistrer ? » s'ouvre alors ; y répondre « Quitter sans enregistrer » (answer(true)).
       await clickButton('Annuler');
 
       // Vérifier : l'adresse est /opportunities, et la fausse API create n'a pas été appelée.
@@ -218,6 +220,27 @@ describe('PageOpportunityCreateComponent', () => {
 
       // Vérifier : « Saisie en cours, non enregistrée » est affiché une fois.
       expect(countText('Saisie en cours, non enregistrée')).toBe(1);
+    });
+  });
+
+  describe('leaving with unsaved input', () => {
+    it('OPP-05 keeps the input when the user stays on the page', async () => {
+      // Préparer : ouvrir la page, remplir le titre « Refonte du site ».
+      // Agir : cliquer sur « Annuler », attendre la question, puis répondre « Rester sur la page » (answer(false)).
+      // Vérifier : la question avait le titre « Quitter sans enregistrer ? » ; l'adresse est toujours /opportunities/new ;
+      //            le champ Titre contient toujours « Refonte du site ».
+    });
+
+    it('OPP-05 drops the input when the user leaves without saving', async () => {
+      // Préparer : ouvrir la page, remplir le titre.
+      // Agir : cliquer sur « Annuler », attendre la question, puis répondre « Quitter sans enregistrer » (answer(true)).
+      // Vérifier : l'adresse est /opportunities, et create n'a pas été appelée.
+    });
+
+    it('OPP-05 does not ask after a successful save', async () => {
+      // Préparer : create répond avec l'opportunité créée. Ouvrir la page, remplir le titre.
+      // Agir : cliquer sur « Enregistrer ».
+      // Vérifier : l'adresse est /opportunities, et aucune question n'a été posée (request() vaut null).
     });
   });
 });
