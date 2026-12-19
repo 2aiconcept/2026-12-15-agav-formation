@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OpportunityInput } from '../../data-access/opportunities/opportunity-model';
 import { createCompany } from '../../../testing/company-factory';
 import { createContact } from '../../../testing/contact-factory';
+import { createOpportunityInput } from '../../../testing/opportunity-factory';
 import { FormOpportunityComponent } from './form-opportunity-component';
 
 // FormOpportunityComponent est testé seul, sans store ni routeur : on remplit les champs, on clique, puis on lit l'écran ou les outputs.
@@ -262,6 +263,43 @@ describe('FormOpportunityComponent', () => {
 
       // Vérifier : save a reçu entreprise_id 1 et contact_id 12, des nombres et non des textes.
       expect(saveSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ entreprise_id: 1, contact_id: 12 }));
+    });
+
+    describe('editing an opportunity', () => {
+      // beforeEach : donner au formulaire l'opportunité à modifier avec setInput('opportunity', …) :
+      //              « Migration Cloud AWS », sa description, 120 000, statut Gagne, client TechVision (1), contact Thomas Nguyen (12).
+      beforeEach(async () => {
+        fixture.componentRef.setInput(
+          'opportunity',
+          createOpportunityInput({
+            titre: 'Migration Cloud AWS',
+            description: "Migration de l'infrastructure vers AWS",
+            montant: 120000,
+            statut: 'Gagne',
+            entreprise_id: 1,
+            contact_id: 12,
+          }),
+        );
+        await fixture.whenStable();
+      });
+
+      it('OPP-03 prefills the form with the opportunity, client and contact included', () => {
+        // Préparer et agir : rien à faire, le formulaire vient de recevoir l'opportunité.
+        // Vérifier : Titre, Description et Montant contiennent ses valeurs ; « Gagné » est coché ;
+        //            le select Client affiche TechVision, et le select Contact Thomas Nguyen.
+      });
+
+      it('OPP-03 sends the values of the opportunity when nothing changes', async () => {
+        // Préparer : rien.
+        // Agir : cliquer sur « Enregistrer ».
+        // Vérifier : save a reçu les valeurs de l'opportunité, avec entreprise_id 1 et contact_id 12.
+      });
+
+      it('OPP-03 clears the prefilled contact when the client changes', async () => {
+        // Préparer : rien, Thomas Nguyen est prérempli.
+        // Agir : choisir StratConseil, puis cliquer sur « Enregistrer ».
+        // Vérifier : save a reçu entreprise_id 2 et contact_id null.
+      });
     });
   });
 

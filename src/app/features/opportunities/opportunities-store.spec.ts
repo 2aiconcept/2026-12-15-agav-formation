@@ -193,4 +193,20 @@ describe('OpportunitiesStore', () => {
       expect(store.rows()).toHaveLength(2);
     });
   });
+
+  describe('update', () => {
+    it('OPP-03 replaces the opportunity with the response of the API', async () => {
+      // Préparer : getAll répond avec deux opportunités, 85 000 (id 1) et 35 000 (id 2) ; update répond avec l'opportunité 1
+      //            modifiée, « Migration Cloud Azure », 50 000. Injecter le store.
+      // Agir : attendre store.update(1, …) avec la saisie « Migration Cloud Azure », 50 000.
+      // Vérifier : update a reçu 1 et cette saisie ; rows a toujours les id 1 et 2, dans cet ordre ; la ligne 1 a le titre
+      //            « Migration Cloud Azure » ; stats compte 2 opportunités pour 85 000.
+    });
+
+    it('OPP-03 rejects and keeps the list when the API fails', async () => {
+      // Préparer : la fausse API update échoue avec throwError(). Injecter le store, qui charge les deux opportunités par défaut.
+      // Agir et vérifier : la Promise de store.update(1, …) est rejetée.
+      // Vérifier : rows a toujours deux lignes, et la ligne 1 garde son titre d'origine.
+    });
+  });
 });

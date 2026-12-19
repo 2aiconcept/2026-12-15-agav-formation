@@ -10,11 +10,14 @@ import { OpportunityApiService } from '../app/data-access/opportunities/opportun
 //    Elle renvoie ces trois objets, et providers : le tableau qui les fournit au TestBed à la place des vrais services.
 // 3. Ajouter à la fausse API des opportunités une fausse méthode delete, pour les tests de la suppression (OPP-04).
 // 4. Ajouter à la fausse API des opportunités une fausse méthode create, pour les tests de l'enregistrement (OPP-02).
+// 5. Ajouter à la fausse API des opportunités les fausses méthodes getById et update, pour les tests de la modification (OPP-03).
 export function createOpportunityApiFakes() {
   const opportunityApi = {
     getAll: vi.fn<OpportunityApiService['getAll']>(),
     delete: vi.fn<OpportunityApiService['delete']>(),
     create: vi.fn<OpportunityApiService['create']>(),
+    getById: vi.fn<OpportunityApiService['getById']>(),
+    update: vi.fn<OpportunityApiService['update']>(),
   } satisfies Partial<OpportunityApiService>;
   const companyApi = { getAll: vi.fn<CompanyApiService['getAll']>() } satisfies Partial<CompanyApiService>;
   const contactApi = { getAll: vi.fn<ContactApiService['getAll']>() } satisfies Partial<ContactApiService>;
