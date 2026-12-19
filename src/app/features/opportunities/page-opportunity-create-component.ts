@@ -11,6 +11,7 @@ import { OpportunitiesStore } from './opportunities-store';
 // 1. Ajouter TopSectionReturnComponent (shared/) dans imports : l'en-tête de la page (bloc 2).
 // 3. Ajouter Layout2Component (core/layout/) dans imports : les deux colonnes de la page (bloc 4).
 // 5. Ajouter FormOpportunityComponent dans imports : le formulaire de la page (bloc 6).
+// 18. Importer IconComponent (shared/), et l'ajouter dans imports : l'icône du bandeau (bloc 18 du template).
 @Component({
   imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent],
   selector: 'app-page-opportunity-create',
@@ -50,4 +51,10 @@ export class PageOpportunityCreateComponent {
   cancelCreation(): void {
     void this.router.navigateByUrl('/opportunities');
   }
+
+  // 16. Compléter l'import de @angular/core avec viewChild. Propriété privée form, en lecture seule, avec viewChild.required()
+  //     et la classe FormOpportunityComponent : le formulaire de la page, toujours affiché.
+
+  // 17. Compléter l'import de @angular/core avec computed. Propriété isDirty, en lecture seule : un computed qui lit form().isDirty().
+  //     Affiché au bloc 18 ; il servira aussi au guard de sortie (étape 43).
 }

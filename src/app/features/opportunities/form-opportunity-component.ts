@@ -149,6 +149,11 @@ export class FormOpportunityComponent {
     effect(() => this.draft.set(this.currentInput()));
   }
 
+  // 30. Propriété isDirty, publique et en lecture seule : un computed vrai dès que la saisie a commencé (OPP-02, OPP-03).
+  //     Vrai si opportunityForm().dirty() est vrai (un champ du formulaire a été modifié), ou si companyId() ou contactId()
+  //     diffère de sa valeur de départ (celle de l'opportunité, ou null en création) : les deux listes sont hors du formulaire.
+  //     Lu par les pages, pour le bandeau (étape 42) et pour le guard de sortie (étape 43).
+
   readonly statuses = Object.values(OPPORTUNITY_STATUS);
   readonly barClasses = STATUS_BAR_CLASSES;
 }

@@ -15,6 +15,7 @@ import { OpportunitiesStore } from './opportunities-store';
 // 3. Importer TopSectionReturnComponent (shared/) et l'ajouter dans imports : l'en-tête de la page (bloc 4).
 // 7. Importer Layout2Component (core/layout/) et FormOpportunityComponent, et les ajouter dans imports : les colonnes et le formulaire (bloc 8).
 // 13. Importer CardOpportunitySummaryComponent, et l'ajouter dans imports : le récapitulatif (bloc 15).
+// 18. Importer IconComponent (shared/), et l'ajouter dans imports : l'icône du bandeau (bloc 18 du template).
 @Component({
   imports: [TopSectionReturnComponent, Layout2Component, FormOpportunityComponent, CardOpportunitySummaryComponent],
   selector: 'app-page-opportunity-edit',
@@ -66,4 +67,10 @@ export class PageOpportunityEditComponent {
       this.saveError.set("L'enregistrement a échoué.");
     }
   }
+
+  // 16. Compléter l'import de @angular/core avec viewChild. Propriété privée form, en lecture seule, avec viewChild()
+  //     et la classe FormOpportunityComponent, sans required : le formulaire n'existe qu'une fois l'opportunité chargée.
+
+  // 17. Compléter l'import de @angular/core avec computed. Propriété isDirty, en lecture seule : un computed qui lit
+  //     form()?.isDirty(), ou false tant que le formulaire n'existe pas (?? false). Affiché au bloc 18.
 }
