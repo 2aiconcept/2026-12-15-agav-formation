@@ -5,6 +5,7 @@
 // 5. Importer RouterLink depuis @angular/router et IconComponent depuis shared, et les déclarer dans imports.
 // 7. Importer CardStatusStatsComponent, et le déclarer dans imports.
 // 8. Importer TableOpportunitiesComponent, et le déclarer dans imports.
+// 9. Importer ConfirmDialogService depuis shared.
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -32,4 +33,10 @@ export class PageOpportunityListComponent {
     const count = this.store.stats().count;
     return `${count} ${count <= 1 ? 'opportunité' : 'opportunités'}`;
   });
+
+  // 9. Propriété privée confirmDialog, en lecture seule : ConfirmDialogService, obtenu avec inject().
+
+  // 10. Méthode asynchrone confirmDelete : reçoit une OpportunityRow. Attendre la réponse de confirmDialog.confirm(), avec le titre
+  //     « Supprimer l'opportunité ? », le titre de la ligne en message, « Supprimer », « Annuler » et danger à vrai (OPP-04).
+  //     Si l'utilisateur confirme, appeler store.remove() avec l'id de la ligne. Sinon, rien ne change.
 }

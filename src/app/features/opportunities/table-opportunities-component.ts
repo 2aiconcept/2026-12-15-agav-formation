@@ -2,6 +2,7 @@
 // 2. Importer STATUS_CLASSES et StatusLabelPipe, et déclarer le pipe dans imports.
 // 3. Importer CurrencyPipe depuis @angular/common, et le déclarer dans imports.
 // 4. Importer RouterLink depuis @angular/router et IconComponent depuis shared, et les déclarer dans imports.
+// 5. Compléter l'import de @angular/core avec output.
 import { CurrencyPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -24,4 +25,7 @@ export class TableOpportunitiesComponent {
 
   // 2. Propriété statusClasses, en lecture seule : STATUS_CLASSES, pour la pastille de statut (bloc 2).
   readonly statusClasses = STATUS_CLASSES;
+
+  // 5. Output remove, en lecture seule, de type OpportunityRow : il signale le clic sur « Supprimer », avec la ligne concernée.
+  //    Le tableau ne supprime rien : c'est la page qui demande confirmation, puis appelle le store (OPP-04).
 }

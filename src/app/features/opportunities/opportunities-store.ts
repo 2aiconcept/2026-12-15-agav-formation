@@ -24,6 +24,8 @@ interface OpportunitiesState {
   contacts: Contact[];
   isLoading: boolean;
   error: string | null;
+  // 5. Champ removeError (texte ou null) : le message d'une suppression ratée. À part d'error, qui remplace toute la liste :
+  //    après un échec de suppression, la liste doit rester affichée (OPP-04). Ajouter aussi removeError: null à l'état de départ.
 }
 
 export const OpportunitiesStore = signalStore(
@@ -70,6 +72,11 @@ export const OpportunitiesStore = signalStore(
       ),
     }),
   ),
+
+  // 6. Compléter les imports avec concatMap depuis rxjs. Dans withMethods, après load, la méthode remove : un rxMethod<number>, qui reçoit l'id.
+  //    tap efface removeError ; concatMap envoie delete(id) : les suppressions partent l'une après l'autre, dans l'ordre.
+  //    tapResponse : en cas de succès, retirer l'opportunité de opportunities avec filter() ; en cas d'échec, removeError reçoit
+  //    « La suppression a échoué. ». rows et stats se recalculent seuls : on ne recharge pas la liste.
 
   // 4. Compléter les imports avec withHooks. withHooks, dernier argument : onInit appelle load(), à la création du store.
   withHooks({
