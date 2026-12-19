@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OpportunityInput } from '../../data-access/opportunities/opportunity-model';
+import { createCompany } from '../../../testing/company-factory';
+import { createContact } from '../../../testing/contact-factory';
 import { FormOpportunityComponent } from './form-opportunity-component';
 
 // FormOpportunityComponent est testé seul, sans store ni routeur : on remplit les champs, on clique, puis on lit l'écran ou les outputs.
@@ -164,6 +166,64 @@ describe('FormOpportunityComponent', () => {
 
       // Vérifier : save n'a pas été appelé.
       expect(saveSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('client and contact lists', () => {
+    // beforeEach : fournir au formulaire trois entreprises et trois contacts, créés avec les fabriques, puis attendre l'affichage.
+    //              TechVision (1) a Marie Dupont (11) et Thomas Nguyen (12), StratConseil (2) a Sophie Martin (21), ShopNow (3) n'en a aucun.
+    beforeEach(async () => {
+      fixture.componentRef.setInput('companies', [
+        createCompany({ id: 1, nom: 'TechVision' }),
+        createCompany({ id: 2, nom: 'StratConseil' }),
+        createCompany({ id: 3, nom: 'ShopNow' }),
+      ]);
+      fixture.componentRef.setInput('contacts', [
+        createContact({ id: 11, prenom: 'Marie', nom: 'Dupont', entreprise_id: 1 }),
+        createContact({ id: 12, prenom: 'Thomas', nom: 'Nguyen', entreprise_id: 1 }),
+        createContact({ id: 21, prenom: 'Sophie', nom: 'Martin', entreprise_id: 2 }),
+      ]);
+      await fixture.whenStable();
+    });
+
+    // Fonctions d'aide de ce describe :
+    // - getOptions : les textes des options d'un select, retrouvé par son libellé avec getField ;
+    // - chooseOption : choisir dans un select l'option qui a ce texte, puis déclencher l'événement change, comme le navigateur.
+
+    it('OPP-02 disables the contact until a client is chosen', () => {
+      // Préparer et agir : rien à faire, aucun client n'est choisi.
+      // Vérifier : le select Contact est désactivé, sa seule option est « Choisissez d'abord un client »,
+      //            et l'aide affiche « La liste des contacts s'affiche après le choix du client. ».
+    });
+
+    it('OPP-02 offers the companies as clients', () => {
+      // Préparer et agir : rien à faire.
+      // Vérifier : le select Client propose TechVision, StratConseil et ShopNow, après sa première option.
+    });
+
+    it('OPP-02 offers only the contacts of the chosen client', async () => {
+      // Préparer : rien.
+      // Agir : choisir TechVision.
+      // Vérifier : le select Contact est activé et propose Marie Dupont et Thomas Nguyen, sans Sophie Martin ;
+      //            l'aide affiche « Seuls les contacts de ce client sont proposés. ».
+    });
+
+    it('OPP-02 offers no contact for a client without contacts', async () => {
+      // Préparer : rien.
+      // Agir : choisir ShopNow.
+      // Vérifier : le select Contact ne propose aucun des trois contacts.
+    });
+
+    it('OPP-02 clears the contact when the client changes', async () => {
+      // Préparer : remplir le titre, choisir TechVision puis Thomas Nguyen.
+      // Agir : choisir StratConseil, puis cliquer sur « Enregistrer ».
+      // Vérifier : save a reçu entreprise_id 2 et contact_id null.
+    });
+
+    it('OPP-02 sends the chosen client and contact', async () => {
+      // Préparer : remplir le titre, choisir TechVision puis Thomas Nguyen.
+      // Agir : cliquer sur « Enregistrer ».
+      // Vérifier : save a reçu entreprise_id 1 et contact_id 12, des nombres et non des textes.
     });
   });
 
