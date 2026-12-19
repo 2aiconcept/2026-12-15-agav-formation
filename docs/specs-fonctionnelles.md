@@ -129,7 +129,7 @@ Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et
 
 **OPP-03 Modification.**
 - Le bouton « Modifier » ouvre le même formulaire, sous le titre « Modifier l'opportunité », avec un lien « Retour à la liste ». Il est prérempli avec l'opportunité, client et contact compris.
-- À côté du formulaire, un récapitulatif (client, contact, statut, montant) se met à jour en direct pendant la saisie.
+- À côté du formulaire, un récapitulatif « Récapitulatif » (client, contact, statut, montant) se met à jour en direct pendant la saisie. Il se termine par « Mis à jour en direct pendant la saisie. ». Un client ou un contact absent s'affiche « — ».
 - Dès qu'une valeur diffère de l'opportunité enregistrée, le bandeau « Modifications non enregistrées » s'affiche.
 - Après « Enregistrer », l'utilisateur revient sur la liste, qui affiche les nouvelles valeurs.
 - Si l'opportunité ne peut pas être chargée, parce qu'elle n'existe plus ou que l'API ne répond pas, le message « Impossible de charger l'opportunité. » s'affiche à la place du formulaire, avec le lien « Retour à la liste ».
