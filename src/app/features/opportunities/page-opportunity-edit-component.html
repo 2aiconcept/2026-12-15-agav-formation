@@ -14,7 +14,9 @@
 
 <!-- 6. @if sur opportunity.isLoading() autour de l'indicateur ; @else if sur opportunity.error() autour du message de chargement ;
      @else if sur opportunity.hasValue() autour du bloc final (layout et formulaire). L'ordre compte : value() ne se lit qu'après hasValue(). -->
-@if (opportunity.isLoading()) {
+<!-- Correctif : on attend aussi les listes du store (store.isLoading()). Avant, la fin du chargement pouvait écraser
+     une modification enregistrée juste après l'ouverture directe de la page, et les selects Client et Contact étaient vides. -->
+@if (opportunity.isLoading() || store.isLoading()) {
   <!-- Affiché pendant le chargement de l'opportunité -->
   <div class="d-flex justify-content-center py-5">
     <div class="spinner-border text-primary" role="status">

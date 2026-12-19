@@ -57,13 +57,13 @@ export class PageOpportunityCreateComponent implements HasUnsavedChanges {
     void this.router.navigateByUrl('/opportunities');
   }
 
-  // 16. Compléter l'import de @angular/core avec viewChild. Propriété privée form, en lecture seule, avec viewChild.required()
-  //     et la classe FormOpportunityComponent : le formulaire de la page, toujours affiché.
-  private readonly form = viewChild.required(FormOpportunityComponent);
+  // 16. Compléter l'import de @angular/core avec viewChild. Propriété privée form, en lecture seule, avec viewChild()
+  //     et la classe FormOpportunityComponent, sans required : le formulaire n'apparaît qu'une fois les listes du store chargées.
+  private readonly form = viewChild(FormOpportunityComponent);
 
-  // 17. Compléter l'import de @angular/core avec computed. Propriété isDirty, en lecture seule : un computed qui lit form().isDirty().
-  //     Affiché au bloc 18 ; il servira aussi au guard de sortie (étape 43).
-  readonly isDirty = computed(() => this.form().isDirty());
+  // 17. Compléter l'import de @angular/core avec computed. Propriété isDirty, en lecture seule : un computed qui lit
+  //     form()?.isDirty(), ou false tant que le formulaire n'existe pas (?? false). Affiché au bloc 18, lu par le guard.
+  readonly isDirty = computed(() => this.form()?.isDirty() ?? false);
 
   // 20. Propriété privée isSaved, en lecture seule : un signal(false). Dans saveOpportunity(), juste après store.add() réussi
   //     et avant la navigation, le passer à true : la saisie est enregistrée, le guard ne doit pas poser la question (OPP-05).

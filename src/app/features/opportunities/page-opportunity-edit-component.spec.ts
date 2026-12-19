@@ -115,6 +115,30 @@ describe('PageOpportunityEditComponent', () => {
   }
 
   describe('loading the opportunity', () => {
+    it('OPP-03 waits for the lists before showing the form', async () => {
+      // Préparer : getById répond tout de suite, mais getAll des opportunités renvoie un Subject qui ne répond pas encore,
+      //            comme quand on ouvre /opportunities/1/edit directement.
+      const opportunities = new Subject<Opportunity[]>();
+      fakeOpportunityApi.getAll.mockReturnValue(opportunities);
+
+      // Agir : ouvrir la page, sans attendre la fin de la navigation.
+      harness = await RouterTestingHarness.create();
+      const navigation = harness.navigateByUrl('/opportunities/1/edit');
+
+      // Vérifier : l'indicateur de chargement est affiché, et il n'y a pas encore de champ Titre.
+      await vi.waitFor(() => expect(screen().querySelector('[role="status"]')).not.toBeNull());
+      expect(getField('Titre')).toBeUndefined();
+
+      // Agir : l'API répond.
+      opportunities.next([createOpportunity({ id: 1, titre: 'Migration Cloud AWS', montant: 85000 })]);
+      opportunities.complete();
+      await navigation;
+      await harness.fixture.whenStable();
+
+      // Vérifier : le formulaire est affiché, prérempli.
+      expect(getField('Titre')?.value).toBe('Migration Cloud AWS');
+    });
+
     it('OPP-03 shows a loading indicator while the opportunity loads', async () => {
       // Préparer : getById renvoie un Subject qui ne répond pas encore.
       const response = new Subject<Opportunity>();

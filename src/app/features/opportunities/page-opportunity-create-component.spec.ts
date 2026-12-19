@@ -67,7 +67,7 @@ describe('PageOpportunityCreateComponent', () => {
   }
 
   function getField(label: string): HTMLInputElement {
-    const labels = Array.from(screen().querySelectorAll('label'));
+    const labels = Array.from(screen()?.querySelectorAll('label') ?? []);
     return labels.find((element) => element.textContent?.trim().startsWith(label))?.control as HTMLInputElement;
   }
 
@@ -95,6 +95,34 @@ describe('PageOpportunityCreateComponent', () => {
   function countText(text: string): number {
     return (screen().textContent ?? '').split(text).length - 1;
   }
+
+  describe('while the lists load', () => {
+    it('OPP-02 waits for the lists before showing the form', async () => {
+      // Préparer : getAll des opportunités renvoie un Subject qui ne répond pas encore : la liste est en cours de chargement,
+      //            comme quand on ouvre /opportunities/new directement.
+      const opportunities = new Subject<Opportunity[]>();
+      fakeOpportunityApi.getAll.mockReturnValue(opportunities);
+
+      // Agir : ouvrir la page, sans attendre la fin de la navigation : elle attend la réponse de l'API.
+      harness = await RouterTestingHarness.create();
+      const navigation = harness.navigateByUrl('/opportunities/new');
+
+      // Vérifier : l'indicateur de chargement est affiché, et il n'y a pas encore de champ Titre :
+      //            on ne peut pas enregistrer avant la fin du chargement, qui écraserait la nouvelle opportunité.
+      await vi.waitFor(() => expect(screen().querySelector('[role="status"]')).not.toBeNull());
+      expect(getField('Titre')).toBeUndefined();
+
+      // Agir : l'API répond.
+      opportunities.next([createOpportunity({ id: 1, montant: 85000 })]);
+      opportunities.complete();
+      await navigation;
+      await harness.fixture.whenStable();
+
+      // Vérifier : le formulaire est affiché, avec TechVision dans le select Client.
+      const options = Array.from((getField('Client') as unknown as HTMLSelectElement).options);
+      expect(options.map((option) => option.textContent?.trim())).toContain('TechVision');
+    });
+  });
 
   describe('when the saving succeeds', () => {
     it('OPP-02 gives the companies of the store to the form', async () => {

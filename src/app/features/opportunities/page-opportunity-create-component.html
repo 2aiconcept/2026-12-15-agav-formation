@@ -18,33 +18,44 @@
   <div class="alert alert-danger" role="alert">{{ saveError() }}</div>
 }
 
-<!-- Deux colonnes : le formulaire, puis l'encadré « À savoir » ; l'un sous l'autre en dessous de 992 px (COM-03) -->
-<!-- 4. Balise app-layout-2, à la place du commentaire d'emplacement, autour du bloc principal et de l'encadré.
-     Attribut aside sur la balise section de l'encadré : il va dans la colonne étroite. Le bloc principal reste un commentaire jusqu'à l'étape 37. -->
-<app-layout-2>
-  <!-- Bloc principal : le formulaire de l'opportunité -->
-  <!-- 6. Balise app-form-opportunity, à la place du commentaire d'emplacement, avec l'attribut main : elle va dans la colonne large. -->
-  <!-- 9. Liaison (cancelled) sur cette balise : appeler cancelCreation(). -->
-  <!-- 11. Liaisons [companies] et [contacts] sur cette balise, avec store.companies() et store.contacts(). -->
-  <!-- 14. Liaison (save) sur cette balise : appeler saveOpportunity() avec $event, l'opportunité émise par le formulaire. -->
-  <app-form-opportunity
-    main
-    [companies]="store.companies()"
-    [contacts]="store.contacts()"
-    (save)="saveOpportunity($event)"
-    (cancelled)="cancelCreation()"
-  />
-
-  <!-- Bloc d'accompagnement : l'encadré « À savoir », des conseils de saisie (OPP-02) -->
-  <section aside class="card">
-    <div class="card-body">
-      <h2 class="h6 card-title">À savoir</h2>
-      <ul class="small mb-0 ps-3 d-flex flex-column gap-2">
-        <li>Seul le titre est obligatoire.</li>
-        <li>Le montant est en euros, sans décimales.</li>
-        <li>Une nouvelle opportunité démarre en général au statut Prospect.</li>
-        <li>Le contact se choisit parmi les contacts du client sélectionné.</li>
-      </ul>
+<!-- Correctif : le formulaire n'apparaît qu'une fois les listes du store chargées. Avant, un enregistrement rapide après
+     l'ouverture directe de /opportunities/new était écrasé par la fin du chargement, et le select Client était vide. -->
+@if (store.isLoading()) {
+  <!-- Affiché pendant le chargement des listes -->
+  <div class="d-flex justify-content-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement du formulaire…</span>
     </div>
-  </section>
-</app-layout-2>
+  </div>
+} @else {
+  <!-- Deux colonnes : le formulaire, puis l'encadré « À savoir » ; l'un sous l'autre en dessous de 992 px (COM-03) -->
+  <!-- 4. Balise app-layout-2, à la place du commentaire d'emplacement, autour du bloc principal et de l'encadré.
+       Attribut aside sur la balise section de l'encadré : il va dans la colonne étroite. Le bloc principal reste un commentaire jusqu'à l'étape 37. -->
+  <app-layout-2>
+    <!-- Bloc principal : le formulaire de l'opportunité -->
+    <!-- 6. Balise app-form-opportunity, à la place du commentaire d'emplacement, avec l'attribut main : elle va dans la colonne large. -->
+    <!-- 9. Liaison (cancelled) sur cette balise : appeler cancelCreation(). -->
+    <!-- 11. Liaisons [companies] et [contacts] sur cette balise, avec store.companies() et store.contacts(). -->
+    <!-- 14. Liaison (save) sur cette balise : appeler saveOpportunity() avec $event, l'opportunité émise par le formulaire. -->
+    <app-form-opportunity
+      main
+      [companies]="store.companies()"
+      [contacts]="store.contacts()"
+      (save)="saveOpportunity($event)"
+      (cancelled)="cancelCreation()"
+    />
+
+    <!-- Bloc d'accompagnement : l'encadré « À savoir », des conseils de saisie (OPP-02) -->
+    <section aside class="card">
+      <div class="card-body">
+        <h2 class="h6 card-title">À savoir</h2>
+        <ul class="small mb-0 ps-3 d-flex flex-column gap-2">
+          <li>Seul le titre est obligatoire.</li>
+          <li>Le montant est en euros, sans décimales.</li>
+          <li>Une nouvelle opportunité démarre en général au statut Prospect.</li>
+          <li>Le contact se choisit parmi les contacts du client sélectionné.</li>
+        </ul>
+      </div>
+    </section>
+  </app-layout-2>
+}
