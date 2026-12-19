@@ -102,6 +102,11 @@ export const OpportunitiesStore = signalStore(
         const created = await firstValueFrom(opportunityApi.create(input));
         patchState(store, (state) => ({ opportunities: [...state.opportunities, created] }));
       },
+
+      // 8. Méthode update, async, qui reçoit l'id et un OpportunityInput, et renvoie une Promise<void> : la page l'attend avant de naviguer (OPP-03).
+      //    Avec await et firstValueFrom, attendre l'opportunité modifiée renvoyée par opportunityApi.update().
+      //    Puis patchState avec une fonction : opportunities devient la même liste, où map() remplace l'élément de cet id par la réponse.
+      //    Si l'API échoue, la Promise est rejetée et la liste ne change pas.
     }),
   ),
 

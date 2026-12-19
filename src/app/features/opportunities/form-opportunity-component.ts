@@ -44,6 +44,9 @@ export class FormOpportunityComponent {
   //    Output save, avec output<OpportunityInput>() : envoie à la page une opportunité prête pour l'API. Émis seulement si la saisie est valide (bloc 7).
   readonly save = output<OpportunityInput>();
 
+  // 22. Input opportunity, en lecture seule, avec input<OpportunityInput | undefined>(undefined) : l'opportunité à modifier,
+  //     donnée par la page de modification ; absente en création. Lue par formModel, companyId et contactId (blocs 23 à 25).
+
   // 14. Compléter l'import de @angular/core avec input, et importer les types Company et Contact depuis data-access.
   //     Inputs companies et contacts, en lecture seule, avec input.required<Company[]>() et input.required<Contact[]>() :
   //     la page fournit les listes du store. Lus par le select Client (bloc 16) et par companyContacts (bloc 18).
@@ -52,11 +55,14 @@ export class FormOpportunityComponent {
 
   // 15. Propriété companyId, en lecture seule : un signal<number | null>(null), l'id du client choisi, null tant qu'il n'y en a pas.
   //     Liée au select Client (bloc 16). Elle deviendra un linkedSignal initialisé depuis l'opportunité à l'étape 40.
+  // 24. Remplacer ce signal par un linkedSignal qui lit opportunity() : son entreprise_id, ou null en création (?? null).
   readonly companyId = signal<number | null>(null);
 
   // 17. Compléter l'import de @angular/core avec linkedSignal.
   //     Propriété contactId, en lecture seule : un linkedSignal<number | null, number | null>, avec source companyId et une computation
   //     qui renvoie null. On peut choisir un contact, mais changer de client le remet à null (OPP-02). Lié au select Contact (bloc 19).
+  // 25. La computation reçoit aussi previous, la valeur précédente. Au premier calcul, previous n'existe pas : renvoyer le contact_id
+  //     de l'opportunité, ou null en création. Ensuite, renvoyer null : changer de client vide toujours le contact (OPP-02, OPP-03).
   readonly contactId = linkedSignal<number | null, number | null>({
     source: this.companyId,
     computation: () => null,
@@ -72,6 +78,8 @@ export class FormOpportunityComponent {
   // 5. Compléter l'import de @angular/core avec signal.
   //    Propriété formModel, en lecture seule : un signal() de type OpportunityFormModel. Titre et description vides, montant null,
   //    statut Prospect (OPP-02). C'est le modèle du formulaire : il contient toujours les valeurs saisies.
+  // 23. Remplacer ce signal par un linkedSignal qui lit opportunity() : en modification, ses titre, description, montant et statut ;
+  //     en création, les valeurs vides ci-dessous. Le formulaire est ainsi prérempli (OPP-03), et reste modifiable.
   readonly formModel = signal<OpportunityFormModel>({
     titre: '',
     description: '',

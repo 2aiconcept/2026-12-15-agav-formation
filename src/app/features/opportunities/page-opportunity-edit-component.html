@@ -1,8 +1,12 @@
 <!-- Titre provisoire, gardé tant que l'en-tête n'est pas en place : il sera remplacé par le composant top-section-return -->
+<!-- 4. Balise app-top-section-return, à la place du titre provisoire et du commentaire d'emplacement,
+     avec les attributs title="Modifier l'opportunité" et returnUrl="/opportunities". Elle reste affichée dans tous les états. -->
 <h1>Modifier l'opportunité</h1>
 
 <!-- Emplacement de l'en-tête : composant top-section-return, avec le titre « Modifier l'opportunité » et le retour vers la liste (OPP-03) -->
 
+<!-- 6. @if sur opportunity.isLoading() autour de l'indicateur ; @else if sur opportunity.error() autour du message de chargement ;
+     @else if sur opportunity.hasValue() autour du bloc final (layout et formulaire). L'ordre compte : value() ne se lit qu'après hasValue(). -->
 <!-- Affiché pendant le chargement de l'opportunité -->
 <div class="d-flex justify-content-center py-5">
   <div class="spinner-border text-primary" role="status">
@@ -14,9 +18,15 @@
 <div class="alert alert-danger" role="alert">Impossible de charger l'opportunité.</div>
 
 <!-- Affiché après un enregistrement qui a échoué : la saisie reste dans le formulaire (OPP-03) -->
+<!-- 12. @if sur saveError() autour de ce message, placé dans le bloc @else if de hasValue(), au-dessus du layout.
+     Interpolation de saveError() à la place du texte d'exemple. -->
 <div class="alert alert-danger" role="alert">L'enregistrement a échoué.</div>
 
 <!-- Affiché une fois l'opportunité chargée -->
 <!-- Emplacement de la mise en page à deux colonnes : composant layout-2, qui entoure le bloc ci-dessous -->
 <!-- Bloc principal : emplacement du composant form-opportunity, prérempli avec l'opportunité -->
+<!-- 8. Balise app-layout-2, à la place du commentaire d'emplacement. Dedans, app-form-opportunity avec l'attribut main,
+     [opportunity] lié à opportunity.value(), [companies] et [contacts] liés aux listes du store.
+     10. Liaison (cancelled) sur app-form-opportunity : appeler cancelEdit().
+     12. Liaison (save) sur app-form-opportunity : appeler saveOpportunity() avec $event. -->
 <!-- Bloc d'accompagnement : emplacement du récapitulatif (étape 41) -->
