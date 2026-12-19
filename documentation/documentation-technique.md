@@ -487,6 +487,7 @@ Les tests E2E suivent le parcours d'un utilisateur dans un vrai navigateur, avec
 | AUTH-06 | session refusée par l'API, simulée avec `page.route()` : retour à la connexion, puis liste inaccessible |
 | OPP-02 | création par l'interface (titre, montant, statut « Gagné »), puis retour à la liste, où la ligne affiche le montant et le statut. Les totaux ne sont pas vérifiés : la base est partagée |
 | OPP-03 | modification par l'interface d'une opportunité créée par l'API : formulaire prérempli, puis retour à la liste, où la ligne du nouveau titre affiche le nouveau montant et l'ancien titre a disparu |
+| OPP-05 | saisie dans la création, puis « Retour à la liste » ou retour arrière du navigateur : la boîte « Quitter sans enregistrer ? » s'ouvre ; « Rester sur la page » garde l'adresse et la saisie ; « Quitter sans enregistrer » revient à la liste sans rien enregistrer |
 | OPP-04 | suppression confirmée : la ligne disparaît, et reste absente après réouverture de la liste. Suppression annulée : la ligne reste |
 
 Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que l'API ne permet pas de supprimer. Pour lancer les autres tests sans en créer : `npx playwright test --grep-invert AUTH-01`.
@@ -512,6 +513,8 @@ Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que
 **Attendre le préremplissage.** Le formulaire de modification n'apparaît qu'une fois l'opportunité chargée. Un test vérifie d'abord `toHaveValue()` sur le champ Titre, avant de taper : c'est à la fois l'attente et la preuve du préremplissage. Le page object `OpportunityFormPage` sert aux deux pages : `title` et `editHeading` pour leurs titres, `createOpportunity()` et `updateOpportunity()` pour les deux parcours.
 
 **Un nouveau titre qui ne contient pas l'ancien.** `rowOf()` cherche un morceau de texte. Pour vérifier que l'ancienne ligne a disparu, le nouveau titre ne doit pas contenir l'ancien : le test de modification utilise « E2E modifiée » suivi d'un horodatage.
+
+**Répondre à la boîte de dialogue.** `ConfirmDialogPage` sert à la suppression et à la sortie d'un formulaire : `dialog` pour vérifier son nom avec `toHaveAccessibleName()`, `choose(libellé)` pour cliquer sur un de ses boutons. Pour tester le retour arrière du navigateur avec `page.goBack()`, le test passe d'abord par la liste : l'historique doit contenir une page précédente.
 
 **Cocher un statut.** Les statuts du formulaire sont des radios `btn-check` : Bootstrap masque le radio, et son libellé reçoit le clic. `check()` sur le radio attend donc jusqu'au timeout. Le page object clique sur le libellé, dans le groupe « Statut » : `statusGroup.getByText('Gagné', { exact: true })`.
 
@@ -916,5 +919,5 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 40 | Page de modification : `rxResource` sur `getById`, formulaire prérempli avec `linkedSignal`, `store.update()`, message « Impossible de charger l'opportunité. », et leurs tests | voir l'historique Git, messages `Step 40: …` |
 | 41 | Récapitulatif en direct : `card-opportunity-summary`, `model()` et `[(draft)]`, leurs tests et le test E2E OPP-03 | voir l'historique Git, messages `Step 41: …` |
 | 42 | Bandeaux « Saisie en cours, non enregistrée » et « Modifications non enregistrées » : `isDirty` avec `dirty()`, `viewChild()`, et leurs tests | voir l'historique Git, messages `Step 42: …` |
-| 43 | `unsavedChangesGuard` : `CanDeactivateFn`, `HasUnsavedChanges`, `isSaved`, boîte « Quitter sans enregistrer ? », et leurs tests | voir l'historique Git, messages `Step 43: …` |
+| 43 | `unsavedChangesGuard` : `CanDeactivateFn`, `HasUnsavedChanges`, `isSaved`, boîte « Quitter sans enregistrer ? », leurs tests et les tests E2E OPP-05 | voir l'historique Git, messages `Step 43: …` |
 | Correctif | Création et modification : le formulaire attend les listes du store, pour qu'un enregistrement rapide ne soit pas écrasé par la fin du chargement | voir l'historique Git, message `Fix: …` |

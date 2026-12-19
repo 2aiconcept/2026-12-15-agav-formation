@@ -16,6 +16,9 @@ export class OpportunityFormPage {
   //    à la création et à la modification : c'est le même formulaire (OPP-03).
   readonly editHeading: Locator;
 
+  // 7. Locator backLink, initialisé dans le constructeur : rôle link, « Retour à la liste ».
+  readonly backLink: Locator;
+
   constructor(private readonly page: Page) {
     this.title = page.getByRole('heading', { name: 'Nouvelle opportunité' });
     this.titleField = page.getByRole('textbox', { name: 'Titre' });
@@ -23,6 +26,7 @@ export class OpportunityFormPage {
     this.statusGroup = page.getByRole('group', { name: 'Statut' });
     this.saveButton = page.getByRole('button', { name: 'Enregistrer' });
     this.editHeading = page.getByRole('heading', { name: "Modifier l'opportunité" });
+    this.backLink = page.getByRole('link', { name: 'Retour à la liste' });
   }
 
   // 4. Action createOpportunity, qui reçoit title, amount et status (le libellé affiché, par exemple « Gagné ») :
@@ -43,8 +47,11 @@ export class OpportunityFormPage {
     await this.saveButton.click();
   }
 
-  // 7. Locator backLink, initialisé dans le constructeur : rôle link, « Retour à la liste ».
-  //    Action goBackToList : cliquer sur ce lien. Si la saisie n'est pas enregistrée, la question « Quitter sans enregistrer ? » s'ouvre (OPP-05).
+  // 7. Action goBackToList : cliquer sur le lien « Retour à la liste ».
+  //    Si la saisie n'est pas enregistrée, la question « Quitter sans enregistrer ? » s'ouvre (OPP-05).
+  async goBackToList(): Promise<void> {
+    await this.backLink.click();
+  }
 
   // 2. Action open : ouvrir /opportunities/new.
   async open(): Promise<void> {

@@ -50,28 +50,75 @@ test.describe('edit an opportunity', () => {
 });
 
 test.describe('leave a modified form', () => {
-  test('OPP-05 keeps the input when the user stays on the page', () => {
+  test('OPP-05 keeps the input when the user stays on the page', async ({
+    page,
+    listPage,
+    formPage,
+    confirmDialog,
+    newOpportunityTitle,
+  }) => {
     // Préparer : ouvrir la liste, cliquer sur « Nouvelle opportunité », remplir le titre avec newOpportunityTitle.
     //            La fixture supprimerait l'opportunité si elle avait été enregistrée par erreur.
+    await listPage.open();
+    await listPage.startCreation();
+    await formPage.titleField.fill(newOpportunityTitle);
+
     // Agir : cliquer sur « Retour à la liste ».
+    await formPage.goBackToList();
+
     // Vérifier : la boîte de dialogue a le nom « Quitter sans enregistrer ? ».
+    await expect(confirmDialog.dialog).toHaveAccessibleName('Quitter sans enregistrer ?');
+
     // Agir : choisir « Rester sur la page ».
+    await confirmDialog.choose('Rester sur la page');
+
     // Vérifier : la boîte est fermée ; l'adresse se termine par /opportunities/new ; le champ Titre contient toujours le titre saisi.
+    await expect(confirmDialog.dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/opportunities\/new$/);
+    await expect(formPage.titleField).toHaveValue(newOpportunityTitle);
   });
 
-  test('OPP-05 leaves without saving when the user confirms', () => {
+  test('OPP-05 leaves without saving when the user confirms', async ({
+    page,
+    listPage,
+    formPage,
+    confirmDialog,
+    newOpportunityTitle,
+  }) => {
     // Préparer : ouvrir la liste, cliquer sur « Nouvelle opportunité », remplir le titre avec newOpportunityTitle.
+    await listPage.open();
+    await listPage.startCreation();
+    await formPage.titleField.fill(newOpportunityTitle);
+
     // Agir : cliquer sur « Retour à la liste », puis choisir « Quitter sans enregistrer ».
+    await formPage.goBackToList();
+    await confirmDialog.choose('Quitter sans enregistrer');
+
     // Vérifier : l'adresse se termine par /opportunities ; le résumé est affiché (liste chargée) ; aucune ligne ne porte le titre saisi.
+    await expect(page).toHaveURL(/\/opportunities$/);
+    await expect(listPage.summary).toBeVisible();
+    await expect(listPage.rowOf(newOpportunityTitle)).toBeHidden();
   });
 
-  test('OPP-05 also asks on the browser back button', () => {
+  test('OPP-05 also asks on the browser back button', async ({ page, listPage, formPage, confirmDialog, newOpportunityTitle }) => {
     // Préparer : ouvrir la liste, puis cliquer sur « Nouvelle opportunité » : l'historique du navigateur contient la liste.
     //            Remplir le titre avec newOpportunityTitle.
+    await listPage.open();
+    await listPage.startCreation();
+    await formPage.titleField.fill(newOpportunityTitle);
+
     // Agir : revenir en arrière avec page.goBack().
+    await page.goBack();
+
     // Vérifier : la boîte de dialogue a le nom « Quitter sans enregistrer ? ».
+    await expect(confirmDialog.dialog).toHaveAccessibleName('Quitter sans enregistrer ?');
+
     // Agir : choisir « Rester sur la page ».
+    await confirmDialog.choose('Rester sur la page');
+
     // Vérifier : l'adresse se termine toujours par /opportunities/new, et le champ Titre contient toujours le titre saisi.
+    await expect(page).toHaveURL(/\/opportunities\/new$/);
+    await expect(formPage.titleField).toHaveValue(newOpportunityTitle);
   });
 });
 
