@@ -189,41 +189,79 @@ describe('FormOpportunityComponent', () => {
     // Fonctions d'aide de ce describe :
     // - getOptions : les textes des options d'un select, retrouvé par son libellé avec getField ;
     // - chooseOption : choisir dans un select l'option qui a ce texte, puis déclencher l'événement change, comme le navigateur.
+    function getOptions(label: string): string[] {
+      const select = getField(label) as unknown as HTMLSelectElement;
+      return Array.from(select.options).map((option) => option.textContent?.trim() ?? '');
+    }
+
+    async function chooseOption(label: string, text: string): Promise<void> {
+      const select = getField(label) as unknown as HTMLSelectElement;
+      select.selectedIndex = Array.from(select.options).findIndex((option) => option.textContent?.trim() === text);
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    }
 
     it('OPP-02 disables the contact until a client is chosen', () => {
       // Préparer et agir : rien à faire, aucun client n'est choisi.
       // Vérifier : le select Contact est désactivé, sa seule option est « Choisissez d'abord un client »,
       //            et l'aide affiche « La liste des contacts s'affiche après le choix du client. ».
+      expect(getField('Contact').disabled).toBe(true);
+      expect(getOptions('Contact')).toEqual(["Choisissez d'abord un client"]);
+      expect(countText("La liste des contacts s'affiche après le choix du client.")).toBe(1);
     });
 
     it('OPP-02 offers the companies as clients', () => {
       // Préparer et agir : rien à faire.
       // Vérifier : le select Client propose TechVision, StratConseil et ShopNow, après sa première option.
+      expect(getOptions('Client').slice(1)).toEqual(['TechVision', 'StratConseil', 'ShopNow']);
     });
 
     it('OPP-02 offers only the contacts of the chosen client', async () => {
       // Préparer : rien.
       // Agir : choisir TechVision.
+      await chooseOption('Client', 'TechVision');
+
       // Vérifier : le select Contact est activé et propose Marie Dupont et Thomas Nguyen, sans Sophie Martin ;
       //            l'aide affiche « Seuls les contacts de ce client sont proposés. ».
+      expect(getField('Contact').disabled).toBe(false);
+      expect(getOptions('Contact').slice(1)).toEqual(['Marie Dupont', 'Thomas Nguyen']);
+      expect(countText('Seuls les contacts de ce client sont proposés.')).toBe(1);
     });
 
     it('OPP-02 offers no contact for a client without contacts', async () => {
       // Préparer : rien.
       // Agir : choisir ShopNow.
+      await chooseOption('Client', 'ShopNow');
+
       // Vérifier : le select Contact ne propose aucun des trois contacts.
+      expect(getOptions('Contact').slice(1)).toEqual([]);
     });
 
     it('OPP-02 clears the contact when the client changes', async () => {
       // Préparer : remplir le titre, choisir TechVision puis Thomas Nguyen.
+      await fillField('Titre', 'Refonte du site');
+      await chooseOption('Client', 'TechVision');
+      await chooseOption('Contact', 'Thomas Nguyen');
+
       // Agir : choisir StratConseil, puis cliquer sur « Enregistrer ».
+      await chooseOption('Client', 'StratConseil');
+      await submitForm();
+
       // Vérifier : save a reçu entreprise_id 2 et contact_id null.
+      expect(saveSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ entreprise_id: 2, contact_id: null }));
     });
 
     it('OPP-02 sends the chosen client and contact', async () => {
       // Préparer : remplir le titre, choisir TechVision puis Thomas Nguyen.
+      await fillField('Titre', 'Refonte du site');
+      await chooseOption('Client', 'TechVision');
+      await chooseOption('Contact', 'Thomas Nguyen');
+
       // Agir : cliquer sur « Enregistrer ».
+      await submitForm();
+
       // Vérifier : save a reçu entreprise_id 1 et contact_id 12, des nombres et non des textes.
+      expect(saveSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ entreprise_id: 1, contact_id: 12 }));
     });
   });
 
