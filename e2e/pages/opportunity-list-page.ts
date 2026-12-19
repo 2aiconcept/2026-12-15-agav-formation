@@ -25,6 +25,9 @@ export class OpportunityListPage {
     return this.page.getByRole('row').filter({ hasText: title });
   }
 
+  // 6. Locator newOpportunityLink, initialisé dans le constructeur : rôle link, « Nouvelle opportunité ».
+  //    Action startCreation : cliquer sur ce lien.
+
   // 5. Action askToDelete : cliquer sur le bouton « Supprimer » de la ligne de ce titre (rowOf).
   async askToDelete(title: string): Promise<void> {
     await this.rowOf(title).getByRole('button', { name: 'Supprimer' }).click();

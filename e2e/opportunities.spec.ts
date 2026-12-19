@@ -1,7 +1,17 @@
 import { expect, test } from './fixtures';
 
 // Ces tests démarrent connectés, avec la session enregistrée par le projet setup.
-// Leurs données sont créées par l'API, avec un titre unique, et supprimées après le test par la fixture opportunity.
+// Chaque test utilise un titre unique, et ses données sont supprimées par l'API après le test :
+// par la fixture opportunity, qui crée l'opportunité avant le test, ou par la fixture newOpportunityTitle, quand le test la crée par l'interface.
+
+test.describe('create an opportunity', () => {
+  test('OPP-02 creates an opportunity and shows it in the list', () => {
+    // Préparer : la fixture newOpportunityTitle fournit un titre unique, et supprimera l'opportunité après le test. Ouvrir la liste.
+    // Agir : cliquer sur « Nouvelle opportunité », puis créer l'opportunité avec ce titre, un montant de 1500 et le statut « Gagné ».
+    // Vérifier : l'adresse se termine par /opportunities ; la ligne du titre est visible, et contient « 1 500 € » (regex, espaces
+    //            insécables) et « Gagné ». Les totaux ne sont pas vérifiés : la base est partagée.
+  });
+});
 
 test.describe('delete an opportunity', () => {
   test('OPP-04 deletes an opportunity after confirmation', async ({ listPage, confirmDialog, opportunity }) => {

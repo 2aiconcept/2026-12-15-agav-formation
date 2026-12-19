@@ -35,6 +35,7 @@ export interface TestOpportunity {
 //    Chacune crée le page object avec la page du test, puis le fournit avec use(). Un test ne reçoit que celles qu'il demande.
 // 4. Ajouter les types des nouvelles fixtures dans extend<…>() : confirmDialog (ConfirmDialogPage, à importer), api (APIRequestContext)
 //    et opportunity (TestOpportunity).
+// 8. Ajouter le type de la fixture newOpportunityTitle dans extend<…>() : string.
 export const test = base.extend<{
   loginPage: LoginPage;
   registerPage: RegisterPage;
@@ -93,4 +94,9 @@ export const test = base.extend<{
 
     await api.delete(`opportunites/${id}`);
   },
+
+  // 9. Fixture newOpportunityTitle, qui dépend de api et reçoit testInfo : pour un test qui crée une opportunité par l'interface.
+  //    - use() avec un titre unique : « E2E création », Date.now() et testInfo.workerIndex ;
+  //    - après use(), GET opportunites, garder les opportunités qui ont ce titre, et faire un DELETE opportunites/<id> pour chacune.
+  //      Si le test a échoué avant l'enregistrement, il n'y en a aucune, et rien n'est supprimé.
 });
