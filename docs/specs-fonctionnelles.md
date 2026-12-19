@@ -106,7 +106,7 @@ Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et
 - Si les opportunités ne peuvent pas être chargées, le message « Impossible de charger les opportunités. » s'affiche.
 
 **OPP-02 Création.**
-- Le bouton « Nouvelle opportunité » ouvre le formulaire, avec un lien « Retour à la liste ».
+- Le bouton « Nouvelle opportunité » ouvre le formulaire, sous le titre « Nouvelle opportunité », avec un lien « Retour à la liste ».
 - Les champs sont :
   - titre, obligatoire : vide, il affiche « Ce champ est obligatoire. » ;
   - description ;
@@ -128,7 +128,7 @@ Note d'implémentation : l'API répond `401` pour un token absent ou expiré, et
 - En cas d'échec, le message « L'enregistrement a échoué. » s'affiche et la saisie est conservée.
 
 **OPP-03 Modification.**
-- Le bouton « Modifier » ouvre le même formulaire, prérempli avec l'opportunité, client et contact compris.
+- Le bouton « Modifier » ouvre le même formulaire, sous le titre « Modifier l'opportunité », avec un lien « Retour à la liste ». Il est prérempli avec l'opportunité, client et contact compris.
 - À côté du formulaire, un récapitulatif (client, contact, statut, montant) se met à jour en direct pendant la saisie.
 - Dès qu'une valeur diffère de l'opportunité enregistrée, le bandeau « Modifications non enregistrées » s'affiche.
 - Après « Enregistrer », l'utilisateur revient sur la liste, qui affiche les nouvelles valeurs.

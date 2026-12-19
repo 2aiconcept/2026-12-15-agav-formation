@@ -1,1 +1,22 @@
+<!-- Titre provisoire, gardé tant que l'en-tête n'est pas en place : il sera remplacé par le composant top-section-return -->
 <h1>Modifier l'opportunité</h1>
+
+<!-- Emplacement de l'en-tête : composant top-section-return, avec le titre « Modifier l'opportunité » et le retour vers la liste (OPP-03) -->
+
+<!-- Affiché pendant le chargement de l'opportunité -->
+<div class="d-flex justify-content-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Chargement de l'opportunité…</span>
+  </div>
+</div>
+
+<!-- Affiché si l'opportunité ne peut pas être chargée, à la place du formulaire (OPP-03) -->
+<div class="alert alert-danger" role="alert">Impossible de charger l'opportunité.</div>
+
+<!-- Affiché après un enregistrement qui a échoué : la saisie reste dans le formulaire (OPP-03) -->
+<div class="alert alert-danger" role="alert">L'enregistrement a échoué.</div>
+
+<!-- Affiché une fois l'opportunité chargée -->
+<!-- Emplacement de la mise en page à deux colonnes : composant layout-2, qui entoure le bloc ci-dessous -->
+<!-- Bloc principal : emplacement du composant form-opportunity, prérempli avec l'opportunité -->
+<!-- Bloc d'accompagnement : emplacement du récapitulatif (étape 41) -->
