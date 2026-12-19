@@ -196,4 +196,14 @@ describe('PageOpportunityEditComponent', () => {
       expect(fakeOpportunityApi.update).not.toHaveBeenCalled();
     });
   });
+
+  describe('live summary', () => {
+    it('OPP-03 updates the summary while the user types', async () => {
+      // Préparer : ouvrir la page ; le récapitulatif affiche le montant de l'opportunité, « 85 000 € ».
+      // Agir : remplacer le montant par 90000.
+      // Vérifier : le récapitulatif affiche « 90 000 € ».
+      // Agir : choisir le statut « Perdu ».
+      // Vérifier : le récapitulatif affiche « Perdu ».
+    });
+  });
 });

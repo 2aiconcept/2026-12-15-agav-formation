@@ -270,6 +270,14 @@ describe('FormOpportunityComponent', () => {
       expect(saveSpy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ entreprise_id: 1, contact_id: 12 }));
     });
 
+    it('OPP-03 sends the current input to the page while the user types', async () => {
+      // Préparer : s'abonner à l'output draftChange, créé par model(), avec une fausse fonction vi.fn().
+      // Agir : remplir le titre « Refonte du site ».
+      // Vérifier : draftChange a reçu en dernier une saisie avec ce titre.
+      // Agir : choisir TechVision.
+      // Vérifier : draftChange a reçu en dernier une saisie avec entreprise_id 1.
+    });
+
     describe('editing an opportunity', () => {
       // beforeEach : donner au formulaire l'opportunité à modifier avec setInput('opportunity', …) :
       //              « Migration Cloud AWS », sa description, 120 000, statut Gagne, client TechVision (1), contact Thomas Nguyen (12).
