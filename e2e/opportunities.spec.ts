@@ -49,6 +49,32 @@ test.describe('edit an opportunity', () => {
   });
 });
 
+test.describe('leave a modified form', () => {
+  test('OPP-05 keeps the input when the user stays on the page', () => {
+    // Préparer : ouvrir la liste, cliquer sur « Nouvelle opportunité », remplir le titre avec newOpportunityTitle.
+    //            La fixture supprimerait l'opportunité si elle avait été enregistrée par erreur.
+    // Agir : cliquer sur « Retour à la liste ».
+    // Vérifier : la boîte de dialogue a le nom « Quitter sans enregistrer ? ».
+    // Agir : choisir « Rester sur la page ».
+    // Vérifier : la boîte est fermée ; l'adresse se termine par /opportunities/new ; le champ Titre contient toujours le titre saisi.
+  });
+
+  test('OPP-05 leaves without saving when the user confirms', () => {
+    // Préparer : ouvrir la liste, cliquer sur « Nouvelle opportunité », remplir le titre avec newOpportunityTitle.
+    // Agir : cliquer sur « Retour à la liste », puis choisir « Quitter sans enregistrer ».
+    // Vérifier : l'adresse se termine par /opportunities ; le résumé est affiché (liste chargée) ; aucune ligne ne porte le titre saisi.
+  });
+
+  test('OPP-05 also asks on the browser back button', () => {
+    // Préparer : ouvrir la liste, puis cliquer sur « Nouvelle opportunité » : l'historique du navigateur contient la liste.
+    //            Remplir le titre avec newOpportunityTitle.
+    // Agir : revenir en arrière avec page.goBack().
+    // Vérifier : la boîte de dialogue a le nom « Quitter sans enregistrer ? ».
+    // Agir : choisir « Rester sur la page ».
+    // Vérifier : l'adresse se termine toujours par /opportunities/new, et le champ Titre contient toujours le titre saisi.
+  });
+});
+
 test.describe('delete an opportunity', () => {
   test('OPP-04 deletes an opportunity after confirmation', async ({ listPage, confirmDialog, opportunity }) => {
     // Préparer : la fixture opportunity a créé une opportunité au titre unique. Ouvrir la liste, et attendre sa ligne.

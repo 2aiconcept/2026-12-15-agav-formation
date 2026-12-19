@@ -43,6 +43,9 @@ export class OpportunityFormPage {
     await this.saveButton.click();
   }
 
+  // 7. Locator backLink, initialisé dans le constructeur : rôle link, « Retour à la liste ».
+  //    Action goBackToList : cliquer sur ce lien. Si la saisie n'est pas enregistrée, la question « Quitter sans enregistrer ? » s'ouvre (OPP-05).
+
   // 2. Action open : ouvrir /opportunities/new.
   async open(): Promise<void> {
     await this.page.goto('/opportunities/new');
