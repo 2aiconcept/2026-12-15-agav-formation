@@ -5,11 +5,20 @@ import { expect, test } from './fixtures';
 // par la fixture opportunity, qui crée l'opportunité avant le test, ou par la fixture newOpportunityTitle, quand le test la crée par l'interface.
 
 test.describe('create an opportunity', () => {
-  test('OPP-02 creates an opportunity and shows it in the list', () => {
+  test('OPP-02 creates an opportunity and shows it in the list', async ({ page, listPage, formPage, newOpportunityTitle }) => {
     // Préparer : la fixture newOpportunityTitle fournit un titre unique, et supprimera l'opportunité après le test. Ouvrir la liste.
+    await listPage.open();
+
     // Agir : cliquer sur « Nouvelle opportunité », puis créer l'opportunité avec ce titre, un montant de 1500 et le statut « Gagné ».
+    await listPage.startCreation();
+    await formPage.createOpportunity({ title: newOpportunityTitle, amount: 1500, status: 'Gagné' });
+
     // Vérifier : l'adresse se termine par /opportunities ; la ligne du titre est visible, et contient « 1 500 € » (regex, espaces
     //            insécables) et « Gagné ». Les totaux ne sont pas vérifiés : la base est partagée.
+    await expect(page).toHaveURL(/\/opportunities$/);
+    await expect(listPage.rowOf(newOpportunityTitle)).toBeVisible();
+    await expect(listPage.rowOf(newOpportunityTitle)).toContainText(/1\s500\s€/);
+    await expect(listPage.rowOf(newOpportunityTitle)).toContainText('Gagné');
   });
 });
 

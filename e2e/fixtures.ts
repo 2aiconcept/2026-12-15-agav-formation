@@ -45,6 +45,7 @@ export const test = base.extend<{
   confirmDialog: ConfirmDialogPage;
   api: APIRequestContext;
   opportunity: TestOpportunity;
+  newOpportunityTitle: string;
 }>({
   loginPage: ({ page }, use) => use(new LoginPage(page)),
   registerPage: ({ page }, use) => use(new RegisterPage(page)),
@@ -99,4 +100,15 @@ export const test = base.extend<{
   //    - use() avec un titre unique : « E2E création », Date.now() et testInfo.workerIndex ;
   //    - après use(), GET opportunites, garder les opportunités qui ont ce titre, et faire un DELETE opportunites/<id> pour chacune.
   //      Si le test a échoué avant l'enregistrement, il n'y en a aucune, et rien n'est supprimé.
+  newOpportunityTitle: async ({ api }, use, testInfo) => {
+    const titre = `E2E création ${Date.now()}-${testInfo.workerIndex}`;
+
+    await use(titre);
+
+    const response = await api.get('opportunites');
+    const opportunities = (await response.json()) as TestOpportunity[];
+    for (const created of opportunities.filter((opportunity) => opportunity.titre === titre)) {
+      await api.delete(`opportunites/${created.id}`);
+    }
+  },
 });

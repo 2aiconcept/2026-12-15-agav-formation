@@ -9,9 +9,13 @@ export class OpportunityListPage {
   //    Il ne s'affiche qu'une fois la liste chargée : un test l'attend avant de vérifier qu'une ligne est absente.
   readonly summary: Locator;
 
+  // 6. Locator newOpportunityLink, initialisé dans le constructeur : rôle link, « Nouvelle opportunité ».
+  readonly newOpportunityLink: Locator;
+
   constructor(private readonly page: Page) {
     this.title = page.getByRole('heading', { name: 'Opportunités' });
     this.summary = page.getByText(/^\d+ opportunités? · /);
+    this.newOpportunityLink = page.getByRole('link', { name: 'Nouvelle opportunité' });
   }
 
   // 2. Action open : ouvrir /opportunities.
@@ -25,8 +29,10 @@ export class OpportunityListPage {
     return this.page.getByRole('row').filter({ hasText: title });
   }
 
-  // 6. Locator newOpportunityLink, initialisé dans le constructeur : rôle link, « Nouvelle opportunité ».
-  //    Action startCreation : cliquer sur ce lien.
+  // 6. Action startCreation : cliquer sur le lien « Nouvelle opportunité ».
+  async startCreation(): Promise<void> {
+    await this.newOpportunityLink.click();
+  }
 
   // 5. Action askToDelete : cliquer sur le bouton « Supprimer » de la ligne de ce titre (rowOf).
   async askToDelete(title: string): Promise<void> {

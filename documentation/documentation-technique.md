@@ -478,6 +478,7 @@ Les tests E2E suivent le parcours d'un utilisateur dans un vrai navigateur, avec
 | AUTH-04 | session et page conservées après un rechargement |
 | AUTH-05 | déconnexion, puis liste inaccessible |
 | AUTH-06 | session refusée par l'API, simulée avec `page.route()` : retour à la connexion, puis liste inaccessible |
+| OPP-02 | création par l'interface (titre, montant, statut « Gagné »), puis retour à la liste, où la ligne affiche le montant et le statut. Les totaux ne sont pas vérifiés : la base est partagée |
 | OPP-04 | suppression confirmée : la ligne disparaît, et reste absente après réouverture de la liste. Suppression annulée : la ligne reste |
 
 Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que l'API ne permet pas de supprimer. Pour lancer les autres tests sans en créer : `npx playwright test --grep-invert AUTH-01`.
@@ -494,8 +495,11 @@ Chaque exécution du test AUTH-01 crée un vrai compte `e2e-…@test.local`, que
 | `confirmDialog` | la boîte de confirmation : `dialog`, et `choose(libellé)` qui clique sur un de ses boutons |
 | `api` | un contexte de requêtes vers `E2E_API_URL`, connecté avec le compte de test (en-tête `Authorization`). Les chemins s'écrivent sans `/` au début (`'opportunites'`), sinon ils remplacent le `/api` de l'adresse |
 | `opportunity` | une opportunité créée par l'API avant le test, avec un titre unique (`id` et `titre`), et supprimée après le test |
+| `newOpportunityTitle` | un titre unique, pour un test qui crée l'opportunité par l'interface. Après le test, les opportunités qui portent ce titre sont cherchées et supprimées par l'API ; s'il n'y en a pas, rien n'est fait |
 
 **Données de test.** Un test crée ses données par l'API, jamais par l'interface, et les retrouve par leur titre unique : la base est partagée par tous les utilisateurs de l'API de formation. Le nettoyage d'une fixture, écrit après `use()`, s'exécute même si le test échoue. Il ne vérifie pas le statut de la réponse : une opportunité déjà supprimée par le test renvoie `404`.
+
+**Cocher un statut.** Les statuts du formulaire sont des radios `btn-check` : Bootstrap masque le radio, et son libellé reçoit le clic. `check()` sur le radio attend donc jusqu'au timeout. Le page object clique sur le libellé, dans le groupe « Statut » : `statusGroup.getByText('Gagné', { exact: true })`.
 
 **Vérifier une absence.** `toBeHidden()` passe aussi quand la liste n'est pas encore chargée. Avant de vérifier qu'une ligne est absente, le test attend `listPage.summary`, le résumé qui ne s'affiche qu'une fois les opportunités chargées.
 
@@ -852,4 +856,4 @@ La mise en forme vient de la classe `crm-dialog` de `theme.css`, et des classes 
 | 36 | Page de création, mise en page : `layout-2`, `top-section-return` et encadré « À savoir » | voir l'historique Git, messages `Step 36: …` |
 | 37 | Formulaire d'opportunité : `form-opportunity` en Signal Forms, validations (dont le montant entier), outputs `save` et `cancelled`, et ses tests | voir l'historique Git, messages `Step 37: …` |
 | 38 | Listes Client et Contact dépendantes : `[(ngModel)]` et `[ngValue]`, `linkedSignal`, `computed`, textes d'aide, et leurs tests | voir l'historique Git, messages `Step 38: …` |
-| 39 | Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. », et leurs tests | voir l'historique Git, messages `Step 39: …` |
+| 39 | Enregistrement d'une création : `store.add()`, retour à la liste, message « L'enregistrement a échoué. », leurs tests, la fixture `newOpportunityTitle` et le test E2E OPP-02 | voir l'historique Git, messages `Step 39: …` |
